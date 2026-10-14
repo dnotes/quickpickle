@@ -1,0 +1,8 @@
+.click-counter {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.click-counter output {
+  font: 0.875rem sans-serif;
+}

@@ -1,0 +1,34 @@
+{
+  "name": "storybook",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "sb:svelte": "storybook dev -p 6006 -c tests/features/svelte/.storybook",
+    "sb:build-svelte": "storybook build -c tests/features/svelte/.storybook -o tmp/storybook-static",
+    "sb:vue": "storybook dev -p 6007 -c tests/features/vue/.storybook",
+    "sb:build-vue": "storybook build -c tests/features/vue/.storybook -o tmp/storybook-static-vue",
+    "sb:react": "storybook dev -p 6008 -c tests/features/react/.storybook",
+    "sb:build-react": "storybook build -c tests/features/react/.storybook -o tmp/storybook-static-react"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@storybook/react-vite": "^10.6.2",
+    "@storybook/svelte-vite": "^10.6.2",
+    "@storybook/vue3-vite": "^10.6.2",
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "@vitejs/plugin-react": "^4.7.0",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "gray-matter": "^4.0.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "storybook": "^10.6.2",
+    "svelte": "^5.57.2",
+    "vite": "^6.4.1",
+    "vue": "^3.5.13"
+  }
+}

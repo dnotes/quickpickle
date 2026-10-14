@@ -1,0 +1,6 @@
+.basic-form {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font: 0.875rem sans-serif;
+}

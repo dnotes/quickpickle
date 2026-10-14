@@ -35,7 +35,7 @@
 		"access": "public"
 	},
 	"peerDependencies": {
-		"sv": "^0.13.0"
+		"sv": ">=0.13.0"
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.59.1",
