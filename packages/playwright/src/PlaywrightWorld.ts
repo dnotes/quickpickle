@@ -553,6 +553,41 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   /**
+    * Gets a locator like `getLocator`, but when several elements match partially and one matches
+    * exactly (its whole accessible name, label, placeholder or text), the exact one wins:
+    * `getTarget(page, 'Save', 'button')` is the "Save" button, even if there is a "Save draft" button.
+    * Elements that only match partially are found exactly as `getLocator` finds them.
+    *
+    * @param wait For actions: first wait (up to the action timeout) until something matches,
+    *   so that an exact match can win. For assertions, use `{ wait: false }`; the assertion waits itself.
+    */
+  async getTarget(el:Locator|Page, identifier:string, role:AriaRoleExtended|string, text:string|null = null, { wait = true }:{ wait?:boolean } = {}):Promise<Locator> {
+    const partial = this.getLocator(el, identifier, role, text)
+    let exact:Locator
+    if (role === 'element') {
+      if (!text) return partial // a CSS selector has nothing to match exactly
+      exact = el.locator(identifier).filter({ hasText: new RegExp(`^\\s*${escapeRegExp(text)}\\s*$`) })
+    }
+    else if (role === 'input') exact = el.getByLabel(identifier, { exact: true }).or(el.getByPlaceholder(identifier, { exact: true }))
+    else {
+      exact = el.getByRole(role as any, { name: identifier, exact: true })
+      if (text) exact = exact.filter({ hasText: text })
+    }
+    if (wait) {
+      const timeout = this.worldConfig.actionTimeout || this.worldConfig.defaultTimeout
+      try {
+        await exact.or(partial).first().waitFor({ state: 'attached', timeout })
+      }
+      catch(e) {
+        // Nothing matched within the action timeout, so the action would fail too; failing
+        // here (instead of letting the action wait again) keeps the step within its timeout.
+        throw playwrightError(`Timeout ${timeout}ms exceeded waiting for ${partial}`, e)
+      }
+    }
+    return (await exact.count()) > 0 ? exact : partial
+  }
+
+  /**
     * Gets a locator for elements by their text. All text lookups in the built-in steps go through here.
     * @param el The locator or page inside which to look
     * @param text The text to find

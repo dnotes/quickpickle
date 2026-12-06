@@ -112,7 +112,7 @@ When('I {click} (on ){string}', async function (world:PlaywrightWorld, options, 
   await locator.click(options)
 }, -10)
 When('I {click} (on )the {string} {word}', async function (world:PlaywrightWorld, options, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role)
   await locator.click(options)
 }, -10)
 
@@ -122,7 +122,7 @@ When('I focus/select/activate (on ){string}', async function (world:PlaywrightWo
   await world.expect(locator).toBeFocused()
 }, -10)
 When('I focus/select/activate (on )the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role)
   await locator.focus()
   await world.expect(locator).toBeFocused()
 }, -10)
@@ -131,11 +131,11 @@ When('I focus/select/activate (on )the {string} {word}', async function (world:P
 // Typing
 
 When("for/in/on (the ){string} I type {string}", async function (world:PlaywrightWorld, identifier, value) {
-  let locator = world.getLocator(world.page, identifier, 'input')
+  let locator = await world.getTarget(world.page, identifier, 'input')
   await locator.pressSequentially(value, { delay:world.worldConfig.keyboardDelay })
 }, -10)
 When("for/in/on (the ){string} {word} I type {string}", async function (world:PlaywrightWorld, identifier, role, value) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role)
   await locator.pressSequentially(value, { delay:world.worldConfig.keyboardDelay })
 }, -10)
 
@@ -150,7 +150,7 @@ When('I select all( the text)', async function (world:PlaywrightWorld) {
   await world.page.keyboard.press('ControlOrMeta+A')
 }, -10)
 When('I select all( the text) in the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role)
   await locator.focus()
   await locator.press('ControlOrMeta+A')
 }, -10)
@@ -167,11 +167,11 @@ Given('the clipboard contains {string}', async function (world:PlaywrightWorld, 
 }, -10)
 
 When("for/in/on (the ){string} I type the following keys: {}", async function (world:PlaywrightWorld, identifier, keys) {
-  let locator = world.getLocator(world.page, identifier, 'input')
+  let locator = await world.getTarget(world.page, identifier, 'input')
   for (let key of keys.split(' ')) await locator.press(key, { delay:world.worldConfig.keyboardDelay })
 }, -10)
 When("for/in/on (the ){string} {word} I type the following keys: {}", async function (world:PlaywrightWorld, identifier, role, keys) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role)
   for (let key of keys.split(' ')) await locator.press(key, { delay:world.worldConfig.keyboardDelay })
 }, -10)
 
@@ -179,19 +179,19 @@ When("for/in/on (the ){string} {word} I type the following keys: {}", async func
 // Forms
 
 When("for/in/on (the ){string} I enter/fill/select (in ){string}", async function (world:PlaywrightWorld, identifier, value) {
-  let locator = world.getLocator(world.page, identifier, 'input')
+  let locator = await world.getTarget(world.page, identifier, 'input')
   await world.setValue(locator, value)
 }, -10)
 When("for/in/on (the ){string} {word} I enter/fill/select (in ){string}", async function (world:PlaywrightWorld, identifier, role, value) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role)
   await world.setValue(locator, value)
 }, -10)
 When("for/in/on (the ){string} I enter/fill/select (in )the following( text):", async function (world:PlaywrightWorld, identifier, value) {
-  let locator = world.getLocator(world.page, identifier, 'input')
+  let locator = await world.getTarget(world.page, identifier, 'input')
   await world.setValue(locator, value.toString())
 }, -10)
 When("for/in/on (the ){string} {word} I enter/fill/select (in )the following( text):", async function (world:PlaywrightWorld, identifier, role, value) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role)
   await world.setValue(locator, value.toString())
 }, -10)
 When('I enter/fill (in )the following( fields):', async function (world:PlaywrightWorld, table:DataTable) {
@@ -203,17 +203,17 @@ When('I enter/fill (in )the following( fields):', async function (world:Playwrig
       value = role
       role = 'input'
     }
-    let locator = world.getLocator(world.page, identifier, role as any)
+    let locator = await world.getTarget(world.page, identifier, role as any)
     await world.setValue(locator, value)
   }
 }, -10)
 
 When('I check (the ){string}( radio)( checkbox)( box)', async function (world:PlaywrightWorld, indentifier) {
-  let locator = world.getLocator(world.page, indentifier, 'input')
+  let locator = await world.getTarget(world.page, indentifier, 'input')
   await world.setValue(locator, 'on')
 }, -10)
 When('I uncheck (the ){string}( checkbox)( box)', async function (world:PlaywrightWorld, indentifier) {
-  let locator = world.getLocator(world.page, indentifier, 'input')
+  let locator = await world.getTarget(world.page, indentifier, 'input')
   await world.setValue(locator, 'off')
 }, -10)
 
@@ -227,7 +227,7 @@ When('I wait for {string} to be attached/detatched/visible/hidden', async functi
 }, -10)
 When('I wait for a/an/the {string} {word} to be attached/detatched/visible/hidden', async function (world:PlaywrightWorld, identifier, role) {
   let state = world.info.step?.match(/(attached|detatched|visible|hidden)$/)![0] as 'attached'|'detached'|'visible'|'hidden'
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await locator.waitFor({ state })
 }, -10)
 
@@ -263,11 +263,11 @@ Then('(I )take (a )screenshot named {string}', async function (world:PlaywrightW
   await world.screenshot({ name })
 }, -10)
 Then('(I )take (a )screenshot of the {string} {word}', async function (world:PlaywrightWorld, identifier:string, role:string) {
-  let locator = world.getLocator(world.page, identifier, role as any)
+  let locator = await world.getTarget(world.page, identifier, role as any)
   await world.screenshot({ locator })
 }, -10)
 Then('(I )take (a )screenshot of the {string} {word} named {string}', async function (world:PlaywrightWorld, identifier:string, role:string, name:string) {
-  let locator = world.getLocator(world.page, identifier, role as any)
+  let locator = await world.getTarget(world.page, identifier, role as any)
   await world.screenshot({ locator, name })
 }, -10)
 

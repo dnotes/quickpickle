@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Names</title></head>
+<body>
+  <main>
+    <button onclick="status('saved')">Save</button>
+    <button onclick="status('draft saved')">Save draft</button>
+    <button onclick="status('changes saved')">Save changes now</button>
+    <button>Duplicate</button>
+    <button>Duplicate</button>
+    <label>Name <input type="text" name="name"></label>
+    <label>Name (optional) <input type="text" name="name2"></label>
+    <input type="search" placeholder="Search">
+    <input type="search" placeholder="Search users">
+    <p id="status">nothing saved</p>
+  </main>
+  <script>function status(text) { document.getElementById('status').textContent = text }</script>
+</body>
+</html>

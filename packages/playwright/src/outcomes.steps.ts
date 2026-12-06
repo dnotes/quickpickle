@@ -26,19 +26,19 @@ Then('the text {string} should not/NOT be visible( on the page)', async function
 // ================
 // Elements on page
 Then('I should see a/an/the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expectElement(locator)
 }, -10)
 Then('I should not/NOT see a/an/the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expectElement(locator, false)
 }, -10)
 Then('I should see a/an/the {string} (element )with (the )(text ){string}', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expectElement(locator)
 }, -10)
 Then('I should not/NOT see a/an/the {string} (element )with (the )(text ){string}', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expectElement(locator, false)
 }, -10)
 
@@ -46,94 +46,94 @@ Then('I should not/NOT see a/an/the {string} (element )with (the )(text ){string
 // Element state
 Then('a/an/the {string} {word} should be visible/hidden/invisible', async function (world:PlaywrightWorld, identifier, role) {
   let state = world.info.step?.match(/(\w+)$/)![0]
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expectElement(locator, true, state === 'visible')
 }, -10)
 Then('a/an/the {string} (element )with (the )(text ){string} should be visible/hidden/invisible', async function (world:PlaywrightWorld, identifier, text) {
   let state = world.info.step?.match(/(\w+)$/)![0]
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expectElement(locator, true, state === 'visible')
 }, -10)
 Then('a/an/the {string} {word} should be attached/detatched', async function (world:PlaywrightWorld, identifier, role) {
   let state = world.info.step?.match(/(\w)$/)![0] as 'attached'|'detached'
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await locator.waitFor({ state })
 }, -10)
 Then('a/an/the {string} (element )with (the )(text ){string} should be attached/detatched', async function (world:PlaywrightWorld, identifier, text) {
   let state = world.info.step?.match(/(\w)$/)![0] as 'attached'|'detached'
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await locator.waitFor({ state })
 }, -10)
 
 // disabled / enabled
 Then('a/an/the {string} {word} should be disabled', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expect(locator).toBeDisabled()
 }, -10)
 Then('a/an/the {string} {word} should be enabled', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expect(locator).toBeEnabled()
 }, -10)
 Then('a/an/the {string} (element )with (the )(text ){string} should be disabled', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expect(locator).toBeDisabled()
 }, -10)
 Then('a/an/the {string} (element )with (the )(text ){string} should be enabled', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expect(locator).toBeEnabled()
 }, -10)
 
 // checked / unchecked
 Then('a/an/the {string} {word} should be checked', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expect(locator).toBeChecked()
 }, -10)
 Then('a/an/the {string} {word} should be unchecked', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expect(locator).not.toBeChecked()
 }, -10)
 Then('a/an/the {string} (element )with (the )(text ){string} should be checked', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expect(locator).toBeChecked()
 }, -10)
 Then('a/an/the {string} (element )with (the )(text ){string} should be unchecked', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expect(locator).not.toBeChecked()
 }, -10)
 
 // focused / unfocused
 Then('a/an/the {string} {word} should be focused/active', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expect(locator).toBeFocused()
 }, -10)
 Then('a/an/the {string} {word} should be unfocused/blurred', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expect(locator).not.toBeFocused()
 }, -10)
 Then('a/an/the {string} (element )with (the )(text ){string} should be focused/active', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expect(locator).toBeFocused()
 }, -10)
 Then('a/an/the {string} (element )with (the )(text ){string} should be unfocused/blurred', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expect(locator).not.toBeFocused()
 }, -10)
 
 // in viewport / out of viewport
 Then('a/an/the {string} {word} should be in(side) (of )the viewport', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expect(locator).toBeInViewport()
 }, -10)
 Then('a/an/the {string} {word} should be out(side) (of )the viewport', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expect(locator).not.toBeInViewport()
 }, -10)
 Then('a/an/the {string} (element )with (the )(text ){string} should be in(side) (of )the viewport', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expect(locator).toBeInViewport()
 }, -10)
 Then('a/an/the {string} (element )with (the )(text ){string} should be out(side) (of )the viewport', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = world.getLocator(world.page, identifier, 'element' as any, text)
+  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
   await world.expect(locator).not.toBeInViewport()
 }, -10)
 
@@ -141,7 +141,7 @@ Then('a/an/the {string} (element )with (the )(text ){string} should be out(side)
 // Values
 Then('a/an/the (value of ){string} should contain/include/be/equal {string}', async function (world:PlaywrightWorld, identifier, expected) {
   let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
-  let locator = world.getLocator(world.page, identifier, 'input')
+  let locator = await world.getTarget(world.page, identifier, 'input', null, { wait: false })
   if (exact) await world.expect(locator).toHaveValue(expected)
   else {
     let actual = await locator.inputValue()
@@ -152,7 +152,7 @@ Then('a/an/the (value of )(the ){string} {word} should contain/include/be/equal 
   let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
   if (role === 'metatag') await world.expectMetatag(world.page, identifier, expected, exact)
   else {
-    let locator = world.getLocator(world.page, identifier, role)
+    let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
     if (exact) await world.expect(locator).toHaveValue(expected)
     else {
       let actual = await locator.inputValue()
@@ -163,7 +163,7 @@ Then('a/an/the (value of )(the ){string} {word} should contain/include/be/equal 
 
 Then('a/an/the (value of )(the ){string} should not/NOT contain/include/be/equal {string}', async function (world:PlaywrightWorld, identifier, expected) {
   let exact = world.info.step?.match(/ should (?:not|NOT) (?:be|equal) ['"]/) ? true : false
-  let locator = world.getLocator(world.page, identifier, 'input')
+  let locator = await world.getTarget(world.page, identifier, 'input', null, { wait: false })
   if (exact) await world.expect(locator).not.toHaveValue(expected)
   else {
     let actual = await locator.inputValue()
@@ -174,7 +174,7 @@ Then('a/an/the (value of )(the ){string} {word} should not/NOT contain/include/b
   let exact = world.info.step?.match(/ should (?:not|NOT) (?:be|equal) ['"]/) ? true : false
   if (role === 'metatag') await world.expectMetatag(world.page, identifier, expected, exact, false)
   else {
-    let locator = world.getLocator(world.page, identifier, role)
+    let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
     if (exact) await world.expect(locator).not.toHaveValue(expected)
     else {
       let actual = await locator.inputValue()
@@ -210,11 +210,11 @@ Then('(the )screenshot {string} should match', async function (world:PlaywrightW
   await world.expectScreenshotMatch(world.page, `${world.screenshotDir}/${name}${explodedTags}.png`, { fullPage:true })
 }, -10)
 Then('(the )screenshot of the {string} {word} should match', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await world.expectScreenshotMatch(locator, world.screenshotPath)
 }, -10)
 Then('(the )screenshot {string} of the {string} {word} should match', async function (world:PlaywrightWorld, name, identifier, role) {
-  let locator = world.getLocator(world.page, identifier, role)
+  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   let explodedTags = world.info.explodedIdx ? `_(${world.info.tags.join(',')})` : ''
   await world.expectScreenshotMatch(locator, `${world.screenshotDir}/${name}${explodedTags}.png`)
 }, -10)

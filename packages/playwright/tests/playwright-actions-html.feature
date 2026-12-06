@@ -305,6 +305,39 @@ Feature: Actions step definitions on a static page
       When I press on the "Target" button
       Then I should see "click:0:1"
 
+  Rule: Names, labels and placeholders prefer an exact match when several elements match
+
+    Scenario: an exact accessible name wins over partial ones
+      Given I load the file "tests/examples/names.html"
+      When I click the "Save" button
+      Then I should see "saved"
+      And I should not see "draft saved"
+      And I should see the "Save" button
+      And the "Save" button should be enabled
+
+    Scenario: an exact label or placeholder wins over partial ones
+      Given I load the file "tests/examples/names.html"
+      When for "Name" I enter "Ada"
+      And for "Search" I enter "pickles"
+      Then the value of "Name" should be "Ada"
+      And the value of "Name (optional)" should not contain "Ada"
+      And the value of "Search" should be "pickles"
+      And the value of "Search users" should not contain "pickles"
+
+    Scenario: an exact element text wins over partial ones
+      Given I load the file "tests/examples/names.html"
+      Then the "button" element with the text "Save" should be enabled
+
+    Scenario: a partial name is still used when there is no exact match
+      Given I load the file "tests/examples/names.html"
+      When I click the "Save changes" button
+      Then I should see "changes saved"
+
+    @should-fail
+    Scenario: two exact matches are still ambiguous
+      Given I load the file "tests/examples/names.html"
+      When I click the "Duplicate" button
+
   Rule: Clicking text prefers an exact match, but falls back to a partial one
 
     Scenario: an exact match wins over partial matches, even when it renders later

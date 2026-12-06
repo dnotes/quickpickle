@@ -213,6 +213,17 @@ worldConfig: {
 The `@browser` and `@slowmo` tags still override `headless` and `slowMo`, and the `@nojs` tags
 override `javaScriptEnabled`.
 
+### How elements are matched
+
+Text, accessible names (`the "Save" button`), labels and placeholders (`for "Name" I enter "Ada"`)
+match partially and case-insensitively, so you don't have to write out a whole heading or message.
+When several elements match and one of them matches exactly, the exact one wins: `the "Save" button`
+is the "Save" button even when there is also a "Save draft" button. If two elements match exactly,
+the step fails as ambiguous. For field values, meta tags and the URL, the verb decides: `should be`
+is exact and `should contain` is partial.
+
+Custom steps can use the same rule with `await world.getTarget(world.page, 'Save', 'button')`.
+
 ### Assertions in custom steps
 
 Use `world.expect` instead of importing `expect` from Playwright, so that your assertions
