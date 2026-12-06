@@ -59,6 +59,11 @@ const addHook = (hooksName: string, p1: string | Partial<Hook> & { f: HookFuncti
 
   hook.tagsFunction = tagsFunction(hook.tags.toLowerCase())
 
+  // Skip exact re-registrations, which happen when setup files are re-run
+  // in the same module context (e.g. Vitest `isolate: false`).
+  const source = hook.f.toString()
+  if (allHooks[hooksName].some(h => h.name === hook.name && h.tags === hook.tags && h.weight === hook.weight && h.f.toString() === source)) return
+
   allHooks[hooksName] = concat(allHooks[hooksName], hook);
 };
 

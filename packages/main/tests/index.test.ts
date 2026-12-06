@@ -198,3 +198,15 @@ describe('explodeTags function', () => {
     })
   })
 })
+describe('step definition registration', () => {
+  test('identical re-registrations are ignored, but conflicting definitions are still ambiguous', async () => {
+    const { addStepDefinition, findStepDefinitionMatch } = await import('../src/steps')
+    const snippetData = { stepType:'Context' as const, dataType:'' }
+    const register = () => addStepDefinition('a re-registered unit step', (state:any) => { state.ok = true })
+    register()
+    register()
+    expect(() => findStepDefinitionMatch('a re-registered unit step', snippetData)).not.toThrow()
+    addStepDefinition('a re-registered unit step', (state:any) => { state.different = true })
+    expect(() => findStepDefinitionMatch('a re-registered unit step', snippetData)).toThrow(/Ambiguous step/)
+  })
+})

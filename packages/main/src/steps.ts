@@ -45,11 +45,24 @@ const buildParameterType = (type:IParameterTypeDefinition<any>): ParameterType<u
   )
 }
 
+const regexpKey = (r: string|RegExp|readonly (string|RegExp)[]): string => {
+  return ([] as (string|RegExp)[]).concat(r as any).map(r => r instanceof RegExp ? `/${r.source}/${r.flags}` : r).join('|')
+}
+
 export const defineParameterType = (parameterType: IParameterTypeDefinition<any>): void => {
+  // Setup files can be re-run in the same module context (e.g. Vitest `isolate: false`),
+  // so re-defining an identical parameter type is a no-op instead of an error.
+  const existing = parameterTypeRegistry.lookupByTypeName(parameterType.name)
+  if (existing && existing.regexpStrings.join('|') === buildParameterType(parameterType).regexpStrings.join('|')) return
   parameterTypeRegistry.defineParameterType(buildParameterType(parameterType));
 };
 
 export const addStepDefinition = (expression: string|RegExp, f: (state: any, ...args: any[]) => any, priority: number = 0): void => {
+  // Skip exact re-registrations (same expression and function source), which happen when
+  // setup files are re-run in the same module context (e.g. Vitest `isolate: false`).
+  const key = regexpKey(expression)
+  const source = f.toString()
+  if (steps.some(s => regexpKey(s.expression) === key && s.priority === priority && s.f.toString() === source)) return
   const cucumberExpression = expressionFactory.createExpression(expression);
   steps.push({ expression, f, cucumberExpression, priority });
 };

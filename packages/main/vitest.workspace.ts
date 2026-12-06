@@ -18,6 +18,19 @@ export default defineWorkspace([
     },
   },
   {
+    extends: './vite.config.ts',
+    test: {
+      name: 'isolate',
+      include : [ 'tests/isolate/*.feature' ],
+      setupFiles: [ 'tests/isolate/isolate.steps.ts' ],
+      // Run all feature files in one module context, so the setup file re-runs
+      isolate: false,
+      pool: 'forks',
+      poolOptions: { forks: { singleFork: true } },
+      fileParallelism: false,
+    },
+  },
+  {
     test: {
       name: 'unit',
       include : [ './tests/*.test.ts' ],
