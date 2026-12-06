@@ -84,6 +84,26 @@ Feature: Outcome step definitions on a static page
     Scenario: "the {string} should be hidden" FAILS when elements are not present
       Then the "li.imaginary" element should be invisible
 
+  Rule: Failure messages should keep Playwright's details
+
+    @soft
+    Scenario: a missing text reports the locator and timeout
+      Then I should see "FWAH!!!"
+      Then error 1 should contain 'The text "FWAH!!!" was unexpectedly not present.'
+      And error 1 should contain "Locator:"
+      And error 1 should contain "Timeout"
+      And error 1 should NOT contain "Call log"
+      And error 1 should have the Playwright error as its cause
+      And clear error 1
+
+    @soft
+    Scenario: an unexpectedly present element reports the locator
+      Then I should not see an "li" with the text "Item 1"
+      Then error 1 should contain 'was unexpectedly present.'
+      And error 1 should contain "Locator:"
+      And error 1 should have the Playwright error as its cause
+      And clear error 1
+
   Rule: Testing for disabled / enabled state should be possible
 
     Scenario: test that elements are disabled

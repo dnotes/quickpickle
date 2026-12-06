@@ -527,8 +527,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     try {
       await this.expectElement(locator.getByText(text), toBePresent, toBeVisible)
     }
-    catch(e) {
-      throw new Error(`The${toBeVisible ? '' : ' hidden'} text "${text}" was unexpectedly ${toBePresent ? 'not present' : 'present'}.`)
+    catch(e:any) {
+      throw playwrightError(`The${toBeVisible ? '' : ' hidden'} text "${text}" was unexpectedly ${toBePresent ? 'not present' : 'present'}.`, e?.cause ?? e)
     }
   }
 
@@ -552,7 +552,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       else await this.expect(locator.locator(`visible=${visibleText}`)).toHaveCount(0)
     }
     catch(e) {
-      throw new Error(`The${toBeVisible ? '' : ' hidden'} element "${locator}" was unexpectedly ${toBePresent ? 'not present' : 'present'}.`)
+      throw playwrightError(`The${toBeVisible ? '' : ' hidden'} element "${locator}" was unexpectedly ${toBePresent ? 'not present' : 'present'}.`, e)
     }
   }
 
@@ -653,6 +653,23 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     ].join('\n'))
   }
 
+}
+
+/**
+ * Creates a readable error that keeps the useful details of a Playwright error
+ * (locator, expected/received, timeout) and the original error as `cause`.
+ */
+function playwrightError(message:string, original:any):Error {
+  let details = String(original?.message ?? '')
+    .replace(/\u001b\[[0-9;]*m/g, '') // strip ANSI colors
+    .split('\n')
+    .map(l => l.trimEnd())
+  let callLog = details.findIndex(l => /^\s*Call log:/.test(l))
+  if (callLog > -1) details = details.slice(0, callLog)
+  details = details.filter(l => l.trim()).slice(0, 6)
+  let err = new Error(details.length ? `${message}\n  ${details.join('\n  ')}` : message)
+  ;(err as any).cause = original
+  return err
 }
 
 function getDimensions(size:string) {

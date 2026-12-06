@@ -218,6 +218,11 @@ Then('error {int} should contain {string}', async (world, idx, expected) => {
 Then('error {int} should not/NOT contain {string}', async (world, idx, expected) => {
   await expect(world.info.errors[idx-1].message).not.toContain(expected)
 })
+Then('error {int} should have the Playwright error as its cause', async (world, idx) => {
+  let cause = world.info.errors[idx-1].cause
+  expect(cause).toBeInstanceOf(Error)
+  expect(cause.message).toMatch(/expect\(.*\)/)
+})
 Then('clear error {int}', async (world, idx) => {
   world.info.errors.splice(idx-1, 1)
 })
