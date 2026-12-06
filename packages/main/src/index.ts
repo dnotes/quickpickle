@@ -66,7 +66,9 @@ export function formatStack(text:string, line:string) {
   if (!text.match(stackRegex)) return text
   let stack = text.split('\n')
   while(!stack[0].match(stackRegex)) stack.shift()
-  stack[0] = stack[0].replace(/:\d+:\d+$/, `:${line}:1`)
+  // Frames look like "at /x.feature:54:19" or, inside a named function such as
+  // initScenario (e.g. Background steps), "at initScenario (/x.feature:37:3)"
+  stack[0] = stack[0].replace(/:\d+:\d+(\)?)$/, `:${line}:1$1`)
   return stack.join('\n')
 }
 

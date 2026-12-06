@@ -210,3 +210,16 @@ describe('step definition registration', () => {
     expect(() => findStepDefinitionMatch('a re-registered unit step', snippetData)).toThrow(/Ambiguous step/)
   })
 })
+
+describe('formatStack function', () => {
+  test('rewrites the line number of an anonymous .feature frame', async () => {
+    const { formatStack } = await import('../src/index')
+    const stack = 'Error: boom\n    at /p/x.feature:54:19\n    at other.js:1:1'
+    expect(formatStack(stack, '5').split('\n')[0]).toBe('    at /p/x.feature:5:1')
+  })
+  test('rewrites the line number of a named .feature frame (e.g. Background steps in initScenario)', async () => {
+    const { formatStack } = await import('../src/index')
+    const stack = 'Error: boom\n    at initScenario (/p/x.feature:37:3)\n    at /p/x.feature:54:19'
+    expect(formatStack(stack, '5').split('\n')[0]).toBe('    at initScenario (/p/x.feature:5:1)')
+  })
+})
