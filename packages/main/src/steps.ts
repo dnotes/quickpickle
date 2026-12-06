@@ -156,6 +156,16 @@ export function withStepStyle(style:StepStyle) {
   return { Given: define, When: define, Then: define }
 }
 
+const isUndefinedParameterTypeError = (e:any) => e?.constructor?.name === 'UndefinedParameterTypeError'
+
+/** Step definitions that can't be compiled because they use a parameter type that doesn't exist. */
+const uncompilableDefinitions = (): { expression: string|RegExp, parameterType: string }[] => {
+  return steps.flatMap(stepDefinition => {
+    try { compile(stepDefinition); return [] }
+    catch(e:any) { return isUndefinedParameterTypeError(e) ? [{ expression: stepDefinition.expression, parameterType: e.undefinedParameterTypeName }] : [] }
+  })
+}
+
 const findStepDefinitionMatches = (step:string): StepDefinitionMatch[] => {
   return steps.reduce((accumulator: StepDefinitionMatch[], stepDefinition: StepDefinition) => {
     // Get the highest priority from the accumulator
@@ -163,7 +173,12 @@ const findStepDefinitionMatches = (step:string): StepDefinitionMatch[] => {
     // If the StepDefinition has a lower priority, don't even check it
     if (stepDefinition.priority < priority) return accumulator;
     // Check the StepDefinition for matches
-    const matches = compile(stepDefinition).match(step);
+    // A definition using an undefined parameter type can't match anything, but must not
+    // break the lookup for every other step; it is reported if a step turns out undefined.
+    let expression:Expression
+    try { expression = compile(stepDefinition) }
+    catch(e:any) { if (isUndefinedParameterTypeError(e)) return accumulator; throw e }
+    const matches = expression.match(step);
     // If there are no matches, skip it
     if (!matches) return accumulator;
     // If the StepDefinition matches the step, create a StepDefinitionMatch
@@ -188,9 +203,13 @@ export const findStepDefinitionMatch = (step:string, snippetData:SnippetData): S
   // If it's not found
   if (!stepDefinitionMatches || stepDefinitionMatches.length === 0) {
     let snippet = getSnippet(step, snippetData);
+    const uncompilable = uncompilableDefinitions()
+    const note = uncompilable.length
+      ? `\nThese step definitions could not be used, because they use parameter types that are not defined:\n${uncompilable.map(u => ` - "${u.expression}" uses {${u.parameterType}}`).join('\n')}\n`
+      : ''
     throw new Error(`Undefined. Implement with the following snippet:
 ${snippet}
-`);
+${note}`);
   }
 
   if (stepDefinitionMatches.length > 1) {

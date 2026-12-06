@@ -284,3 +284,17 @@ describe('built-in {should} parameter', async () => {
     expect(findStepDefinitionMatch('the unit door must not be open', snippetData).parameters[0]).toBe(false)
   })
 })
+
+describe('step definitions with undefined parameter types', async () => {
+  const { addStepDefinition, findStepDefinitionMatch } = await import('../src/steps')
+  const snippetData = { stepType:'Context' as const, dataType:'' }
+  addStepDefinition('{unitAirport} is closed', () => {})
+  addStepDefinition('the unit sky is blue', () => {})
+
+  test('do not break the lookup for other steps', () => {
+    expect(() => findStepDefinitionMatch('the unit sky is blue', snippetData)).not.toThrow()
+  })
+  test('are named when a step is undefined', () => {
+    expect(() => findStepDefinitionMatch('JFK is closed', snippetData)).toThrow(/"\{unitAirport\} is closed" uses \{unitAirport\}/)
+  })
+})
