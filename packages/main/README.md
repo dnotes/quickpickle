@@ -518,6 +518,19 @@ come to notice:
   @quickpickle/playwright has `@nojs` to disable javascript, and `@chromium`, `@firefox`, and `@webkit`
   to run a scenario on a particular browser.
 
+### Scenario Outline test names
+
+  For each row of the Examples table, CucumberJS replaces `<placeholders>` in the scenario name
+  with the plain values. QuickPickle runs Scenario Outlines with Vitest's `test.for`, which
+  puts quotes around string values in test names:
+
+  ```gherkin
+  Scenario Outline: Adding numbers: <a> + <b>
+  ```
+
+  In CucumberJS the test name is `Adding numbers: 1 + 2`; in QuickPickle it is
+  `Adding numbers: '1' + '2'`. Keep this in mind when filtering tests with `vitest -t`.
+
 ### Unsupported CucumberJS Features
 
 - return "skipped" in step definitions or hooks to skip a step definition or hook *(use `world.context.skip()`)*
