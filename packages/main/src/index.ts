@@ -1,6 +1,6 @@
 import { addStepDefinition, findStepDefinitionMatch } from './steps';
 import { get, defaultsDeep } from 'lodash-es';
-import { Plugin, ResolvedConfig as ViteResolvedConfig } from 'vite'
+import type { Plugin, ResolvedConfig as ViteResolvedConfig } from 'vite'
 import {
   BeforeAll,
   Before,

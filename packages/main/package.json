@@ -73,10 +73,14 @@
   },
   "peerDependencies": {
     "pixelmatch": "^6.0.0",
-    "vitest": "^1.0.0 || >=2.0.0"
+    "vitest": "^1.0.0 || >=2.0.0",
+    "vite": ">=5.0.0"
   },
   "peerDependenciesMeta": {
     "pixelmatch": {
+      "optional": true
+    },
+    "vite": {
       "optional": true
     }
   },
