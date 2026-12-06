@@ -127,6 +127,16 @@ Feature: Actions step definitions on a static page
     Scenario: Checking and unchecking a checkbox
       When I check "I agree"
       Then the "I agree" checkbox should be checked
+      When I uncheck "I agree"
+      Then the "I agree" checkbox should be unchecked
+      When I uncheck "I agree"
+      Then the "I agree" checkbox should be unchecked
+
+    Scenario: Filling a checkbox with "on" and "off"
+      When for "I agree" I enter "on"
+      Then the "I agree" checkbox should be checked
+      When for "I agree" I enter "off"
+      Then the "I agree" checkbox should be unchecked
 
     Scenario: Checking a radio button
       When I check "later"

@@ -731,7 +731,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       await locator.selectOption(values)
     }
     else if (type === 'checkbox' || type === 'radio' || role === 'checkbox') {
-      let check = !( ['false','no','unchecked','','null','undefined','0'].includes(value.toString().toLowerCase()) )
+      let check = !( ['false','no','off','unchecked','','null','undefined','0'].includes(value.toString().toLowerCase()) )
       if (check) await locator.check()
       else await locator.uncheck()
     }

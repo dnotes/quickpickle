@@ -232,11 +232,11 @@ When('I enter/fill (in )the following( fields):', async function (world:Playwrig
 
 When('I check (the ){string}( radio)( checkbox)( box)', async function (world:PlaywrightWorld, indentifier) {
   let locator = await world.getTarget(world.page, indentifier, 'input')
-  await world.setValue(locator, 'on')
+  await locator.check()
 }, -10)
 When('I uncheck (the ){string}( checkbox)( box)', async function (world:PlaywrightWorld, indentifier) {
   let locator = await world.getTarget(world.page, indentifier, 'input')
-  await world.setValue(locator, 'off')
+  await locator.uncheck()
 }, -10)
 
 // ================
