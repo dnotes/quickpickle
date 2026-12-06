@@ -165,3 +165,7 @@ Then("the rendered feature (file )should contain:", (world, expected) => {
 Then("the rendered feature (file )should match the snapshot", (world:QuickPickleWorld) => {
   expect(world.data.featureRendered).toMatchSnapshot();
 })
+// {should} parameter
+Then('the number {int} {should} be even', (world, n:number, should:boolean) => {
+  if ((n % 2 === 0) !== should) throw new Error(`expected ${n} ${should ? '' : 'not '}to be even`)
+})

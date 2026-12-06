@@ -260,3 +260,18 @@ describe('overridable parameter types', async () => {
     expect(valueOf('the qp count is 42')).toBe(42)
   })
 })
+
+describe('built-in {should} parameter', async () => {
+  const { addStepDefinition, defineParameterType, findStepDefinitionMatch } = await import('../src/steps')
+  const snippetData = { stepType:'Context' as const, dataType:'' }
+  test('transforms to a boolean', () => {
+    addStepDefinition('the unit lamp {should} be lit', () => {})
+    expect(findStepDefinitionMatch('the unit lamp should be lit', snippetData).parameters[0]).toBe(true)
+    expect(findStepDefinitionMatch('the unit lamp SHOULD NOT be lit', snippetData).parameters[0]).toBe(false)
+  })
+  test('a user definition of {should} overrides the built-in without an error', () => {
+    expect(() => defineParameterType({ name: 'should', regexp: /must not|must/, transformer: (s:string) => !s.includes('not') })).not.toThrow()
+    addStepDefinition('the unit door {should} be open', () => {})
+    expect(findStepDefinitionMatch('the unit door must not be open', snippetData).parameters[0]).toBe(false)
+  })
+})

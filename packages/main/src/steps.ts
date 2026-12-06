@@ -101,6 +101,14 @@ export const defineParameterType = (parameterType: IParameterTypeDefinition<any>
   }
 };
 
+// Built-in parameter types, at a negative priority so that user definitions override them
+defineParameterType({
+  name: 'should',
+  regexp: /should not|should NOT|SHOULD NOT|should|SHOULD/,
+  transformer: (s:string) => !/not/i.test(s),
+  useForSnippets: false,
+}, -10)
+
 function compile(stepDefinition:StepDefinition):Expression {
   getRegistry()
   if (!stepDefinition.cucumberExpression || stepDefinition.compiledFor !== registryVersion) {

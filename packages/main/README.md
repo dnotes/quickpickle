@@ -390,6 +390,18 @@ the same name (so you can override a type defined by a plugin), and one with a l
 defineParameterType({ name: 'color', regexp: /red|green|blue|purple/ }, 1)
 ```
 
+QuickPickle also has a built-in `{should}` parameter type, which matches "should", "should not",
+"SHOULD" or "SHOULD NOT" (also "should NOT") and gives a boolean, so one step definition can
+handle both the positive and the negative form:
+
+```ts
+Then('the number {int} {should} be even', (world, n:number, should:boolean) => {
+  expect(n % 2 === 0).toBe(should)
+})
+```
+
+You can replace it with your own definition of `{should}`.
+
 ### Define a custom "world" variable constructor
 
 To define a custom world variable constructor in QuickPickle, you can use the `setWorldConstructor`
