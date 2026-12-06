@@ -178,7 +178,7 @@ When('I uncheck (the ){string}( checkbox)( box)', async function (world:Playwrig
 
 When('I wait for {string} to be attached/detatched/visible/hidden', async function (world:PlaywrightWorld, text) {
   let state = world.info.step?.match(/(attached|detatched|visible|hidden)$/)![0] as 'attached'|'detached'|'visible'|'hidden'
-  let locator = world.page.getByText(text)
+  let locator = world.getTextLocator(world.page, text)
   await locator.waitFor({ state })
 }, -10)
 When('I wait for a/an/the {string} {word} to be attached/detatched/visible/hidden', async function (world:PlaywrightWorld, identifier, role) {

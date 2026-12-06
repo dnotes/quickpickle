@@ -464,6 +464,16 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   /**
+    * Gets a locator for elements by their text. All text lookups in the built-in steps go through here.
+    * @param el The locator or page inside which to look
+    * @param text The text to find
+    * @param exact Whether the whole text must match exactly (case-sensitive); otherwise a case-insensitive partial match
+    */
+  getTextLocator(el:Locator|Page, text:string, exact:boolean = false):Locator {
+    return el.getByText(text, { exact })
+  }
+
+  /**
     * Gets a locator for an element by its text, preferring an exact match.
     * First waits (up to the action timeout) for an element whose whole text is exactly `text`,
     * which is the same lookup as before; only if none appears does it fall back to a
@@ -472,13 +482,13 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     * @example await getTextTarget(page, 'save changes') // falls back to "Save changes now"
     */
   async getTextTarget(el:Locator|Page, text:string):Promise<Locator> {
-    const exact = el.getByText(text, { exact: true })
+    const exact = this.getTextLocator(el, text, true)
     try {
       await exact.first().waitFor({ state: 'attached', timeout: this.worldConfig.actionTimeout || this.worldConfig.defaultTimeout })
       return exact
     }
     catch(e) {
-      const partial = el.getByText(text)
+      const partial = this.getTextLocator(el, text)
       if (await partial.count() > 0) return partial
       throw new Error(`No element with the text "${text}" was found (exact or partial match).`)
     }
@@ -546,7 +556,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     */
   async expectText(locator:Locator|Page, text:string, toBePresent:boolean=true, toBeVisible:boolean=true) {
     try {
-      await this.expectElement(locator.getByText(text), toBePresent, toBeVisible)
+      await this.expectElement(this.getTextLocator(locator, text), toBePresent, toBeVisible)
     }
     catch(e:any) {
       throw playwrightError(`The${toBeVisible ? '' : ' hidden'} text "${text}" was unexpectedly ${toBePresent ? 'not present' : 'present'}.`, e?.cause ?? e)
