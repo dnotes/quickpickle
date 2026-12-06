@@ -4,8 +4,10 @@ import { type IParameterTypeDefinition } from './shims/cucumber';
 interface StepDefinition {
   expression: string|RegExp;
   f: (state: any, ...args: any[]) => any;
-  cucumberExpression: Expression;
   priority: number;
+  /** The compiled expression; rebuilt whenever the parameter types change. */
+  cucumberExpression?: Expression;
+  compiledFor?: number;
 }
 
 interface Step {
@@ -29,10 +31,15 @@ const typeName: Record<string, string> = {
   when: 'When',
 };
 
-const parameterTypeRegistry = new ParameterTypeRegistry();
-const expressionFactory = new ExpressionFactory(parameterTypeRegistry);
+// Parameter types are kept in QuickPickle's own map, so they can be overridden by priority.
+// The Cucumber registry (which can't remove or replace types) is rebuilt from it when needed.
+const parameterTypes = new Map<string, { definition: IParameterTypeDefinition<any>, priority: number }>()
+let parameterTypeRegistry = new ParameterTypeRegistry();
+let expressionFactory = new ExpressionFactory(parameterTypeRegistry);
+let registryVersion = 0
+let registryIsStale = false
 
-const cucumberExpressionGenerator = new CucumberExpressionGenerator(() => parameterTypeRegistry.parameterTypes)
+const cucumberExpressionGenerator = new CucumberExpressionGenerator(() => getRegistry().parameterTypes)
 
 const buildParameterType = (type:IParameterTypeDefinition<any>): ParameterType<unknown> => {
   return new ParameterType(
@@ -45,17 +52,63 @@ const buildParameterType = (type:IParameterTypeDefinition<any>): ParameterType<u
   )
 }
 
+function getRegistry():ParameterTypeRegistry {
+  if (registryIsStale) {
+    parameterTypeRegistry = new ParameterTypeRegistry()
+    for (const { definition } of parameterTypes.values()) parameterTypeRegistry.defineParameterType(buildParameterType(definition))
+    expressionFactory = new ExpressionFactory(parameterTypeRegistry)
+    registryVersion++
+    registryIsStale = false
+  }
+  return parameterTypeRegistry
+}
+
 const regexpKey = (r: string|RegExp|readonly (string|RegExp)[]): string => {
   return ([] as (string|RegExp)[]).concat(r as any).map(r => r instanceof RegExp ? `/${r.source}/${r.flags}` : r).join('|')
 }
 
-export const defineParameterType = (parameterType: IParameterTypeDefinition<any>): void => {
-  // Setup files can be re-run in the same module context (e.g. Vitest `isolate: false`),
-  // so re-defining an identical parameter type is a no-op instead of an error.
-  const existing = parameterTypeRegistry.lookupByTypeName(parameterType.name)
-  if (existing && existing.regexpStrings.join('|') === buildParameterType(parameterType).regexpStrings.join('|')) return
-  parameterTypeRegistry.defineParameterType(buildParameterType(parameterType));
+/**
+ * Defines a custom parameter type for Cucumber Expressions.
+ * A definition with a higher priority replaces an existing type with the same name,
+ * and one with a lower priority is ignored, like step definitions.
+ * @param parameterType the parameter type definition
+ * @param priority the priority of the definition (default 0; built-in types use negative priorities)
+ */
+export const defineParameterType = (parameterType: IParameterTypeDefinition<any>, priority:number = 0): void => {
+  const built = buildParameterType(parameterType) // validates the definition right away
+  const existing = parameterTypes.get(parameterType.name)
+  if (existing) {
+    if (priority < existing.priority) return
+    if (priority === existing.priority) {
+      // Setup files can be re-run in the same module context (e.g. Vitest `isolate: false`),
+      // so re-defining an identical parameter type is a no-op instead of an error.
+      if (buildParameterType(existing.definition).regexpStrings.join('|') === built.regexpStrings.join('|')) return
+      throw new Error(`There is already a parameter type with name ${parameterType.name}`)
+    }
+    parameterTypes.set(parameterType.name, { definition: parameterType, priority })
+    registryIsStale = true
+    return
+  }
+  parameterTypes.set(parameterType.name, { definition: parameterType, priority })
+  if (registryIsStale) return
+  try {
+    parameterTypeRegistry.defineParameterType(built)
+    registryVersion++ // so expressions that failed on this undefined type are compiled again
+  }
+  catch(e) {
+    parameterTypes.delete(parameterType.name)
+    throw e
+  }
 };
+
+function compile(stepDefinition:StepDefinition):Expression {
+  getRegistry()
+  if (!stepDefinition.cucumberExpression || stepDefinition.compiledFor !== registryVersion) {
+    stepDefinition.cucumberExpression = expressionFactory.createExpression(stepDefinition.expression)
+    stepDefinition.compiledFor = registryVersion
+  }
+  return stepDefinition.cucumberExpression
+}
 
 export const addStepDefinition = (expression: string|RegExp, f: (state: any, ...args: any[]) => any, priority: number = 0): void => {
   // Skip exact re-registrations (same expression and function source), which happen when
@@ -63,8 +116,12 @@ export const addStepDefinition = (expression: string|RegExp, f: (state: any, ...
   const key = regexpKey(expression)
   const source = f.toString()
   if (steps.some(s => regexpKey(s.expression) === key && s.priority === priority && s.f.toString() === source)) return
-  const cucumberExpression = expressionFactory.createExpression(expression);
-  steps.push({ expression, f, cucumberExpression, priority });
+  const stepDefinition:StepDefinition = { expression, f, priority }
+  // Compile right away to report syntax errors early; a parameter type that is
+  // defined later is fine, because the expression is compiled again when matching.
+  try { compile(stepDefinition) }
+  catch(e:any) { if (e?.constructor?.name !== 'UndefinedParameterTypeError') throw e }
+  steps.push(stepDefinition);
 };
 
 const findStepDefinitionMatches = (step:string): StepDefinitionMatch[] => {
@@ -74,7 +131,7 @@ const findStepDefinitionMatches = (step:string): StepDefinitionMatch[] => {
     // If the StepDefinition has a lower priority, don't even check it
     if (stepDefinition.priority < priority) return accumulator;
     // Check the StepDefinition for matches
-    const matches = stepDefinition.cucumberExpression.match(step);
+    const matches = compile(stepDefinition).match(step);
     // If there are no matches, skip it
     if (!matches) return accumulator;
     // If the StepDefinition matches the step, create a StepDefinitionMatch

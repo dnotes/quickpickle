@@ -31,6 +31,14 @@ export default defineWorkspace([
     },
   },
   {
+    extends: './vite.config.ts',
+    test: {
+      name: 'param-order',
+      include : [ 'tests/param-order/*.feature' ],
+      setupFiles: [ 'tests/param-order/steps.ts', 'tests/param-order/parameters.ts' ],
+    },
+  },
+  {
     test: {
       name: 'unit',
       include : [ './tests/*.test.ts' ],

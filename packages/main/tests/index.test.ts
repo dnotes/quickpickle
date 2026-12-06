@@ -223,3 +223,40 @@ describe('formatStack function', () => {
     expect(formatStack(stack, '5').split('\n')[0]).toBe('    at initScenario (/p/x.feature:5:1)')
   })
 })
+
+describe('overridable parameter types', async () => {
+  const { addStepDefinition, defineParameterType, findStepDefinitionMatch } = await import('../src/steps')
+  const snippetData = { stepType:'Context' as const, dataType:'' }
+  const valueOf = (step:string) => findStepDefinitionMatch(step, snippetData).parameters[0]
+
+  test('a step registered before its parameter type is defined matches once the type exists', () => {
+    addStepDefinition('the early bird is {earlyBird}', () => {})
+    defineParameterType({ name: 'earlyBird', regexp: /robin|wren/ })
+    expect(valueOf('the early bird is wren')).toBe('wren')
+  })
+
+  test('a higher priority definition replaces the type, a lower one is ignored', () => {
+    defineParameterType({ name: 'qpColor', regexp: /red|blue/ })
+    addStepDefinition('the qp color is {qpColor}', () => {})
+    expect(valueOf('the qp color is red')).toBe('red')
+
+    defineParameterType({ name: 'qpColor', regexp: /green/, transformer: (s:string) => s.toUpperCase() }, 1)
+    expect(valueOf('the qp color is green')).toBe('GREEN')
+    expect(() => valueOf('the qp color is red')).toThrow(/Undefined/)
+
+    defineParameterType({ name: 'qpColor', regexp: /purple/ }, 0)
+    expect(() => valueOf('the qp color is purple')).toThrow(/Undefined/)
+    expect(valueOf('the qp color is green')).toBe('GREEN')
+  })
+
+  test('an equal priority redefinition is a no-op if identical, and an error if different', () => {
+    defineParameterType({ name: 'qpSize', regexp: /small|large/ })
+    expect(() => defineParameterType({ name: 'qpSize', regexp: /small|large/ })).not.toThrow()
+    expect(() => defineParameterType({ name: 'qpSize', regexp: /tiny/ })).toThrow(/already a parameter type with name qpSize/)
+  })
+
+  test('built-in Cucumber parameter types still work after the registry is rebuilt', () => {
+    addStepDefinition('the qp count is {int}', () => {})
+    expect(valueOf('the qp count is 42')).toBe(42)
+  })
+})

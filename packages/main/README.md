@@ -374,6 +374,22 @@ Then('the sum should be {int}', (world, int) => {
 })
 ```
 
+### Define custom parameter types
+
+```ts
+import { defineParameterType } from 'quickpickle'
+
+defineParameterType({ name: 'color', regexp: /red|green|blue/ })
+```
+
+Parameter types can be defined before or after the steps that use them. Like step definitions,
+they take an optional priority: a definition with a higher priority replaces an existing type with
+the same name (so you can override a type defined by a plugin), and one with a lower priority is ignored.
+
+```ts
+defineParameterType({ name: 'color', regexp: /red|green|blue|purple/ }, 1)
+```
+
 ### Define a custom "world" variable constructor
 
 To define a custom world variable constructor in QuickPickle, you can use the `setWorldConstructor`
