@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Network</title></head>
+<body>
+  <main>
+    <button onclick="setTimeout(load, 300)">Load later</button>
+    <button onclick="load()">Load now</button>
+    <button onclick="fetch('http://qp.test/api/items', { method: 'POST', body: '{}' })">Save item</button>
+    <p id="status">nothing loaded</p>
+  </main>
+  <script>
+    async function load() {
+      let res = await fetch('http://qp.test/api/items')
+      document.getElementById('status').textContent = 'loaded ' + res.status
+    }
+  </script>
+</body>
+</html>

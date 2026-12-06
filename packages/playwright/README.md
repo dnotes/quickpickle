@@ -190,6 +190,7 @@ export type PlaywrightWorldConfigSetting = Partial<{
   // (default: { mobile: "480x640", tablet: "1024x768", desktop: "1920x1080", widescreen: "3440x1440" })
   defaultBrowserSize: string // the default browser size to use (default: mobile)
   accessibilityExcludes: string|string[] // any elements to exclude from accessibility testing
+  networkResourceTypes: string[] // resource types recorded in world.network, or ["*"] for all (default: ["fetch","xhr"])
   launchOptions: LaunchOptions // passed to Playwright's browserType.launch(); per-browser options can be nested under chromium/firefox/webkit (default: {})
   contextOptions: BrowserContextOptions // passed to Playwright's browser.newContext() for every identity (default: {})
 }>
@@ -222,6 +223,22 @@ Then('the {string} button should be red', async (world:PlaywrightWorld, name:str
   await world.expect(world.page.getByRole('button', { name })).toHaveCSS('color', 'rgb(255, 0, 0)')
 })
 ```
+
+### Network requests
+
+Requests made by the page are recorded in `world.network` (only `fetch` and XHR requests by
+default; see `networkResourceTypes`), so steps can check them whether they happened before or
+after the step started:
+
+```gherkin
+When I click "Save"
+Then a POST request to "**/api/items" should have been made
+And a request to "**/api/items" should have returned status 201
+When I wait for the request to "/api/items" to finish
+```
+
+URL patterns are globs if they contain `*` (`**` matches anything, `*` anything but `/`),
+and otherwise match any part of the URL. Custom steps can use `world.waitForRequest(pattern, { method, status, finished })`.
 
 ### Copy and paste
 

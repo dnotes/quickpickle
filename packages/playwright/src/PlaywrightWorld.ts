@@ -2,7 +2,7 @@ import { chromium, firefox, Locator, webkit, request, type APIRequestContext, ty
 import { normalizeTags, VisualWorld, VisualWorldInterface, ScreenshotComparisonOptions, AriaRoleExtended, isAriaRoleExtended } from 'quickpickle';
 import { After } from 'quickpickle';
 import type { TestContext } from 'vitest';
-import { cloneDeep, defaultsDeep } from 'lodash-es'
+import { cloneDeep, defaultsDeep, escapeRegExp } from 'lodash-es'
 import { InfoConstructor, VisualDiffResult } from 'quickpickle/dist/world';
 import { Buffer } from 'buffer';
 import { promises as fs } from 'node:fs';
@@ -137,6 +137,11 @@ export type PlaywrightWorldConfigSetting = Partial<{
    * @default {}
    */
   contextOptions: BrowserContextOptions
+  /**
+   * The resource types to record in `world.network`, e.g. ["fetch", "xhr", "document"], or ["*"] for all.
+   * @default ["fetch","xhr"]
+   */
+  networkResourceTypes: string[]
 }>
 
 export type PlaywrightLaunchOptionsSetting = LaunchOptions & Partial<Record<'chromium'|'firefox'|'webkit', LaunchOptions>>
@@ -165,6 +170,7 @@ export const defaultPlaywrightWorldConfig = {
   defaultTimeout: 1000,
   navigationTimeout: 3000,
   launchOptions: {} as PlaywrightLaunchOptionsSetting,
+  networkResourceTypes: ['fetch', 'xhr'],
   contextOptions: {} as BrowserContextOptions,
 }
 
@@ -178,9 +184,33 @@ export type PlaywrightWorldConfig = typeof defaultPlaywrightWorldConfig & {
 // even when `playwright` is not a direct dependency (e.g. under pnpm).
 export type { Browser, BrowserContext, BrowserType, LaunchOptions, BrowserContextOptions, Locator, Page } from 'playwright';
 
+/** A request recorded in `world.network`. */
+export type NetworkEntry = {
+  method: string
+  url: string
+  resourceType: string
+  status?: number
+  finished: boolean
+  failed: boolean
+}
+
+/** The most requests kept in each identity's network log. */
+const NETWORK_LOG_LIMIT = 1000
+
+/**
+ * Whether a URL matches a pattern: a glob if it contains "*" ("**" matches anything,
+ * "*" anything but "/"), otherwise a substring.
+ */
+export function urlMatches(url:string, pattern:string):boolean {
+  if (!pattern.includes('*')) return url.includes(pattern)
+  let regex = pattern.split('**').map(part => part.split('*').map(escapeRegExp).join('[^/]*')).join('.*')
+  return new RegExp(`^${regex}$`).test(url)
+}
+
 export type BrowserMap = {
   context: BrowserContext
   page: Page
+  network: NetworkEntry[]
   /** When set, this identity uses that identity's owned browser (one hop). */
   usingBrowser?: string
 }
@@ -331,10 +361,69 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     }
     this.identities.set(name, {
       context,
-      page
+      page,
+      network: this.recordNetwork(page),
     })
     await this.setViewportSize(undefined, name)
   }
+  /**
+   * Records the page's requests (of the configured `networkResourceTypes`) in a capped list.
+   * Only cheap, synchronous properties are read, so this has no noticeable performance cost.
+   */
+  recordNetwork(page:Page):NetworkEntry[] {
+    const log:NetworkEntry[] = []
+    const entries = new Map<any, NetworkEntry>()
+    const types = this.worldConfig.networkResourceTypes ?? ['fetch', 'xhr']
+    page.on('request', (request) => {
+      if (!types.includes('*') && !types.includes(request.resourceType())) return
+      const entry:NetworkEntry = { method: request.method(), url: request.url(), resourceType: request.resourceType(), finished: false, failed: false }
+      entries.set(request, entry)
+      log.push(entry)
+      if (log.length > NETWORK_LOG_LIMIT) entries.delete(log.shift())
+    })
+    page.on('response', (response) => {
+      const entry = entries.get(response.request())
+      if (entry) entry.status = response.status()
+    })
+    page.on('requestfinished', (request) => {
+      const entry = entries.get(request)
+      if (entry) entry.finished = true
+    })
+    page.on('requestfailed', (request) => {
+      const entry = entries.get(request)
+      if (entry) { entry.finished = true; entry.failed = true }
+    })
+    return log
+  }
+
+  /**
+   * The requests recorded for the current identity's page.
+   */
+  get network():NetworkEntry[] {
+    return this.identities.get(this.usingBrowserFor(this.identity))?.network ?? []
+  }
+
+  /**
+   * Waits (up to the default timeout) for a recorded request matching the URL pattern and options,
+   * whether it happened before or after this was called.
+   * @param urlPattern a glob ("**\/api/items*") or a substring of the URL
+   */
+  async waitForRequest(urlPattern:string, options:{ method?:string, status?:number, finished?:boolean } = {}):Promise<NetworkEntry> {
+    const find = () => this.network.find(e => urlMatches(e.url, urlPattern)
+      && (!options.method || e.method === options.method.toUpperCase())
+      && (options.status === undefined || e.status === options.status)
+      && (!options.finished || e.finished))
+    const description = `${options.method ? options.method.toUpperCase() + ' ' : ''}request to "${urlPattern}"${options.status !== undefined ? ` with status ${options.status}` : ''}`
+    try {
+      await this.expect.poll(() => find() ? true : false).toBe(true)
+    }
+    catch(e) {
+      const made = this.network.map(e => `${e.method} ${e.url} (${e.status ?? 'no response'})`).join(', ') || 'none'
+      throw new Error(`Expected a ${description} within ${this.worldConfig.defaultTimeout}ms. Requests made: ${made}`)
+    }
+    return find()!
+  }
+
   async setIdentity(name:string) {
     if (!this.identities.has(name)) await this.newIdentity(name)
     this._identity = name

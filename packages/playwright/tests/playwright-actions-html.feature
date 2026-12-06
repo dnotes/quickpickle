@@ -232,6 +232,30 @@ Feature: Actions step definitions on a static page
       When the browser size is 500x800
       Then the screenshot "viewport-size-500x800" should match
 
+  Rule: Network requests must be observable
+
+    Scenario: a request made after a delay is waited for
+      Given the API at "http://qp.test/api/items" returns status 201
+      And I load the file "tests/examples/network.html"
+      When I click "Load later"
+      Then a GET request to "**/api/items" should have been made
+      And a request to "**/api/items" should have returned status 201
+      When I wait for the request to "api/items" to finish
+      Then I should see "loaded 201"
+
+    Scenario: a request made before the assertion step still counts
+      Given the API at "http://qp.test/api/items" returns status 200
+      And I load the file "tests/examples/network.html"
+      When I click "Load now"
+      And I wait for 300ms
+      Then a request to "qp.test/api/items" should have been made
+
+    Scenario: a request that never happens fails within the default timeout, listing the requests made
+      Given the API at "http://qp.test/api/items" returns status 200
+      And I load the file "tests/examples/network.html"
+      When I click "Load now"
+      Then waiting for a POST request to "**/api/items" should fail within 2000ms with 'Requests made: GET http://qp.test/api/items (200)'
+
   Rule: Copy and paste must be supported
 
     @chromium

@@ -236,6 +236,17 @@ Then('the clipboard should contain {string}', async function (world:PlaywrightWo
   let clipboard = await world.clipboard()
   await world.expect.poll(() => clipboard.read()).toContain(expected)
 }, -10)
+// Network requests
+Then('a request to {string} should have been made', async function (world:PlaywrightWorld, url) {
+  await world.waitForRequest(url)
+}, -10)
+Then('a GET/POST/PUT/PATCH/DELETE request to {string} should have been made', async function (world:PlaywrightWorld, url) {
+  let method = world.info.step!.match(/ (GET|POST|PUT|PATCH|DELETE) request /)![1]
+  await world.waitForRequest(url, { method })
+}, -10)
+Then('a request to {string} should have returned (status ){int}', async function (world:PlaywrightWorld, url, status) {
+  await world.waitForRequest(url, { status })
+}, -10)
 Then('the url should contain/include/be/equal {string}', async function (world:PlaywrightWorld, url) {
   let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
   if (exact) await world.expect(world.page.url()).toBe(url)

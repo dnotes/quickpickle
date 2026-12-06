@@ -135,6 +135,20 @@ Then('world.request should use the browser context', async (world:PlaywrightWorl
   expect(world.request).toBe(world.browserContext.request)
 })
 
+// Network
+Given('the API at {string} returns status {int}', async (world:PlaywrightWorld, url:string, status:number) => {
+  await world.page.route(url, route => route.fulfill({ status, body: '[]', headers: { 'access-control-allow-origin': '*' } }))
+})
+
+Then('waiting for a POST request to {string} should fail within {int}ms with {string}', async (world:PlaywrightWorld, url:string, ms:number, expected:string) => {
+  await world.waitForRequest(url) // let the GET land first, so it is listed
+  let start = Date.now()
+  let error:any
+  try { await world.waitForRequest(url, { method: 'POST' }) } catch(e) { error = e }
+  expect(error?.message).toContain(expected)
+  expect(Date.now() - start).toBeLessThan(ms)
+})
+
 // Console warnings
 Given('console warnings are captured', async (world:PlaywrightWorld) => {
   world.data.warnings = []

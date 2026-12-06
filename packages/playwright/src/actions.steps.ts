@@ -228,6 +228,9 @@ When('I wait for a/an/the {string} {word} to be attached/detatched/visible/hidde
   await locator.waitFor({ state })
 }, -10)
 
+When('I wait for (the )request(s) to {string}( to finish)', async function (world:PlaywrightWorld, url) {
+  await world.waitForRequest(url, { finished: true })
+}, -10)
 When('I wait (for ){int}ms', async function (world:PlaywrightWorld, num) {
   await world.page.waitForTimeout(num)
 }, -10)
