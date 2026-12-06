@@ -87,7 +87,7 @@ When(`{word} is using {word}'s browser`, async function (world:PlaywrightWorld, 
 // Interaction
 
 When('I click/press/tap/touch (on ){string}', async function (world:PlaywrightWorld, identifier) {
-  let locator = world.page.getByText(identifier, { exact:true })
+  let locator = await world.getTextTarget(world.page, identifier)
   await locator.click()
 }, -10)
 When('I click/press/tap/touch (on )the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
@@ -96,7 +96,7 @@ When('I click/press/tap/touch (on )the {string} {word}', async function (world:P
 }, -10)
 
 When('I focus/select/activate (on ){string}', async function (world:PlaywrightWorld, identifier) {
-  let locator = await world.page.getByText(identifier, { exact:true })
+  let locator = await world.getTextTarget(world.page, identifier)
   await locator.focus()
   await world.expect(locator).toBeFocused()
 }, -10)

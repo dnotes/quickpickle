@@ -26,9 +26,10 @@ Feature: Actions step definitions on a static page
       And I wait for 1000ms
       Then I should see "AI says:"
 
-    @should-fail
-    Scenario: clicking on inexact text FAILS
+    Scenario: clicking on inexact text falls back to a partial match
       When I click on "Do CSS transitions"
+      And I wait for 1000ms
+      Then I should see "AI says:"
 
     @should-fail
     Scenario: clicking on hidden elements FAILS
@@ -61,7 +62,7 @@ Feature: Actions step definitions on a static page
       When I focus on "Item 1"
 
     @should-fail
-    Scenario: focusing on inexact text FAILS
+    Scenario: focusing on inexact text that matches several elements FAILS
       When I focus on "List"
 
     Scenario: Focusing on elements by css selector should work
@@ -230,3 +231,28 @@ Feature: Actions step definitions on a static page
     Scenario: viewport size custom 500x800
       When the browser size is 500x800
       Then the screenshot "viewport-size-500x800" should match
+
+  Rule: Clicking text prefers an exact match, but falls back to a partial one
+
+    Scenario: an exact match wins over partial matches, even when it renders later
+      Given I load the file "tests/examples/exact-wins.html"
+      When I click "Save"
+      Then I should see "saved"
+      And I should not see "draft saved"
+
+    Scenario: a case-insensitive partial match is used when there is no exact match
+      Given I load the file "tests/examples/exact-wins.html"
+      When I click "save changes"
+      Then I should see "changes saved"
+
+    Scenario: focusing text uses the same rule
+      Given I load the file "tests/examples/exact-wins.html"
+      When I focus "save changes"
+      Then the "Save changes now" button should be focused
+
+    @soft
+    Scenario: no exact or partial match gives a clear error
+      Given I load the file "tests/examples/exact-wins.html"
+      When I click "Delete"
+      Then error 1 should contain 'No element with the text "Delete" was found (exact or partial match).'
+      And clear error 1

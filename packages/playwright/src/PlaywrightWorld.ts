@@ -464,6 +464,27 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   /**
+    * Gets a locator for an element by its text, preferring an exact match.
+    * First waits (up to the action timeout) for an element whose whole text is exactly `text`,
+    * which is the same lookup as before; only if none appears does it fall back to a
+    * case-insensitive partial match.
+    * @example await getTextTarget(page, 'Save') // the "Save" button, even if "Save draft" exists
+    * @example await getTextTarget(page, 'save changes') // falls back to "Save changes now"
+    */
+  async getTextTarget(el:Locator|Page, text:string):Promise<Locator> {
+    const exact = el.getByText(text, { exact: true })
+    try {
+      await exact.first().waitFor({ state: 'attached', timeout: this.worldConfig.actionTimeout || this.worldConfig.defaultTimeout })
+      return exact
+    }
+    catch(e) {
+      const partial = el.getByText(text)
+      if (await partial.count() > 0) return partial
+      throw new Error(`No element with the text "${text}" was found (exact or partial match).`)
+    }
+  }
+
+  /**
     * Sets a value on a form element based on its type (select, checkbox/radio, or other input)
     * @example setValue(locator, "Option 1, Option 2") => Selects multiple options in a select element
     * @example setValue(locator, "true") => Checks a checkbox/radio button

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Exact wins</title></head>
+<body>
+  <main>
+    <div id="buttons">
+      <button onclick="status('draft saved')">Save draft</button>
+    </div>
+    <button onclick="status('changes saved')">Save changes now</button>
+    <p id="status">nothing yet</p>
+  </main>
+  <script>
+    function status(text) { document.getElementById('status').textContent = text }
+    // "Save" renders 300ms after "Save draft", to test that the exact match is waited for
+    setTimeout(() => {
+      let b = document.createElement('button')
+      b.textContent = 'Save'
+      b.onclick = () => status('saved')
+      document.getElementById('buttons').prepend(b)
+    }, 300)
+  </script>
+</body>
+</html>
