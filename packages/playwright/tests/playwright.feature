@@ -21,15 +21,27 @@ Feature: Basic tests of Playwright browser and steps
 
     @chromium
     Example: Running chromium tests
-      Then the user agent should be "chromium"
+      Then the browser should be "chromium"
 
     @firefox @skip-ci
     Example: Running firefox tests
-      Then the user agent should be "firefox"
+      Then the browser should be "firefox"
 
     @webkit @skip-ci
     Example: Running webkit tests
-      Then the user agent should be "webkit"
+      Then the browser should be "webkit"
+
+    @chromium
+    Example: Checking the real user agent string
+      Given I load the file "tests/examples/example.html"
+      Then the user agent string should contain "Chrome"
+      And the user agent string should not contain "Firefox"
+
+    @chromium @sequential
+    Example: The old "user agent" step still works, but is deprecated
+      Given console warnings are captured
+      Then the user agent should be "chromium"
+      And a console warning should contain 'Use \'the browser should be "chromium"\' instead'
 
   Rule: It should be possible to set a tag and see the browser with slowMo
 

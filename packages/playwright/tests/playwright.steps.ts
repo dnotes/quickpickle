@@ -135,6 +135,19 @@ Then('world.request should use the browser context', async (world:PlaywrightWorl
   expect(world.request).toBe(world.browserContext.request)
 })
 
+// Console warnings
+Given('console warnings are captured', async (world:PlaywrightWorld) => {
+  world.data.warnings = []
+  world.data.originalWarn = console.warn
+  console.warn = (...args:any[]) => { world.data.warnings.push(args.join(' ')) }
+})
+Then('a console warning should contain {string}', async (world:PlaywrightWorld, expected:string) => {
+  expect(world.data.warnings.join('\n')).toContain(expected)
+})
+After(async (world:PlaywrightWorld) => {
+  if (world.data.originalWarn) console.warn = world.data.originalWarn
+})
+
 // IndexedDB
 Given('(there is )a(n) (indexed)db record for {string} with value {string}', async (world:PlaywrightWorld, key:string, value:string) => {
   await world.page.evaluate(async ([key, value]) => {

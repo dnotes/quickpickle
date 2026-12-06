@@ -217,10 +217,20 @@ Then('(the )screenshot {string} of the {string} {word} should match', async func
 }, -10)
 
 // Browser context
+/** @deprecated this checks the browser type, not the user agent; use "the browser should be" instead */
 Then('the user agent should contain/be {string}', async function (world:PlaywrightWorld, ua) {
+  console.warn(`Deprecated step: "${world.info.step}". It checks the browser type (chromium, firefox or webkit), not the user agent. Use 'the browser should be "${ua}"' instead, or 'the user agent string should contain {string}' to check navigator.userAgent.`)
   let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
   if (exact) await world.expect(world.browser.browserType().name()).toBe(ua)
   else await world.expect(world.browser.browserType().name()).toContain(ua)
+}, -10)
+Then('the browser should be {string}', async function (world:PlaywrightWorld, browserName) {
+  await world.expect(world.browser.browserType().name()).toBe(browserName)
+}, -10)
+Then('the user agent string should (not )contain {string}', async function (world:PlaywrightWorld, expected) {
+  let userAgent = await world.page.evaluate(() => navigator.userAgent)
+  if (world.info.step?.match(/ should not contain /)) await world.expect(userAgent).not.toContain(expected)
+  else await world.expect(userAgent).toContain(expected)
 }, -10)
 Then('the url should contain/include/be/equal {string}', async function (world:PlaywrightWorld, url) {
   let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
