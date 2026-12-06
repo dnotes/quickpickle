@@ -1,4 +1,4 @@
-import { chromium, firefox, Locator, webkit, type Browser, type BrowserContext, type Page, type LaunchOptions, type BrowserContextOptions } from 'playwright';
+import { chromium, firefox, Locator, webkit, request, type APIRequestContext, type Browser, type BrowserContext, type Page, type LaunchOptions, type BrowserContextOptions } from 'playwright';
 import { normalizeTags, VisualWorld, VisualWorldInterface, ScreenshotComparisonOptions, AriaRoleExtended, isAriaRoleExtended } from 'quickpickle';
 import { After } from 'quickpickle';
 import type { TestContext } from 'vitest';
@@ -120,6 +120,11 @@ export type PlaywrightWorldConfigSetting = Partial<{
    */
   accessibilityExcludes: string|string[]
   /**
+   * Tags for scenarios that run without a browser, e.g. API tests using `world.request`.
+   * @default ["@nobrowser"]
+   */
+  noBrowserTags: string|string[]
+  /**
    * Options passed to Playwright's `browserType.launch()`, e.g. `executablePath`, `channel` or `args`.
    * Options for a single browser can be nested under its name, e.g. `{ chromium: { args: [...] } }`.
    * The @browser and @slowmo tags take precedence over `headless` and `slowMo` here.
@@ -140,6 +145,7 @@ export const defaultPlaywrightWorldConfig = {
   host: 'http://localhost',
   screenshotDir: 'screenshots',
   nojsTags: ['@nojs', '@noscript'],
+  noBrowserTags: ['@nobrowser'],
   showBrowserTags: ['@browser','@show-browser','@showbrowser'],
   slowMoTags: ['@slowmo'],
   darkModeTags: ['@dark'],
@@ -179,7 +185,8 @@ export type BrowserMap = {
   usingBrowser?: string
 }
 export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface {
-  browser!: Browser
+  _browser?: Browser
+  _request?: APIRequestContext
 
   identities: Map<string, BrowserMap> = new Map()
   _identity:string = 'default'
@@ -195,9 +202,40 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
 
   async init() {
     await super.init()
+    if (this.noBrowser) {
+      this._request = await request.newContext({ baseURL: this.baseUrl.toString() })
+      return
+    }
     await this.startBrowser()
     await this.newIdentity('default')
     await this.setViewportSize()
+  }
+
+  /**
+   * Whether this scenario runs without a browser (see `noBrowserTags`).
+   */
+  get noBrowser():boolean {
+    return this.tagsMatch(this.worldConfig.noBrowserTags) ? true : false
+  }
+
+  get browser():Browser {
+    if (!this._browser) throw new Error(this.noBrowser
+      ? `This scenario has no browser, because it is tagged ${this.worldConfig.noBrowserTags.join(' or ')}.`
+      : `The browser has not been started.`)
+    return this._browser
+  }
+  set browser(browser:Browser) {
+    this._browser = browser
+  }
+
+  /**
+   * Playwright's APIRequestContext, for making HTTP requests. In scenarios with a browser,
+   * it shares cookies with the current identity's browser context.
+   */
+  get request():APIRequestContext {
+    if (this._browser) return this.browserContext.request
+    if (!this._request) throw new Error('The request context has not been created.')
+    return this._request
   }
 
   usingBrowserFor(name:string):string {
@@ -234,6 +272,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * `usingBrowser` is set, otherwise that identity's owned page.
    */
   pageFor(name:string): Page {
+    if (this.noBrowser) this.browser // throws a helpful error
     let page = this.identities.get(this.usingBrowserFor(name))?.page
     if (!page) throw new Error(`There is no page for identity "${this.usingBrowserFor(name)}"`)
     return page
@@ -316,6 +355,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     newConfig.nojsTags = normalizeTags(newConfig.nojsTags)
     newConfig.showBrowserTags = normalizeTags(newConfig.showBrowserTags)
     newConfig.slowMoTags = normalizeTags(newConfig.slowMoTags)
+    newConfig.noBrowserTags = normalizeTags(newConfig.noBrowserTags)
     if (!['chromium','firefox','webkit'].includes(newConfig.defaultBrowser)) newConfig.defaultBrowser = 'chromium'
     if (typeof newConfig.slowMo === 'number') {
       newConfig.slowMoMs = newConfig.slowMo
@@ -359,6 +399,11 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   async reset(conf?:PlaywrightWorldConfigSetting) {
+    if (this.noBrowser) {
+      await this._request?.dispose()
+      if (conf) await this.setConfig(conf)
+      return this.init()
+    }
     let url = this.page.url() || this.baseUrl.toString()
     for (let identity of this.identities.keys()) {
       await this.identities.get(identity)!.context.close()
@@ -373,7 +418,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   async close() {
-    await this.browser.close()
+    await this._browser?.close()
+    await this._request?.dispose()
   }
 
   get baseUrl() {
@@ -610,7 +656,7 @@ After({
     for (let identity of world.identities.keys()) {
       await world.identities.get(identity)!.context.close()
     }
-    await world.browser.close()
+    await world.close()
   },
   weight: 99,
 })

@@ -173,6 +173,7 @@ export type PlaywrightWorldConfigSetting = Partial<{
   screenshotDir: string, // directory in which to save screenshots (default: "screenshots")
   screenshotOptions: ScreenshotSetting // options for the screenshots, for clipping and masking, etc.
   nojsTags: string|string[] // tags for scenarios to run without javascript (default: @nojs, @noscript)
+  noBrowserTags: string|string[] // tags for scenarios to run without a browser, e.g. API tests (default: @nobrowser)
   showBrowserTags: string|string[] // tags for scenarios to run with browser visible (default: @browser, @show-browser, @showbrowser)
   slowMoTags: string|string[] // tags for scenarios to be run with slow motion enabled (default: @slowmo)
   darkModeTags: string|string[] // tags for scenarios to run in dark mode (default: @dark)
@@ -207,6 +208,19 @@ worldConfig: {
 
 The `@browser` and `@slowmo` tags still override `headless` and `slowMo`, and the `@nojs` tags
 override `javaScriptEnabled`.
+
+### Testing APIs, with or without a browser
+
+`world.request` is Playwright's [APIRequestContext](https://playwright.dev/docs/api/class-apirequestcontext).
+In normal scenarios it shares cookies with the current identity's browser context. In scenarios
+tagged `@nobrowser` no browser is launched at all, and `world.request` is a standalone context
+using the configured `host` and `port` as its base URL:
+
+```ts
+When('I fetch {string}', async (world:PlaywrightWorld, path:string) => {
+  world.data.response = await world.request.get(path)
+})
+```
 
 ### Use @quickpickle/playwright in CI
 

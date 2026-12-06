@@ -103,6 +103,38 @@ Then('the browser should be connected', async (world:PlaywrightWorld) => {
   expect(world.browser.isConnected()).toBe(true)
 })
 
+// No-browser scenarios and world.request
+Given('a scenario test server is running', async (world:PlaywrightWorld) => {
+  // A server per scenario, on a random port, so parallel feature files can't stop it
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain' })
+    res.end('Hello, world!')
+  })
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  world.data.server = server
+  world.worldConfig.host = 'http://127.0.0.1'
+  world.worldConfig.port = (server.address() as any).port
+})
+After(async (world:PlaywrightWorld) => {
+  if (world.data.server) await new Promise(resolve => world.data.server.close(resolve))
+})
+When('I request {string}', async (world:PlaywrightWorld, path:string) => {
+  world.data.response = await world.request.get(new URL(path, world.baseUrl).toString())
+})
+Then('the response status should be {int}', async (world:PlaywrightWorld, status:number) => {
+  expect(world.data.response.status()).toBe(status)
+})
+Then('the response text should contain {string}', async (world:PlaywrightWorld, text:string) => {
+  expect(await world.data.response.text()).toContain(text)
+})
+Then('no browser should have been launched', async (world:PlaywrightWorld) => {
+  expect(world._browser).toBeUndefined()
+  expect(world.identities.size).toBe(0)
+})
+Then('world.request should use the browser context', async (world:PlaywrightWorld) => {
+  expect(world.request).toBe(world.browserContext.request)
+})
+
 // IndexedDB
 Given('(there is )a(n) (indexed)db record for {string} with value {string}', async (world:PlaywrightWorld, key:string, value:string) => {
   await world.page.evaluate(async ([key, value]) => {

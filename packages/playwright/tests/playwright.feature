@@ -290,6 +290,28 @@ Feature: Basic tests of Playwright browser and steps
       Then I should see "JavaScript did not run"
       And I should not see "This text was added by JavaScript"
 
+  Rule: Scenarios can run without a browser
+
+    @nobrowser
+    Scenario: API requests work without a browser
+      Given a scenario test server is running
+      When I request "/"
+      Then the response status should be 200
+      And the response text should contain "Hello, world!"
+      And no browser should have been launched
+
+    @nobrowser @soft
+    Scenario: Using the page without a browser gives a clear error
+      When I load the file "tests/examples/example.html"
+      Then error 1 should contain "This scenario has no browser, because it is tagged @nobrowser"
+      And clear error 1
+
+    Scenario: world.request uses the browser context when there is one
+      Given a scenario test server is running
+      When I request "/"
+      Then the response status should be 200
+      And world.request should use the browser context
+
   Rule: Dark mode should be supported
 
     @dark
