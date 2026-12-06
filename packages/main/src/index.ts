@@ -1,4 +1,4 @@
-import { addStepDefinition, findStepDefinitionMatch } from './steps';
+import { addStepDefinition, findStepDefinitionMatch, type StepStyle } from './steps';
 import { get, defaultsDeep } from 'lodash-es';
 import type { Plugin, ResolvedConfig as ViteResolvedConfig } from 'vite'
 import {
@@ -32,7 +32,7 @@ export {
 } from './world';
 export { DocString, DataTable }
 export { explodeTags, tagsMatch, normalizeTags, applyHooks, parseGherkin, getStepType }
-export { defineParameterType } from './steps'
+export { defineParameterType, withStepStyle, type StepStyle } from './steps'
 
 const featureRegex = /\.feature(?:\.md)?$/;
 
@@ -56,7 +56,8 @@ interface Step {
 
 interface StepDefinitionMatch {
   stepDefinition: {
-    f: (state: any, ...args: any[]) => any;
+    f: (...args: any[]) => any;
+    style?: StepStyle;
   };
   parameters: any[];
 }
@@ -110,7 +111,9 @@ export const gherkinStep = async (stepType:"Context"|"Action"|"Outcome", step: s
 
       try {
         const stepDefinitionMatch: StepDefinitionMatch = findStepDefinitionMatch(step, { stepType, dataType });
-        await stepDefinitionMatch.stepDefinition.f(state, ...stepDefinitionMatch.parameters, data);
+        const { f, style } = stepDefinitionMatch.stepDefinition
+        if ((style ?? state.config?.stepStyle) === 'this') await f.call(state, ...stepDefinitionMatch.parameters, data);
+        else await f.call(state, state, ...stepDefinitionMatch.parameters, data);
       }
       catch(e:any) {
         // Add the Cucumber info to the error message
@@ -177,6 +180,7 @@ export type QuickPickleConfigSetting<T = {[key:string]:any}> = Partial<{
   concurrentTags: string|string[]
   sequentialTags: string|string[]
   explodeTags: string|string[]|string[][]
+  stepStyle: StepStyle
   worldConfig: Partial<T>
 }>;
 
@@ -190,6 +194,7 @@ export type QuickPickleConfig<T = {[key:string]:any}> = {
   concurrentTags: string[]
   sequentialTags: string[]
   explodeTags: string[][]
+  stepStyle: StepStyle
   worldConfig: Partial<T>
 };
 
@@ -204,6 +209,13 @@ export const defaultConfig: QuickPickleConfig = {
    * The maximum time in ms to wait for a step to complete.
    */
   stepTimeout: 3000,
+
+  /**
+   * How step functions are called: 'world' passes the world as the first argument,
+   * `(world, ...params)`; 'this' calls them Cucumber-style, with the world as `this`
+   * and only the parameters as arguments. The world is always available as `this`.
+   */
+  stepStyle: 'world',
 
   /**
    * Tags to mark as todo, using Vitest's `test.todo` implementation.

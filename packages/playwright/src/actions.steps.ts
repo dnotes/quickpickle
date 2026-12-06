@@ -1,5 +1,8 @@
-import { Given, When, Then, DataTable, defineParameterType } from "quickpickle";
+import { DataTable, defineParameterType, withStepStyle } from "quickpickle";
 import type { PlaywrightWorld } from "./PlaywrightWorld";
+
+// Always called world-first, whatever the project's stepStyle
+const { Given, When, Then } = withStepStyle('world')
 
 // ================
 // Navigation

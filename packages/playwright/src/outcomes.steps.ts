@@ -1,8 +1,11 @@
-import { Then } from "quickpickle";
+import { withStepStyle } from "quickpickle";
 import type { PlaywrightWorld } from "./PlaywrightWorld";
 import type { Locator, Page } from '@playwright/test'
 import './snapshotMatcher'
 import { AxeBuilder } from '@axe-core/playwright'
+
+// Always called world-first, whatever the project's stepStyle
+const { Then } = withStepStyle('world')
 
 // ================
 // Text on page

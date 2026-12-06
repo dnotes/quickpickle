@@ -1,4 +1,7 @@
-import { Given, When, Then, DataTable } from "quickpickle";
+import { DataTable, withStepStyle } from "quickpickle";
+
+// Always called world-first, whatever the project's stepStyle
+const { Given, When, Then } = withStepStyle('world')
 import { type VitestBrowserWorld } from "./VitestBrowserWorld";
 import { expect } from 'vitest';
 

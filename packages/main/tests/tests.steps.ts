@@ -169,3 +169,11 @@ Then("the rendered feature (file )should match the snapshot", (world:QuickPickle
 Then('the number {int} {should} be even', (world, n:number, should:boolean) => {
   if ((n % 2 === 0) !== should) throw new Error(`expected ${n} ${should ? '' : 'not '}to be even`)
 })
+
+// `this` in step definitions (default stepStyle: 'world')
+Given('a function step sets this.thisValue to {int}', function (this:any, world, n:number) {
+  this.thisValue = n
+})
+Then('world.thisValue should be {int}', (world, n:number) => {
+  if (world.thisValue !== n) throw new Error(`world.thisValue is ${world.thisValue}`)
+})

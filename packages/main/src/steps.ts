@@ -1,10 +1,14 @@
 import { ExpressionFactory, ParameterTypeRegistry, Expression, ParameterType, CucumberExpressionGenerator, GeneratedExpression } from '@cucumber/cucumber-expressions';
 import { type IParameterTypeDefinition } from './shims/cucumber';
 
+export type StepStyle = 'world'|'this'
+
 interface StepDefinition {
   expression: string|RegExp;
   f: (state: any, ...args: any[]) => any;
   priority: number;
+  /** When set, the definition is always called in this style, whatever the `stepStyle` config. */
+  style?: StepStyle;
   /** The compiled expression; rebuilt whenever the parameter types change. */
   cucumberExpression?: Expression;
   compiledFor?: number;
@@ -118,19 +122,29 @@ function compile(stepDefinition:StepDefinition):Expression {
   return stepDefinition.cucumberExpression
 }
 
-export const addStepDefinition = (expression: string|RegExp, f: (state: any, ...args: any[]) => any, priority: number = 0): void => {
+export const addStepDefinition = (expression: string|RegExp, f: (state: any, ...args: any[]) => any, priority: number = 0, style?: StepStyle): void => {
   // Skip exact re-registrations (same expression and function source), which happen when
   // setup files are re-run in the same module context (e.g. Vitest `isolate: false`).
   const key = regexpKey(expression)
   const source = f.toString()
   if (steps.some(s => regexpKey(s.expression) === key && s.priority === priority && s.f.toString() === source)) return
-  const stepDefinition:StepDefinition = { expression, f, priority }
+  const stepDefinition:StepDefinition = { expression, f, priority, style }
   // Compile right away to report syntax errors early; a parameter type that is
   // defined later is fine, because the expression is compiled again when matching.
   try { compile(stepDefinition) }
   catch(e:any) { if (e?.constructor?.name !== 'UndefinedParameterTypeError') throw e }
   steps.push(stepDefinition);
 };
+
+/**
+ * Returns Given, When and Then functions whose step definitions are always called in the given style,
+ * whatever the project's `stepStyle` config. Step libraries use this to keep working in every project:
+ * @example const { Given, When, Then } = withStepStyle('world')
+ */
+export function withStepStyle(style:StepStyle) {
+  const define = (expression: string|RegExp, f: (...args: any[]) => any, priority: number = 0) => addStepDefinition(expression, f, priority, style)
+  return { Given: define, When: define, Then: define }
+}
 
 const findStepDefinitionMatches = (step:string): StepDefinitionMatch[] => {
   return steps.reduce((accumulator: StepDefinitionMatch[], stepDefinition: StepDefinition) => {

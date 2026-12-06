@@ -39,6 +39,16 @@ export default defineWorkspace([
     },
   },
   {
+    extends: './vite.config.ts',
+    test: {
+      name: 'this-style',
+      include : [ 'tests/this-style/*.feature' ],
+      setupFiles: [ 'tests/this-style/this-style.steps.ts' ],
+      // @ts-ignore
+      quickpickle: { stepStyle: 'this' },
+    },
+  },
+  {
     test: {
       name: 'unit',
       include : [ './tests/*.test.ts' ],

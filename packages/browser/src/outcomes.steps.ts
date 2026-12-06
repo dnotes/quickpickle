@@ -1,4 +1,7 @@
-import { Then } from "quickpickle";
+import { withStepStyle } from "quickpickle";
+
+// Always called world-first, whatever the project's stepStyle
+const { Then } = withStepStyle('world')
 import type { VitestBrowserWorld } from "./VitestBrowserWorld";
 import { expect } from 'vitest'
 import { BrowserPage, Locator } from "@vitest/browser/context";

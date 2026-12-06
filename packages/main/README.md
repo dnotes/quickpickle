@@ -497,6 +497,19 @@ come to notice:
   Passing a variable is clearer and more intuitive, and provides more reliable support for
   modern JS.
 
+  That said, `this` is also the world in step definitions written with `function`, and if you are
+  bringing step definitions over from CucumberJS you can set `stepStyle: 'this'` in the QuickPickle
+  config. Step definitions are then called Cucumber-style, with only the parameters as arguments:
+
+  ```ts
+  // vite.config.ts
+  quickpickle({ stepStyle: 'this' })
+  ```
+
+  Hooks always get the world both as `this` and as their argument. Step libraries such as
+  @quickpickle/playwright always get the world as the first argument, whatever the `stepStyle`;
+  to do the same in your own step library, use `const { Given, When, Then } = withStepStyle('world')`.
+
 ### Current step info in world variable
 
   In CucumberJS, the default world variable contains information about the test *suite*,

@@ -39,7 +39,7 @@ export const applyHooks = async (hooksName: string, state: any): Promise<void> =
     let hook = hooks[i]
     const result = hook.tagsFunction(state.info.tags.map((t:string) => t.toLowerCase()));
     if (result) {
-      await hook.f(state)
+      await hook.f.call(state, state) // the world is both `this` and the argument
     }
   }
   return state;
