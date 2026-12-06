@@ -56,5 +56,17 @@ export const experimental_indexers = async (existing: any[] = [], options: Prese
 
 export const viteFinal = async (config: any, options: PresetOptions) => {
   config.plugins = [quickpickleStorybook(await getCompiler(options)), ...(config.plugins ?? [])];
+  // Compiled feature files and step files import this package's browser runtime, but Vite can't
+  // see that until it transforms them, mid-run. Pre-bundling the runtime's dependencies up front
+  // stops Vite from discovering them late and reloading the page, which can load a second copy of
+  // frameworks like React. They're nested under this package, since projects may not list them.
+  config.optimizeDeps = {
+    ...config.optimizeDeps,
+    include: [
+      ...(config.optimizeDeps?.include ?? []),
+      '@quickpickle/storybook > quickpickle',
+      '@quickpickle/storybook > @cucumber/cucumber-expressions',
+    ],
+  };
   return config;
 };

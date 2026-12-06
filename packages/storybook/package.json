@@ -1,6 +1,6 @@
 {
   "name": "@quickpickle/storybook",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "description": "Write Storybook stories as Gherkin feature files: scenarios become stories, Given steps become args, and When/Then steps become play functions.",
   "keywords": [
     "BDD",
@@ -53,6 +53,7 @@
     "test": "vitest --run",
     "test:unit": "vitest --run --project unit",
     "test:stories": "vitest --run --project 'stories:*'",
+    "playwright-install-ci": "playwright install chromium",
     "sb:svelte": "storybook dev -p 6006 -c tests/features/svelte/.storybook",
     "sb:build-svelte": "storybook build -c tests/features/svelte/.storybook -o tmp/storybook-static",
     "sb:vue": "storybook dev -p 6007 -c tests/features/vue/.storybook",

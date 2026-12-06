@@ -1,11 +1,11 @@
 import { expect as playwrightExpect, ExpectMatcherState } from '@playwright/test';
-import type { Page, Locator } from 'playwright-core';
+import type { Page, Locator } from 'playwright';
 import { PNG } from 'pngjs';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import pixelmatch, { PixelmatchOptions } from 'pixelmatch';
 import { defaultsDeep } from 'lodash-es';
-import type { PageScreenshotOptions } from 'playwright-core';
+import type { PageScreenshotOptions } from 'playwright';
 
 export interface ToHaveScreenshotOptions extends PixelmatchOptions {
 

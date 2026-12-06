@@ -68,17 +68,20 @@
   },
   "dependencies": {
     "@axe-core/playwright": "^4.11.0",
-    "@playwright/test": "^1.58.2",
     "lodash": "^4.17.23",
     "lodash-es": "^4.17.23",
     "pixelmatch": "^6.0",
-    "playwright": "^1.58.2",
     "pngjs": "^7.0.0",
-    "quickpickle": "workspace:^",
-    "vite": "^6.4.1"
+    "quickpickle": "workspace:^"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.58.2",
+    "playwright": "^1.58.2",
+    "vitest": "^1.0.0 || >=2.0.0"
   },
   "devDependencies": {
     "@optimize-lodash/rollup-plugin": "^5.0.2",
+    "@playwright/test": "^1.59.1",
     "@rollup/plugin-replace": "^6.0.2",
     "@rollup/plugin-typescript": "^12.1.2",
     "@types/jest-image-snapshot": "^6.4.0",
@@ -86,9 +89,10 @@
     "@types/pixelmatch": "^5.2.6",
     "@types/pngjs": "^6.0.5",
     "fast-glob": "^3.3.3",
-    "playwright-core": "^1.52.0",
+    "playwright": "^1.59.1",
     "rollup": "^4.40.2",
     "typescript": "^5.8.3",
+    "vite": "^6.4.1",
     "vitest": "^3.2.4"
   }
 }

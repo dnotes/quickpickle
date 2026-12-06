@@ -1,6 +1,7 @@
 {
   "name": "quickpickle",
   "private": true,
+  "packageManager": "pnpm@12.26.0",
   "version": "0.0.1",
   "description": "A suite of tools for behavioral testing (BDD) using Gherkin for Javascript.",
   "main": "index.js",
@@ -39,7 +40,6 @@
   "license": "MIT",
   "devDependencies": {
     "playwright": "^1.58.2",
-    "pnpm": "^9.15.9",
     "vitest": "^3.2.4"
   },
   "dependencies": {

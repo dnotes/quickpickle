@@ -16,3 +16,7 @@ supportedArchitectures:
   cpu: [current, arm64]
   libc: [current, glibc]
 storeDir: ./node_modules/.pnpm-store
+
+# Moved from .npmrc: pnpm 11+ only reads auth and registry settings there.
+# (.npmrc also had shamefully-hoist=true; it was dropped, since every package now declares what it imports.)
+publishBranch: main
