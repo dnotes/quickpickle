@@ -152,6 +152,18 @@ Given('I am looking at the {string} {word}', async function (world:PlaywrightWor
 Given('I am looking at the full page', async function (world:PlaywrightWorld) {
   world.clearRegion()
 }, -10)
+When('I {click} the {string} {word} in the {string} {word}', async function (world:PlaywrightWorld, options, identifier, role, regionIdentifier, regionRole) {
+  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
+    let locator = await world.getTarget(world.page, identifier, role)
+    await locator.click(options)
+  })
+}, -10)
+When("for/in/on (the ){string} in the {string} {word} I enter/fill/select (in ){string}", async function (world:PlaywrightWorld, identifier, regionIdentifier, regionRole, value) {
+  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
+    let locator = await world.getTarget(world.page, identifier, 'input')
+    await world.setValue(locator, value)
+  })
+}, -10)
 
 // ================
 // Copy and paste

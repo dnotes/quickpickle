@@ -229,6 +229,10 @@ URL are not. Regions can be nested, belong to the current identity, and stay unt
 `I am looking at the full page` (navigating doesn't clear them, since single-page apps
 often change the page without navigating). Use `world.fullPage` for the real, unscoped page.
 
+For a single step, the most common steps can also name the region inline:
+`I click the "Save" button in the "Shipping" region`, `for "Name" in the "Shipping" region I enter "Ada"`,
+`I should (not) see "Address" in the "Billing" region` and `I should (not) see a "Home" link in the "Card" article`.
+
 ### How elements are matched
 
 Text, accessible names (`the "Save" button`), labels and placeholders (`for "Name" I enter "Ada"`)

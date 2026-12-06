@@ -356,6 +356,18 @@ Feature: Actions step definitions on a static page
       When I am a user "other"
       Then I should see "Shipping only text"
 
+    Scenario: inline steps look at a region for one step only
+      Given I load the file "tests/examples/regions.html"
+      When I click the "Save" button in the "Shipping" region
+      Then I should see "shipping saved"
+      And I should see "Address" in the "Billing" region
+      And I should not see "Shipping only text" in the "Billing" region
+      And I should see a "Home" link in the "Card" article
+      And I should not see a "Save" button in the "Card" article
+      When for "Name" in the "Shipping" region I enter "Grace"
+      And I am looking at the "Shipping" region
+      Then the value of "Name" should be "Grace"
+
   Rule: Names, labels and placeholders prefer an exact match when several elements match
 
     Scenario: an exact accessible name wins over partial ones

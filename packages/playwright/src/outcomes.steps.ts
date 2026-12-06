@@ -24,6 +24,26 @@ Then('the text {string} should not/NOT be visible( on the page)', async function
 }, -10)
 
 // ================
+// Inside a region of the page
+
+Then('I should see {string} in the {string} {word}', async function (world:PlaywrightWorld, text, regionIdentifier, regionRole) {
+  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), () => world.expectText(world.page, text))
+}, -10)
+Then('I should not/NOT see {string} in the {string} {word}', async function (world:PlaywrightWorld, text, regionIdentifier, regionRole) {
+  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), () => world.expectText(world.page, text, false))
+}, -10)
+Then('I should see a/an/the {string} {word} in the {string} {word}', async function (world:PlaywrightWorld, identifier, role, regionIdentifier, regionRole) {
+  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
+    await world.expectElement(await world.getTarget(world.page, identifier, role, null, { wait: false }))
+  })
+}, -10)
+Then('I should not/NOT see a/an/the {string} {word} in the {string} {word}', async function (world:PlaywrightWorld, identifier, role, regionIdentifier, regionRole) {
+  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
+    await world.expectElement(await world.getTarget(world.page, identifier, role, null, { wait: false }), false)
+  })
+}, -10)
+
+// ================
 // Elements on page
 Then('I should see a/an/the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
   let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
