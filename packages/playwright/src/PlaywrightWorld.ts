@@ -90,7 +90,7 @@ export type PlaywrightWorldConfigSetting = Partial<{
   browserSizes: Record<string,string>,
   /**
    * The default browser size to use.
-   * @default "desktop"
+   * @default "mobile"
    */
   defaultBrowserSize: string,
   /**

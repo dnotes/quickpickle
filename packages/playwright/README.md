@@ -176,7 +176,7 @@ export type PlaywrightWorldConfigSetting = Partial<{
   defaultBrowser: 'chromium'|'firefox'|'webkit' // the default browser to use (default: chromium)
   browserSizes: Record<string,string> // the default browser sizes to use, in the form "widthxheight"
   // (default: { mobile: "480x640", tablet: "1024x768", desktop: "1920x1080", widescreen: "3440x1440" })
-  defaultBrowserSize: string // the default browser size to use (default: desktop)
+  defaultBrowserSize: string // the default browser size to use (default: mobile)
   accessibilityExcludes: string|string[] // any elements to exclude from accessibility testing
 }>
 ```
