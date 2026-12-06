@@ -149,6 +149,21 @@ Then('waiting for a POST request to {string} should fail within {int}ms with {st
   expect(Date.now() - start).toBeLessThan(ms)
 })
 
+// Regions
+const pngSize = (png:Buffer) => ({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) })
+Then('a screenshot of world.page should be smaller than one of the full page', async (world:PlaywrightWorld) => {
+  let region = pngSize(await world.page.screenshot())
+  let full = pngSize(await world.fullPage.screenshot())
+  expect(region.height).toBeLessThan(full.height)
+})
+Then('world.page should still work with Playwright\'s page assertions', async (world:PlaywrightWorld) => {
+  await world.expect(world.page).toHaveURL(/regions\.html/)
+  await world.expect(world.page).toHaveTitle('Regions')
+})
+Then('world.fullPage should find {string}', async (world:PlaywrightWorld, text:string) => {
+  expect(await world.fullPage.getByText(text).count()).toBeGreaterThan(0)
+})
+
 // Console warnings
 Given('console warnings are captured', async (world:PlaywrightWorld) => {
   world.data.warnings = []

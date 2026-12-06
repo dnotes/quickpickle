@@ -144,6 +144,16 @@ When('I type the following keys: {}', async function (world:PlaywrightWorld, key
   for (let key of keyPresses) await world.page.keyboard.press(key, { delay:world.worldConfig.keyboardDelay })
 }, -10)
 // ================
+// Regions: looking at one part of the page
+
+Given('I am looking at the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
+  world.setRegion(...await world.findRegion(identifier, role))
+}, -10)
+Given('I am looking at the full page', async function (world:PlaywrightWorld) {
+  world.clearRegion()
+}, -10)
+
+// ================
 // Copy and paste
 
 When('I select all( the text)', async function (world:PlaywrightWorld) {

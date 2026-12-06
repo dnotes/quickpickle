@@ -207,10 +207,39 @@ export function urlMatches(url:string, pattern:string):boolean {
   return new RegExp(`^${regex}$`).test(url)
 }
 
+/** A part of the page that an identity is "looking at"; see `world.setRegion()`. */
+export type Region = {
+  locator: Locator
+  description: string
+  /** The page, with its locator methods and screenshot scoped to the region. */
+  page: Page
+}
+
+/** The Page methods that are scoped to the region when one is set. */
+const SCOPED_PAGE_METHODS = new Set(['locator', 'getByRole', 'getByText', 'getByLabel', 'getByPlaceholder', 'getByAltText', 'getByTitle', 'getByTestId', 'screenshot'])
+
+/**
+ * Returns a Proxy for a Page whose locator methods (and screenshot) work inside the region.
+ * Everything else (navigation, keyboard, mouse, evaluate, url, events…) is the real page's.
+ */
+function scopedPage(page:Page, region:Locator):Page {
+  return new Proxy(page, {
+    get(target, property) {
+      if (SCOPED_PAGE_METHODS.has(property as string)) return (region as any)[property].bind(region)
+      const value = Reflect.get(target, property, target)
+      // Bind methods to the real page; but not `constructor`, which Playwright's
+      // expect checks by name (binding would rename it "bound Page").
+      return typeof value === 'function' && property !== 'constructor' ? value.bind(target) : value
+    },
+  })
+}
+
 export type BrowserMap = {
   context: BrowserContext
   page: Page
   network: NetworkEntry[]
+  /** The region this identity is looking at, if any. */
+  region?: Region
   /** When set, this identity uses that identity's owned browser (one hop). */
   usingBrowser?: string
 }
@@ -329,8 +358,55 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   get browserContext() {
     return this.contextFor(this.identity)
   }
-  get page() {
+  /**
+   * The current identity's page. While a region is set (`I am looking at the "Billing" region`),
+   * its locator methods (`getByRole`, `getByText`, `locator`, …) and `screenshot` are scoped to that region.
+   */
+  get page():Page {
+    return this.region?.page ?? this.pageFor(this.identity)
+  }
+  /** The current identity's real page, never scoped to a region. */
+  get fullPage():Page {
     return this.pageFor(this.identity)
+  }
+  /** The region the current identity is looking at, if any. */
+  get region():Region|undefined {
+    return this.identities.get(this.identity)?.region
+  }
+  /**
+   * Scopes `world.page` to a region of the page, until `clearRegion()` is called.
+   * Find the region with `world.page`, so that regions can be nested.
+   */
+  setRegion(locator:Locator, description:string) {
+    const identity = this.identities.get(this.identity)
+    if (!identity) throw new Error(`There is no identity "${this.identity}".`)
+    const outer = identity.region
+    identity.region = {
+      locator,
+      description: outer ? `${outer.description} > ${description}` : description,
+      page: scopedPage(this.fullPage, locator),
+    }
+  }
+  /**
+   * Finds a region by name and role (inside the current region, if any) and returns
+   * the arguments for `setRegion` / `withRegion`.
+   * @example await world.withRegion(...await world.findRegion('Billing', 'region'), async () => { ... })
+   */
+  async findRegion(identifier:string, role:string):Promise<[Locator, string]> {
+    return [await this.getTarget(this.page, identifier, role), `the "${identifier}" ${role}`]
+  }
+  /** Stops scoping `world.page` to a region. */
+  clearRegion() {
+    const identity = this.identities.get(this.identity)
+    if (identity) delete identity.region
+  }
+  /** Runs `fn` with `world.page` scoped to a region, then restores the previous scope. */
+  async withRegion<T>(locator:Locator, description:string, fn:() => Promise<T>):Promise<T> {
+    const identity = this.identities.get(this.identity)
+    const previous = identity?.region
+    this.setRegion(locator, description)
+    try { return await fn() }
+    finally { if (identity) identity.region = previous }
   }
   get identity() {
     return this._identity
@@ -552,6 +628,11 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     return locator
   }
 
+  /** " in <region>" while a region is set, for error messages. */
+  get inRegion():string {
+    return this.region ? ` in ${this.region.description}` : ''
+  }
+
   /**
     * Gets a locator like `getLocator`, but when several elements match partially and one matches
     * exactly (its whole accessible name, label, placeholder or text), the exact one wins:
@@ -581,7 +662,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       catch(e) {
         // Nothing matched within the action timeout, so the action would fail too; failing
         // here (instead of letting the action wait again) keeps the step within its timeout.
-        throw playwrightError(`Timeout ${timeout}ms exceeded waiting for ${partial}`, e)
+        throw playwrightError(`Timeout ${timeout}ms exceeded waiting for ${partial}${this.inRegion}`, e)
       }
     }
     return (await exact.count()) > 0 ? exact : partial
@@ -696,7 +777,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       await this.expectElement(this.getTextLocator(locator, text), toBePresent, toBeVisible)
     }
     catch(e:any) {
-      throw playwrightError(`The${toBeVisible ? '' : ' hidden'} text "${text}" was unexpectedly ${toBePresent ? 'not present' : 'present'}.`, e?.cause ?? e)
+      throw playwrightError(`The${toBeVisible ? '' : ' hidden'} text "${text}" was unexpectedly ${toBePresent ? 'not present' : 'present'}${this.inRegion}.`, e?.cause ?? e)
     }
   }
 
@@ -720,7 +801,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       else await this.expect(locator.locator(`visible=${visibleText}`)).toHaveCount(0)
     }
     catch(e) {
-      throw playwrightError(`The${toBeVisible ? '' : ' hidden'} element "${locator}" was unexpectedly ${toBePresent ? 'not present' : 'present'}.`, e)
+      throw playwrightError(`The${toBeVisible ? '' : ' hidden'} element "${locator}" was unexpectedly ${toBePresent ? 'not present' : 'present'}${this.inRegion}.`, e)
     }
   }
 

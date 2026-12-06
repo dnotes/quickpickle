@@ -305,6 +305,57 @@ Feature: Actions step definitions on a static page
       When I press on the "Target" button
       Then I should see "click:0:1"
 
+  Rule: Steps can look at one region of the page
+
+    Scenario: lookups are scoped to the region
+      Given I load the file "tests/examples/regions.html"
+      And I am looking at the "Billing" region
+      When I click the "Save" button
+      And for "Name" I enter "Ada"
+      Then I should see "Billing only text"
+      And I should not see "Shipping only text"
+      And the value of "Name" should be "Ada"
+      When I am looking at the full page
+      Then I should see "billing saved"
+
+    Scenario: regions can be nested
+      Given I load the file "tests/examples/regions.html"
+      And I am looking at the "Billing" region
+      And I am looking at the "Card" article
+      When I click the "Home" link
+      And I am looking at the full page
+      Then I should see "card home"
+
+    @soft
+    Scenario: the full page is ambiguous again after looking at a region
+      Given I load the file "tests/examples/regions.html"
+      And I am looking at the "Shipping" region
+      And I am looking at the full page
+      When I click the "Save" button
+      Then error 1 should contain "strict mode violation"
+      And clear error 1
+
+    @soft
+    Scenario: failures name the region
+      Given I load the file "tests/examples/regions.html"
+      And I am looking at the "Shipping" region
+      Then I should see "Billing only text"
+      Then error 1 should contain 'was unexpectedly not present in the "Shipping" region'
+      And clear error 1
+
+    Scenario: screenshots, page assertions and world.fullPage while looking at a region
+      Given I load the file "tests/examples/regions.html"
+      And I am looking at the "Billing" region
+      Then a screenshot of world.page should be smaller than one of the full page
+      And world.page should still work with Playwright's page assertions
+      And world.fullPage should find "Shipping only text"
+
+    Scenario: the region belongs to one identity
+      Given I load the file "tests/examples/regions.html"
+      And I am looking at the "Billing" region
+      When I am a user "other"
+      Then I should see "Shipping only text"
+
   Rule: Names, labels and placeholders prefer an exact match when several elements match
 
     Scenario: an exact accessible name wins over partial ones

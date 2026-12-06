@@ -150,7 +150,7 @@ Then('a/an/the (value of ){string} should contain/include/be/equal {string}', as
 }, -10)
 Then('a/an/the (value of )(the ){string} {word} should contain/include/be/equal {string}', async function (world:PlaywrightWorld, identifier, role, expected) {
   let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
-  if (role === 'metatag') await world.expectMetatag(world.page, identifier, expected, exact)
+  if (role === 'metatag') await world.expectMetatag(world.fullPage, identifier, expected, exact)
   else {
     let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
     if (exact) await world.expect(locator).toHaveValue(expected)
@@ -172,7 +172,7 @@ Then('a/an/the (value of )(the ){string} should not/NOT contain/include/be/equal
 }, -10)
 Then('a/an/the (value of )(the ){string} {word} should not/NOT contain/include/be/equal {string}', async function (world:PlaywrightWorld, identifier, role, expected) {
   let exact = world.info.step?.match(/ should (?:not|NOT) (?:be|equal) ['"]/) ? true : false
-  if (role === 'metatag') await world.expectMetatag(world.page, identifier, expected, exact, false)
+  if (role === 'metatag') await world.expectMetatag(world.fullPage, identifier, expected, exact, false)
   else {
     let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
     if (exact) await world.expect(locator).not.toHaveValue(expected)
@@ -186,19 +186,19 @@ Then('a/an/the (value of )(the ){string} {word} should not/NOT contain/include/b
 // Metatags
 Then('the meta( )tag {string} should contain/include/be/equal {string}', async function (world:PlaywrightWorld, name, expected) {
   let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
-  await world.expectMetatag(world.page, name, expected, exact)
+  await world.expectMetatag(world.fullPage, name, expected, exact)
 }, -9)
 Then('the meta( )tag {string} should not/NOT contain/include/be/equal {string}', async function (world:PlaywrightWorld, name, expected) {
   let exact = world.info.step?.match(/ should (?:not|NOT) (?:be|equal) ['"]/) ? true : false
-  await world.expectMetatag(world.page, name, expected, exact, false)
+  await world.expectMetatag(world.fullPage, name, expected, exact, false)
 }, -9)
 Then('the {string} meta( )tag should contain/include/be/equal {string}', async function (world:PlaywrightWorld, name, expected) {
   let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
-  await world.expectMetatag(world.page, name, expected, exact)
+  await world.expectMetatag(world.fullPage, name, expected, exact)
 }, -9)
 Then('the {string} meta( )tag should not/NOT contain/include/be/equal {string}', async function (world:PlaywrightWorld, name, expected) {
   let exact = world.info.step?.match(/ should (?:not|NOT) (?:be|equal) ['"]/) ? true : false
-  await world.expectMetatag(world.page, name, expected, exact, false)
+  await world.expectMetatag(world.fullPage, name, expected, exact, false)
 }, -9)
 
 // Visual regression testing
@@ -258,7 +258,7 @@ Then('the url should contain/include/be/equal {string}', async function (world:P
 
 // Accessibility testing
 Then('all accessibility tests should pass', async function (world:PlaywrightWorld) {
-  let axeBuilder = new AxeBuilder({ page: world.page })
+  let axeBuilder = new AxeBuilder({ page: world.fullPage })
   if (world.worldConfig.accessibilityExcludes) {
     let excludes = Array.isArray(world.worldConfig.accessibilityExcludes) ? world.worldConfig.accessibilityExcludes : [world.worldConfig.accessibilityExcludes]
     excludes.forEach(exclude => { 

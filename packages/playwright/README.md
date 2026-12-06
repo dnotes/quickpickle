@@ -213,6 +213,22 @@ worldConfig: {
 The `@browser` and `@slowmo` tags still override `headless` and `slowMo`, and the `@nojs` tags
 override `javaScriptEnabled`.
 
+### Looking at one region of the page
+
+```gherkin
+Given I am looking at the "Billing" region
+When I click the "Save" button
+Then I should see "Address"
+When I am looking at the full page
+```
+
+While a region is set, every step only looks inside it, including your own steps that use
+`world.page`: its locator methods (`getByRole`, `getByText`, `locator`, …) and `screenshot` are
+scoped to the region. Navigation, the keyboard, the mouse (page coordinates), `evaluate` and the
+URL are not. Regions can be nested, belong to the current identity, and stay until
+`I am looking at the full page` (navigating doesn't clear them, since single-page apps
+often change the page without navigating). Use `world.fullPage` for the real, unscoped page.
+
 ### How elements are matched
 
 Text, accessible names (`the "Save" button`), labels and placeholders (`for "Name" I enter "Ada"`)

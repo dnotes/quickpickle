@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Regions</title></head>
+<body>
+  <main>
+    <section aria-label="Billing">
+      <h2>Billing</h2>
+      <p>Address</p>
+      <p>Billing only text</p>
+      <label>Name <input type="text" name="billing-name"></label>
+      <button onclick="status('billing saved')">Save</button>
+      <article aria-label="Card">
+        <a href="#card" onclick="status('card home')">Home</a>
+      </article>
+    </section>
+    <section aria-label="Shipping">
+      <h2>Shipping</h2>
+      <p>Address</p>
+      <p>Shipping only text</p>
+      <label>Name <input type="text" name="shipping-name"></label>
+      <button onclick="status('shipping saved')">Save</button>
+      <a href="#shipping" onclick="status('shipping home')">Home</a>
+    </section>
+    <p id="status">nothing yet</p>
+  </main>
+  <script>function status(text) { document.getElementById('status').textContent = text }</script>
+</body>
+</html>
