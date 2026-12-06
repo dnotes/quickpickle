@@ -10,7 +10,7 @@ import {
   AfterStep,
   applyHooks,
 } from './hooks';
-import { explodeTags, renderGherkin } from './render';
+import { explodeTags, renderGherkin, parseGherkin, getStepType } from './render';
 import { DataTable } from './models/DataTable';
 import { DocString } from './models/DocString';
 import { normalizeTags, tagsMatch } from './tags';
@@ -31,7 +31,7 @@ export {
   isAriaRoleExtended,
 } from './world';
 export { DocString, DataTable }
-export { explodeTags, tagsMatch, normalizeTags, applyHooks }
+export { explodeTags, tagsMatch, normalizeTags, applyHooks, parseGherkin, getStepType }
 export { defineParameterType } from './steps'
 
 const featureRegex = /\.feature(?:\.md)?$/;

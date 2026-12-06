@@ -10,13 +10,25 @@ const uuidFn = Messages.IdGenerator.uuid();
 const builder = new Gherkin.AstBuilder(uuidFn);
 const gherkinMatcher = new Gherkin.GherkinClassicTokenMatcher();
 const gherkinParser = new Gherkin.Parser(builder, gherkinMatcher);
-const mdMatcher = new Gherkin.GherkinInMarkdownTokenMatcher();
-const mdParser = new Gherkin.Parser(builder, mdMatcher);
+
+/**
+ * Parses Gherkin source (classic or Markdown) into a GherkinDocument.
+ * @param src string The raw contents of the feature file
+ * @param isMarkdown boolean Whether the source is Gherkin in Markdown
+ * @returns GherkinDocument
+ */
+export function parseGherkin(src:string, isMarkdown?:boolean) {
+  // The Markdown matcher needs a new instance per parse: its reset() doesn't clear the
+  // "matchedFeatureLine" flag, so a reused one ignores the Feature line of every later file.
+  return isMarkdown
+    ? new Gherkin.Parser(builder, new Gherkin.GherkinInMarkdownTokenMatcher()).parse(src)
+    : gherkinParser.parse(src)
+}
 
 export function renderGherkin(src:string, config:QuickPickleConfig, isMarkdown?:boolean) {
 
   // Parse the raw file into a GherkinDocument
-  const gherkinDocument = isMarkdown ? mdParser.parse(src) : gherkinParser.parse(src)
+  const gherkinDocument = parseGherkin(src, isMarkdown)
 
   // Exit if there's no feature or scenarios
   if (!gherkinDocument?.feature) {
@@ -218,7 +230,11 @@ function renderSteps(steps:Step[], config:QuickPickleConfig, sp = '  ', exploded
   }).join('\n')
 }
 
-function getStepType(steps:Step[], idx:number) {
+/**
+ * Gets the type of a step ("Context", "Action" or "Outcome"). Conjunctions like
+ * "And" or "*" inherit the type of the previous step; the first defaults to "Context".
+ */
+export function getStepType(steps:readonly Pick<Step,'keywordType'>[], idx:number):'Context'|'Action'|'Outcome' {
   switch (steps[idx].keywordType) {
     case 'Context':
     case 'Action':
