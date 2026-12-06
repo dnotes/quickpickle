@@ -232,6 +232,10 @@ Then('the user agent string should (not )contain {string}', async function (worl
   if (world.info.step?.match(/ should not contain /)) await world.expect(userAgent).not.toContain(expected)
   else await world.expect(userAgent).toContain(expected)
 }, -10)
+Then('the clipboard should contain {string}', async function (world:PlaywrightWorld, expected) {
+  let clipboard = await world.clipboard()
+  await world.expect.poll(() => clipboard.read()).toContain(expected)
+}, -10)
 Then('the url should contain/include/be/equal {string}', async function (world:PlaywrightWorld, url) {
   let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
   if (exact) await world.expect(world.page.url()).toBe(url)

@@ -495,6 +495,19 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   /**
+    * Allows the page to use the clipboard, and returns a function to read or write it.
+    * Only Chromium supports clipboard permissions; other browsers fail with a clear error.
+    */
+  async clipboard():Promise<{ read:() => Promise<string>, write:(text:string) => Promise<void> }> {
+    if (this.browserName !== 'chromium') throw new Error(`The clipboard steps are only supported in Chromium, not in ${this.browserName}.`)
+    await this.browserContext.grantPermissions(['clipboard-read', 'clipboard-write'])
+    return {
+      read: () => this.page.evaluate(() => navigator.clipboard.readText()),
+      write: (text:string) => this.page.evaluate((text) => navigator.clipboard.writeText(text), text),
+    }
+  }
+
+  /**
     * Sets a value on a form element based on its type (select, checkbox/radio, or other input)
     * @example setValue(locator, "Option 1, Option 2") => Selects multiple options in a select element
     * @example setValue(locator, "true") => Checks a checkbox/radio button

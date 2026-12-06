@@ -232,6 +232,31 @@ Feature: Actions step definitions on a static page
       When the browser size is 500x800
       Then the screenshot "viewport-size-500x800" should match
 
+  Rule: Copy and paste must be supported
+
+    @chromium
+    Scenario: copying and pasting text between fields
+      When for "Name" I enter "hello"
+      And I select all the text in the "Name" textbox
+      And I copy
+      And I click the "Message" textbox
+      And I paste
+      Then the value of the "Message" textbox should be "hello"
+      And the clipboard should contain "hello"
+
+    @chromium
+    Scenario: setting the clipboard and pasting it
+      Given the clipboard contains "abc"
+      When I click the "Message" textbox
+      And I paste
+      Then the value of the "Message" textbox should be "abc"
+
+    @firefox @soft
+    Scenario: the clipboard steps give a clear error outside Chromium
+      Given the clipboard contains "abc"
+      Then error 1 should contain "The clipboard steps are only supported in Chromium, not in firefox."
+      And clear error 1
+
   Rule: Different kinds of clicks must be supported
 
     Scenario: single, double, triple, right and middle clicks

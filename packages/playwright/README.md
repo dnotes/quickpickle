@@ -223,6 +223,13 @@ Then('the {string} button should be red', async (world:PlaywrightWorld, name:str
 })
 ```
 
+### Copy and paste
+
+`I select all (the text)( in the "Name" textbox)`, `I copy`, `I paste`, `the clipboard contains "…"`
+and `the clipboard should contain "…"` use the real keyboard shortcuts and clipboard. They are
+only supported in Chromium, which is the only browser where Playwright can grant clipboard
+permissions; tag those scenarios `@chromium`.
+
 ### Testing APIs, with or without a browser
 
 `world.request` is Playwright's [APIRequestContext](https://playwright.dev/docs/api/class-apirequestcontext).

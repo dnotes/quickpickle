@@ -140,6 +140,29 @@ When('I type the following keys: {}', async function (world:PlaywrightWorld, key
   let keyPresses = keys.split(' ')
   for (let key of keyPresses) await world.page.keyboard.press(key, { delay:world.worldConfig.keyboardDelay })
 }, -10)
+// ================
+// Copy and paste
+
+When('I select all( the text)', async function (world:PlaywrightWorld) {
+  await world.page.keyboard.press('ControlOrMeta+A')
+}, -10)
+When('I select all( the text) in the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
+  let locator = world.getLocator(world.page, identifier, role)
+  await locator.focus()
+  await locator.press('ControlOrMeta+A')
+}, -10)
+When('I copy', async function (world:PlaywrightWorld) {
+  await world.clipboard() // allow the copy to reach the clipboard
+  await world.page.keyboard.press('ControlOrMeta+C')
+}, -10)
+When('I paste', async function (world:PlaywrightWorld) {
+  await world.clipboard()
+  await world.page.keyboard.press('ControlOrMeta+V')
+}, -10)
+Given('the clipboard contains {string}', async function (world:PlaywrightWorld, text) {
+  await (await world.clipboard()).write(text)
+}, -10)
+
 When("for/in/on (the ){string} I type the following keys: {}", async function (world:PlaywrightWorld, identifier, keys) {
   let locator = world.getLocator(world.page, identifier, 'input')
   for (let key of keys.split(' ')) await locator.press(key, { delay:world.worldConfig.keyboardDelay })
