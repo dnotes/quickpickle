@@ -212,6 +212,15 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   /**
+   * Playwright's `expect`, configured with the world's `defaultTimeout`.
+   * Use this in step definitions instead of importing `expect`, so that assertions
+   * wait for the configured time instead of Playwright's 5-second default.
+   */
+  get expect() {
+    return expect.configure({ timeout: this.worldConfig.defaultTimeout })
+  }
+
+  /**
    * Whether this scenario runs without a browser (see `noBrowserTags`).
    */
   get noBrowser():boolean {
@@ -539,8 +548,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   async expectElement(locator:Locator|Page, toBePresent:boolean=true, toBeVisible:boolean=true) {
     let visibleText = toBeVisible ? 'true' : ''
     try {
-      if (toBePresent) await expect(locator.locator(`visible=${visibleText}`).first()).toBeAttached()
-      else await expect(locator.locator(`visible=${visibleText}`)).toHaveCount(0)
+      if (toBePresent) await this.expect(locator.locator(`visible=${visibleText}`).first()).toBeAttached()
+      else await this.expect(locator.locator(`visible=${visibleText}`)).toHaveCount(0)
     }
     catch(e) {
       throw new Error(`The${toBeVisible ? '' : ' hidden'} element "${locator}" was unexpectedly ${toBePresent ? 'not present' : 'present'}.`)

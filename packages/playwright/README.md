@@ -173,6 +173,9 @@ export type PlaywrightWorldConfigSetting = Partial<{
   screenshotDir: string, // directory in which to save screenshots (default: "screenshots")
   screenshotOptions: ScreenshotSetting // options for the screenshots, for clipping and masking, etc.
   nojsTags: string|string[] // tags for scenarios to run without javascript (default: @nojs, @noscript)
+  defaultTimeout: number // timeout in ms for actions and assertions (default: 1000)
+  actionTimeout: number // timeout in ms for actions like click and fill; unset or 0 uses defaultTimeout (default: unset)
+  navigationTimeout: number // timeout in ms for navigation; 0 uses defaultTimeout (default: 3000)
   noBrowserTags: string|string[] // tags for scenarios to run without a browser, e.g. API tests (default: @nobrowser)
   showBrowserTags: string|string[] // tags for scenarios to run with browser visible (default: @browser, @show-browser, @showbrowser)
   slowMoTags: string|string[] // tags for scenarios to be run with slow motion enabled (default: @slowmo)
@@ -208,6 +211,17 @@ worldConfig: {
 
 The `@browser` and `@slowmo` tags still override `headless` and `slowMo`, and the `@nojs` tags
 override `javaScriptEnabled`.
+
+### Assertions in custom steps
+
+Use `world.expect` instead of importing `expect` from Playwright, so that your assertions
+wait for the configured `defaultTimeout` rather than Playwright's 5-second default:
+
+```ts
+Then('the {string} button should be red', async (world:PlaywrightWorld, name:string) => {
+  await world.expect(world.page.getByRole('button', { name })).toHaveCSS('color', 'rgb(255, 0, 0)')
+})
+```
 
 ### Testing APIs, with or without a browser
 

@@ -1,6 +1,5 @@
 import { Given, When, Then, DataTable } from "quickpickle";
 import type { PlaywrightWorld } from "./PlaywrightWorld";
-import { expect } from '@playwright/test'
 
 // ================
 // Navigation
@@ -99,12 +98,12 @@ When('I click/press/tap/touch (on )the {string} {word}', async function (world:P
 When('I focus/select/activate (on ){string}', async function (world:PlaywrightWorld, identifier) {
   let locator = await world.page.getByText(identifier, { exact:true })
   await locator.focus()
-  await expect(locator).toBeFocused()
+  await world.expect(locator).toBeFocused()
 }, -10)
 When('I focus/select/activate (on )the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
   let locator = world.getLocator(world.page, identifier, role)
   await locator.focus()
-  await expect(locator).toBeFocused()
+  await world.expect(locator).toBeFocused()
 }, -10)
 
 // ================
