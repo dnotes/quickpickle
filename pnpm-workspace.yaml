@@ -5,7 +5,14 @@ packages:
   # List of directories containing npm packages (relative to the location of this file)
   - 'packages/*'
   - 'sites/*'
-onlyBuiltDependencies:
-  - esbuild
+allowBuilds:
+  esbuild: true
+  msw: true
 
-# Other configurations can be added here if needed
+# node_modules is shared between macOS and a Linux (arm64) sandbox, so install native
+# binaries for both, and keep the package store inside the project where both can reach it.
+supportedArchitectures:
+  os: [current, darwin, linux]
+  cpu: [current, arm64]
+  libc: [current, glibc]
+storeDir: ./node_modules/.pnpm-store

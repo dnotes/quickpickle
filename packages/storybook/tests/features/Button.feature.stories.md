@@ -1,4 +1,4 @@
-# Feature: Button
+# Feature: Example/Button/Markdown
 
 The button component is the primary component for user interactions on Form elements.
 
@@ -9,6 +9,7 @@ The button component is the primary component for user interactions on Form elem
     | primary  | boolean |         |                       |
     | disabled | boolean |         |                       |
     | type     | select  | button  | button, submit, reset |
+    | children | text    | Button  |                       |
 
 ## Scenario: Default
 * Then the component is rendered
@@ -23,7 +24,7 @@ The button component is the primary component for user interactions on Form elem
 * When the component is rendered
 * Then the "Button" button's type should be "submit"
 
-@decorator:ClickCounter @fn:onclick
+`@decorator:ClickCounter` `@fn:onclick`
 ## Rule: Clicks
 
 > The stories below use the ClickCounter decorator. They also count `onclick` events. The two are independent.
@@ -40,11 +41,12 @@ The button component is the primary component for user interactions on Form elem
 * When I click on the "Button" button
 * Then the "Button" button should have a "click" count of 0
 
-@decorator:BasicForm @fn:onclick
+`@decorator:BasicForm` `@fn:onclick`
 ## Rule: Forms
 
 > Here we render the button inside a form element, to ensure that it gets clicked when someone presses the Enter key.
 
+### Scenario: Pressing Enter
 * Given the component has a "type" of "submit"
 * When the component is rendered
 * And the "input" element is active

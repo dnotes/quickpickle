@@ -1,4 +1,4 @@
-import { computed } from 'vue';
+import { h } from 'vue';
 
 /**
  * Renames lowercase DOM-style handlers (`onclick`) to Vue's listener form (`onClick`),
@@ -18,16 +18,14 @@ const preview = {
     layout: 'centered',
   },
   // `children` is edited as a string in Controls, then rendered into the default slot here.
+  // A render function, rather than a template, so Vue doesn't compile templates in the browser.
   render: (args, { component }) => ({
-    components: { Component: component },
     setup() {
-      const props = computed(() => {
+      return () => {
         const { children, ...rest } = args;
-        return toVueProps(rest);
-      });
-      return { args, props };
+        return h(component, toVueProps(rest), { default: () => children });
+      };
     },
-    template: '<Component v-bind="props">{{ args.children }}</Component>',
   }),
 };
 
