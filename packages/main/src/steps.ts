@@ -9,6 +9,8 @@ interface StepDefinition {
   priority: number;
   /** When set, the definition is always called in this style, whatever the `stepStyle` config. */
   style?: StepStyle;
+  /** The registration pass in which the definition was registered. */
+  pass?: number;
   /** The compiled expression; rebuilt whenever the parameter types change. */
   cucumberExpression?: Expression;
   compiledFor?: number;
@@ -28,6 +30,14 @@ interface StepDefinitionMatch {
 }
 
 const steps: StepDefinition[] = [];
+
+// Each generated feature file starts a new "registration pass" after the setup files have run.
+// With Vitest's `isolate: false`, setup files run again for every feature file in the same
+// module context, so a definition identical to one from an EARLIER pass is a re-run, not a new one.
+let registrationPass = 0
+/** @internal Called by each generated feature file. */
+export function nextRegistrationPass() { registrationPass++ }
+export function currentRegistrationPass() { return registrationPass }
 
 const typeName: Record<string, string> = {
   given: 'Given',
@@ -123,12 +133,12 @@ function compile(stepDefinition:StepDefinition):Expression {
 }
 
 export const addStepDefinition = (expression: string|RegExp, f: (state: any, ...args: any[]) => any, priority: number = 0, style?: StepStyle): void => {
-  // Skip exact re-registrations (same expression and function source), which happen when
-  // setup files are re-run in the same module context (e.g. Vitest `isolate: false`).
+  // Skip re-registrations from setup files re-run for a later feature file (Vitest `isolate: false`).
+  // Identical definitions in the SAME pass are kept, so real duplicates are still reported as ambiguous.
   const key = regexpKey(expression)
   const source = f.toString()
-  if (steps.some(s => regexpKey(s.expression) === key && s.priority === priority && s.f.toString() === source)) return
-  const stepDefinition:StepDefinition = { expression, f, priority, style }
+  if (steps.some(s => s.pass !== registrationPass && regexpKey(s.expression) === key && s.priority === priority && s.f.toString() === source)) return
+  const stepDefinition:StepDefinition = { expression, f, priority, style, pass: registrationPass }
   // Compile right away to report syntax errors early; a parameter type that is
   // defined later is fine, because the expression is compiled again when matching.
   try { compile(stepDefinition) }

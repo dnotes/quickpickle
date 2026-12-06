@@ -32,7 +32,7 @@ export {
 } from './world';
 export { DocString, DataTable }
 export { explodeTags, tagsMatch, normalizeTags, applyHooks, parseGherkin, getStepType }
-export { defineParameterType, withStepStyle, type StepStyle } from './steps'
+export { defineParameterType, withStepStyle, nextRegistrationPass, type StepStyle } from './steps'
 
 const featureRegex = /\.feature(?:\.md)?$/;
 

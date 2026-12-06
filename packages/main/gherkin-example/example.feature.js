@@ -4,8 +4,10 @@ import {
   gherkinStep,
   applyHooks,
   getWorldConstructor,
+  nextRegistrationPass,
 } from 'quickpickle';
 
+nextRegistrationPass()
 let World = getWorldConstructor()
 
 const common = { info: {

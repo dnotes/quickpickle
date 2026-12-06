@@ -199,15 +199,24 @@ describe('explodeTags function', () => {
   })
 })
 describe('step definition registration', () => {
-  test('identical re-registrations are ignored, but conflicting definitions are still ambiguous', async () => {
-    const { addStepDefinition, findStepDefinitionMatch } = await import('../src/steps')
+  test('identical re-registrations from a later pass are ignored, but conflicting definitions are still ambiguous', async () => {
+    const { addStepDefinition, findStepDefinitionMatch, nextRegistrationPass } = await import('../src/steps')
     const snippetData = { stepType:'Context' as const, dataType:'' }
     const register = () => addStepDefinition('a re-registered unit step', (state:any) => { state.ok = true })
     register()
+    nextRegistrationPass() // e.g. the setup file runs again for the next feature file
     register()
     expect(() => findStepDefinitionMatch('a re-registered unit step', snippetData)).not.toThrow()
     addStepDefinition('a re-registered unit step', (state:any) => { state.different = true })
     expect(() => findStepDefinitionMatch('a re-registered unit step', snippetData)).toThrow(/Ambiguous step/)
+  })
+
+  test('identical definitions in the same pass are still ambiguous', async () => {
+    const { addStepDefinition, findStepDefinitionMatch } = await import('../src/steps')
+    const snippetData = { stepType:'Context' as const, dataType:'' }
+    addStepDefinition('a duplicated unit step', () => {})
+    addStepDefinition('a duplicated unit step', () => {})
+    expect(() => findStepDefinitionMatch('a duplicated unit step', snippetData)).toThrow(/Ambiguous step/)
   })
 })
 

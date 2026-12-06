@@ -1,5 +1,6 @@
 import { isFunction, isString, isObject, concat, sortBy } from 'lodash-es'
 import { tagsFunction } from './tags';
+import { currentRegistrationPass } from './steps';
 
 type HookFunction = (state: any) => Promise<void>
 
@@ -9,6 +10,7 @@ interface Hook {
   tags: string
   tagsFunction: (tags:string[]) => boolean
   weight: number
+  pass?: number
 }
 
 interface HookCollection {
@@ -59,10 +61,12 @@ const addHook = (hooksName: string, p1: string | Partial<Hook> & { f: HookFuncti
 
   hook.tagsFunction = tagsFunction(hook.tags.toLowerCase())
 
-  // Skip exact re-registrations, which happen when setup files are re-run
-  // in the same module context (e.g. Vitest `isolate: false`).
+  // Skip re-registrations from setup files re-run for a later feature file (Vitest `isolate: false`).
+  // Identical hooks in the same pass (e.g. made by a factory function) are all kept.
+  const pass = currentRegistrationPass()
   const source = hook.f.toString()
-  if (allHooks[hooksName].some(h => h.name === hook.name && h.tags === hook.tags && h.weight === hook.weight && h.f.toString() === source)) return
+  if (allHooks[hooksName].some(h => h.pass !== pass && h.name === hook.name && h.tags === hook.tags && h.weight === hook.weight && h.f.toString() === source)) return
+  hook.pass = pass
 
   allHooks[hooksName] = concat(allHooks[hooksName], hook);
 };
