@@ -186,8 +186,27 @@ export type PlaywrightWorldConfigSetting = Partial<{
   // (default: { mobile: "480x640", tablet: "1024x768", desktop: "1920x1080", widescreen: "3440x1440" })
   defaultBrowserSize: string // the default browser size to use (default: mobile)
   accessibilityExcludes: string|string[] // any elements to exclude from accessibility testing
+  launchOptions: LaunchOptions // passed to Playwright's browserType.launch(); per-browser options can be nested under chromium/firefox/webkit (default: {})
+  contextOptions: BrowserContextOptions // passed to Playwright's browser.newContext() for every identity (default: {})
 }>
 ```
+
+For example, to use the system's Chrome and allow microphone access:
+
+```ts
+worldConfig: {
+  launchOptions: {
+    chromium: {
+      executablePath: '/usr/bin/google-chrome',
+      args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+    },
+  },
+  contextOptions: { permissions: ['microphone'] },
+}
+```
+
+The `@browser` and `@slowmo` tags still override `headless` and `slowMo`, and the `@nojs` tags
+override `javaScriptEnabled`.
 
 ### Use @quickpickle/playwright in CI
 

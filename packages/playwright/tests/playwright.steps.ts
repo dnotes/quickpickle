@@ -81,6 +81,28 @@ Given('the following world config:', async (world:PlaywrightWorld, rawConf:DocSt
   await world.reset(config)
 })
 
+// Launch and context options
+Then('navigator.userAgent should contain {string}', async (world:PlaywrightWorld, expected:string) => {
+  expect(await world.page.evaluate(() => navigator.userAgent)).toContain(expected)
+})
+Then('navigator.userAgent should not/NOT contain {string}', async (world:PlaywrightWorld, expected:string) => {
+  expect(await world.page.evaluate(() => navigator.userAgent)).not.toContain(expected)
+})
+Then('the {string} permission should be {string}', async (world:PlaywrightWorld, name:string, state:string) => {
+  expect(await world.page.evaluate((name) => navigator.permissions.query({ name: name as PermissionName }).then(p => p.state), name)).toBe(state)
+})
+Given('the browser is launched with Playwright\'s chromium executablePath', async (world:PlaywrightWorld) => {
+  const { chromium } = await import('playwright')
+  await world.reset({ launchOptions: { executablePath: chromium.executablePath() } })
+  expect(world.launchOptions.executablePath).toBe(chromium.executablePath())
+})
+When('I load a page whose script adds text', async (world:PlaywrightWorld) => {
+  await world.page.setContent('<main><p id="js">JavaScript did not run</p><script>document.getElementById("js").textContent = "This text was added by JavaScript"</script></main>')
+})
+Then('the browser should be connected', async (world:PlaywrightWorld) => {
+  expect(world.browser.isConnected()).toBe(true)
+})
+
 // IndexedDB
 Given('(there is )a(n) (indexed)db record for {string} with value {string}', async (world:PlaywrightWorld, key:string, value:string) => {
   await world.page.evaluate(async ([key, value]) => {

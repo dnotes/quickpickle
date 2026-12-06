@@ -1,4 +1,4 @@
-import { chromium, firefox, Locator, webkit, type Browser, type BrowserContext, type Page } from 'playwright';
+import { chromium, firefox, Locator, webkit, type Browser, type BrowserContext, type Page, type LaunchOptions, type BrowserContextOptions } from 'playwright';
 import { normalizeTags, VisualWorld, VisualWorldInterface, ScreenshotComparisonOptions, AriaRoleExtended, isAriaRoleExtended } from 'quickpickle';
 import { After } from 'quickpickle';
 import type { TestContext } from 'vitest';
@@ -119,7 +119,22 @@ export type PlaywrightWorldConfigSetting = Partial<{
    * @default []
    */
   accessibilityExcludes: string|string[]
+  /**
+   * Options passed to Playwright's `browserType.launch()`, e.g. `executablePath`, `channel` or `args`.
+   * Options for a single browser can be nested under its name, e.g. `{ chromium: { args: [...] } }`.
+   * The @browser and @slowmo tags take precedence over `headless` and `slowMo` here.
+   * @default {}
+   */
+  launchOptions: PlaywrightLaunchOptionsSetting
+  /**
+   * Options passed to Playwright's `browser.newContext()` for every identity, e.g. `permissions`, `locale`.
+   * The @nojs tags take precedence over `javaScriptEnabled` here.
+   * @default {}
+   */
+  contextOptions: BrowserContextOptions
 }>
+
+export type PlaywrightLaunchOptionsSetting = LaunchOptions & Partial<Record<'chromium'|'firefox'|'webkit', LaunchOptions>>
 
 export const defaultPlaywrightWorldConfig = {
   host: 'http://localhost',
@@ -143,6 +158,8 @@ export const defaultPlaywrightWorldConfig = {
   defaultBrowserSize: 'mobile',
   defaultTimeout: 1000,
   navigationTimeout: 3000,
+  launchOptions: {} as PlaywrightLaunchOptionsSetting,
+  contextOptions: {} as BrowserContextOptions,
 }
 
 export type PlaywrightWorldConfig = typeof defaultPlaywrightWorldConfig & {
@@ -245,9 +262,11 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     else throw new Error(`There is no browser for "${name}"; please call \`await world.setIdentity('${name}')\` instead.`)
   }
   async newIdentity(name:string) {
+    let contextOptions = this.worldConfig.contextOptions ?? {}
     let context = await this.browser.newContext({
       serviceWorkers: 'block',
-      javaScriptEnabled: this.tagsMatch(this.worldConfig.nojsTags) ? false : true,
+      ...contextOptions,
+      javaScriptEnabled: this.tagsMatch(this.worldConfig.nojsTags) ? false : (contextOptions.javaScriptEnabled ?? true),
     })
     // Set default timeouts on the context
     context.setDefaultTimeout(this.worldConfig.actionTimeout || this.worldConfig.defaultTimeout)
@@ -325,11 +344,18 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     else await this.identities.get(identity)!.page.setViewportSize(this.browserSize)
   }
 
+  get launchOptions():LaunchOptions {
+    let { chromium, firefox, webkit, ...options } = (this.worldConfig.launchOptions ?? {}) as PlaywrightLaunchOptionsSetting
+    options = { ...options, ...({ chromium, firefox, webkit }[this.browserName] ?? {}) }
+    return {
+      ...options,
+      headless: this.tagsMatch(this.worldConfig.showBrowserTags) ? false : (options.headless ?? this.worldConfig.headless),
+      slowMo: (this.worldConfig.slowMo || this.tagsMatch(this.worldConfig.slowMoTags)) ? this.worldConfig.slowMoMs : (options.slowMo ?? 0),
+    }
+  }
+
   async startBrowser() {
-    this.browser = await browsers[this.browserName].launch({
-      headless: this.tagsMatch(this.worldConfig.showBrowserTags) ? false : this.worldConfig.headless,
-      slowMo: (this.worldConfig.slowMo || this.tagsMatch(this.worldConfig.slowMoTags)) ? this.worldConfig.slowMoMs : 0
-    })
+    this.browser = await browsers[this.browserName].launch(this.launchOptions)
   }
 
   async reset(conf?:PlaywrightWorldConfigSetting) {

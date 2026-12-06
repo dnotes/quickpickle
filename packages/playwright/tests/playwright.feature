@@ -225,6 +225,71 @@ Feature: Basic tests of Playwright browser and steps
       Then error 1 should contain "3000ms"
       And clear error 1
 
+  Rule: Playwright launch and context options must be configurable
+
+    @chromium
+    Scenario: launchOptions are passed to the browser
+      Given the following world config:
+        ```yaml
+          launchOptions:
+            args: ["--user-agent=QPLaunchTest"]
+        ```
+      When I load the file "tests/examples/example.html"
+      Then navigator.userAgent should contain "QPLaunchTest"
+
+    @chromium
+    Scenario: launchOptions can be set per browser
+      Given the following world config:
+        ```yaml
+          launchOptions:
+            args: ["--user-agent=QPAllBrowsers"]
+            chromium:
+              args: ["--user-agent=QPChromiumOnly"]
+            firefox:
+              args: ["--user-agent=QPFirefoxOnly"]
+        ```
+      When I load the file "tests/examples/example.html"
+      Then navigator.userAgent should contain "QPChromiumOnly"
+      And navigator.userAgent should not contain "QPFirefoxOnly"
+
+    @chromium
+    Scenario: executablePath can be set
+      Given the browser is launched with Playwright's chromium executablePath
+      When I load the file "tests/examples/example.html"
+      Then the browser should be connected
+
+    Scenario: contextOptions are passed to every identity's context
+      Given the following world config:
+        ```yaml
+          contextOptions:
+            userAgent: QPContextTest
+        ```
+      When I load the file "tests/examples/example.html"
+      Then navigator.userAgent should contain "QPContextTest"
+      Given I am a user "second"
+      Then navigator.userAgent should contain "QPContextTest"
+
+    @chromium
+    Scenario: contextOptions can grant permissions
+      Given the following world config:
+        ```yaml
+          contextOptions:
+            permissions: ["microphone"]
+        ```
+      When I load the file "tests/examples/example.html"
+      Then the "microphone" permission should be "granted"
+
+    @nojs
+    Scenario: the @nojs tags override contextOptions.javaScriptEnabled
+      Given the following world config:
+        ```yaml
+          contextOptions:
+            javaScriptEnabled: true
+        ```
+      When I load a page whose script adds text
+      Then I should see "JavaScript did not run"
+      And I should not see "This text was added by JavaScript"
+
   Rule: Dark mode should be supported
 
     @dark
