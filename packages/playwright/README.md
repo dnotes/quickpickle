@@ -17,6 +17,14 @@ for end-to-end testing of web applications in a full browser context.
 npm install --save-dev quickpickle @quickpickle/playwright
 ```
 
+`playwright` and `@playwright/test` are peer dependencies. npm 7+ installs them automatically;
+with pnpm, add them as direct devDependencies if you import from them yourself. Playwright's
+common types are also re-exported, so step files can do:
+
+```ts
+import type { Page, Locator } from '@quickpickle/playwright'
+```
+
 ## Usage
 
 ### Setup quickpickle with Vitest

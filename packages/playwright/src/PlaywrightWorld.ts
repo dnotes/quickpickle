@@ -151,6 +151,10 @@ export type PlaywrightWorldConfig = typeof defaultPlaywrightWorldConfig & {
   accessibilityExcludes: string|string[]
 }
 
+// Re-exported so step files can import Playwright types from this package,
+// even when `playwright` is not a direct dependency (e.g. under pnpm).
+export type { Browser, BrowserContext, BrowserType, LaunchOptions, BrowserContextOptions, Locator, Page } from 'playwright';
+
 export type BrowserMap = {
   context: BrowserContext
   page: Page
