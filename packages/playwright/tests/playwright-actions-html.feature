@@ -232,6 +232,30 @@ Feature: Actions step definitions on a static page
       When the browser size is 500x800
       Then the screenshot "viewport-size-500x800" should match
 
+  Rule: Different kinds of clicks must be supported
+
+    Scenario: single, double, triple, right and middle clicks
+      Given I load the file "tests/examples/clicks.html"
+      When I click the "Target" button
+      Then I should see "click:0:1"
+      When I double-click the "Target" button
+      Then I should see "dblclick:0:2"
+      When I triple-click the "Target" button
+      Then I should see "click:0:3"
+      When I right-click the "Target" button
+      Then I should see "contextmenu:2"
+      When I middle-click the "Target" button
+      Then I should see "auxclick:1:1"
+
+    Scenario: kinds of clicks work on text targets, and the old verbs still work
+      Given I load the file "tests/examples/clicks.html"
+      When I double click "Target"
+      Then I should see "dblclick:0:2"
+      When I tap "Target"
+      Then I should see "click:0:1"
+      When I press on the "Target" button
+      Then I should see "click:0:1"
+
   Rule: Clicking text prefers an exact match, but falls back to a partial one
 
     Scenario: an exact match wins over partial matches, even when it renders later

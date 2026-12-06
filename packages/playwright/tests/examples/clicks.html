@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Clicks</title></head>
+<body>
+  <main>
+    <button id="target">Target</button>
+    <p id="status">no clicks yet</p>
+    <p id="menu">no context menu yet</p>
+  </main>
+  <script>
+    const status = document.getElementById('status')
+    const target = document.getElementById('target')
+    const log = (e) => { status.textContent = `${e.type}:${e.button}:${e.detail}` }
+    target.addEventListener('click', log)
+    target.addEventListener('dblclick', log)
+    target.addEventListener('contextmenu', (e) => { e.preventDefault(); document.getElementById('menu').textContent = `contextmenu:${e.button}` })
+    target.addEventListener('auxclick', log)
+  </script>
+</body>
+</html>

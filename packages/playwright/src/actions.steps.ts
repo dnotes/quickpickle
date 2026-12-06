@@ -1,4 +1,4 @@
-import { Given, When, Then, DataTable } from "quickpickle";
+import { Given, When, Then, DataTable, defineParameterType } from "quickpickle";
 import type { PlaywrightWorld } from "./PlaywrightWorld";
 
 // ================
@@ -86,13 +86,31 @@ When(`{word} is using {word}'s browser`, async function (world:PlaywrightWorld, 
 // ================
 // Interaction
 
-When('I click/press/tap/touch (on ){string}', async function (world:PlaywrightWorld, identifier) {
-  let locator = await world.getTextTarget(world.page, identifier)
-  await locator.click()
+/**
+ * The {click} parameter: "click" (or "press", "tap", "touch"), "double-click", "triple-click",
+ * "right-click" or "middle-click", as options for Playwright's `locator.click()`.
+ * Registered at a negative priority, so a project can override it.
+ */
+defineParameterType({
+  name: 'click',
+  regexp: /double[- ]click|triple[- ]click|right[- ]click|middle[- ]click|click|press|tap|touch/,
+  transformer: (s:string) => {
+    if (s.startsWith('double')) return { clickCount: 2 }
+    if (s.startsWith('triple')) return { clickCount: 3 }
+    if (s.startsWith('right')) return { button: 'right' }
+    if (s.startsWith('middle')) return { button: 'middle' }
+    return {}
+  },
+  useForSnippets: false,
 }, -10)
-When('I click/press/tap/touch (on )the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
+
+When('I {click} (on ){string}', async function (world:PlaywrightWorld, options, identifier) {
+  let locator = await world.getTextTarget(world.page, identifier)
+  await locator.click(options)
+}, -10)
+When('I {click} (on )the {string} {word}', async function (world:PlaywrightWorld, options, identifier, role) {
   let locator = world.getLocator(world.page, identifier, role)
-  await locator.click()
+  await locator.click(options)
 }, -10)
 
 When('I focus/select/activate (on ){string}', async function (world:PlaywrightWorld, identifier) {
