@@ -65,7 +65,9 @@
     "type-check": "tsc --noEmit",
     "test:types": "tsc -p tests/types",
     "test:watch": "vitest",
-    "test": "vitest --run"
+    "test": "vitest --run",
+    "test:spec": "vitest --run --config vite.spec.config.ts",
+    "test:spec:reference": "vitest --run --config vite.spec-reference.config.ts"
   },
   "dependencies": {
     "@axe-core/playwright": "^4.11.0",
@@ -83,6 +85,7 @@
   "devDependencies": {
     "@optimize-lodash/rollup-plugin": "^5.0.2",
     "@playwright/test": "^1.59.1",
+    "@quickpickle/web-spec": "workspace:*",
     "@rollup/plugin-replace": "^6.0.2",
     "@rollup/plugin-typescript": "^12.1.2",
     "@types/jest-image-snapshot": "^6.4.0",

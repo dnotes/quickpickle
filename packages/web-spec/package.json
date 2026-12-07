@@ -1,0 +1,35 @@
+{
+  "name": "@quickpickle/web-spec",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An executable glossary and grammar for testing the UI of any web application in Gherkin.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dnotes/quickpickle"
+  },
+  "files": [
+    "spec",
+    "GRAMMAR.md",
+    "GLOSSARY.md",
+    "COVERAGE.md",
+    "parameter-types.json"
+  ],
+  "exports": {
+    "./parameter-types.json": "./parameter-types.json"
+  },
+  "scripts": {
+    "lint": "node scripts/lint.js",
+    "glossary": "node scripts/glossary.js",
+    "coverage": "node scripts/coverage.js",
+    "sources": "node scripts/update-sources.js",
+    "test": "vitest --run"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber-expressions": "^18.0.1",
+    "@cucumber/gherkin": "^32.1.0",
+    "@cucumber/messages": "^27.2.0",
+    "vitest": "^3.2.4"
+  }
+}

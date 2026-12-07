@@ -1,0 +1,2227 @@
+{
+  "aria:aria-activedescendant": {
+    "status": "excluded",
+    "reason": "Describes something a screen reader follows, not something a user sees."
+  },
+  "aria:aria-atomic": {
+    "status": "excluded",
+    "reason": "Describes something a screen reader follows, not something a user sees."
+  },
+  "aria:aria-autocomplete": {
+    "status": "covered",
+    "entry": "nouns/combobox"
+  },
+  "aria:aria-braillelabel": {
+    "status": "excluded",
+    "reason": "Only used by braille displays."
+  },
+  "aria:aria-brailleroledescription": {
+    "status": "excluded",
+    "reason": "Only used by braille displays."
+  },
+  "aria:aria-busy": {
+    "status": "covered",
+    "entry": "properties/busy"
+  },
+  "aria:aria-checked": {
+    "status": "covered",
+    "entry": "properties/checked"
+  },
+  "aria:aria-colcount": {
+    "status": "excluded",
+    "reason": "Describes structure that counts and positions already test, or that a role implies."
+  },
+  "aria:aria-colindex": {
+    "status": "excluded",
+    "reason": "Describes structure that counts and positions already test, or that a role implies."
+  },
+  "aria:aria-colspan": {
+    "status": "excluded",
+    "reason": "Describes structure that counts and positions already test, or that a role implies."
+  },
+  "aria:aria-controls": {
+    "status": "excluded",
+    "reason": "Describes something a screen reader follows, not something a user sees."
+  },
+  "aria:aria-current": {
+    "status": "covered",
+    "entry": "properties/current"
+  },
+  "aria:aria-describedby": {
+    "status": "later",
+    "issue": "#437150",
+    "reason": "Accessible descriptions and heading levels are for later."
+  },
+  "aria:aria-description": {
+    "status": "later",
+    "issue": "#437150",
+    "reason": "Accessible descriptions and heading levels are for later."
+  },
+  "aria:aria-details": {
+    "status": "later",
+    "issue": "#437150",
+    "reason": "Accessible descriptions and heading levels are for later."
+  },
+  "aria:aria-disabled": {
+    "status": "covered",
+    "entry": "properties/disabled"
+  },
+  "aria:aria-dropeffect": {
+    "status": "excluded",
+    "reason": "Deprecated in ARIA 1.1."
+  },
+  "aria:aria-errormessage": {
+    "status": "covered",
+    "entry": "properties/invalid"
+  },
+  "aria:aria-expanded": {
+    "status": "covered",
+    "entry": "properties/expanded"
+  },
+  "aria:aria-flowto": {
+    "status": "excluded",
+    "reason": "Describes something a screen reader follows, not something a user sees."
+  },
+  "aria:aria-grabbed": {
+    "status": "excluded",
+    "reason": "Deprecated in ARIA 1.1."
+  },
+  "aria:aria-haspopup": {
+    "status": "excluded",
+    "reason": "Describes something a screen reader follows, not something a user sees."
+  },
+  "aria:aria-hidden": {
+    "status": "covered",
+    "entry": "properties/visible"
+  },
+  "aria:aria-invalid": {
+    "status": "covered",
+    "entry": "properties/invalid"
+  },
+  "aria:aria-keyshortcuts": {
+    "status": "excluded",
+    "reason": "Describes something a screen reader follows, not something a user sees."
+  },
+  "aria:aria-label": {
+    "status": "covered",
+    "entry": "nouns/accessible-name"
+  },
+  "aria:aria-labelledby": {
+    "status": "covered",
+    "entry": "nouns/accessible-name"
+  },
+  "aria:aria-level": {
+    "status": "later",
+    "issue": "#437150",
+    "reason": "Accessible descriptions and heading levels are for later."
+  },
+  "aria:aria-live": {
+    "status": "excluded",
+    "reason": "Describes something a screen reader follows, not something a user sees."
+  },
+  "aria:aria-modal": {
+    "status": "covered",
+    "entry": "properties/modal"
+  },
+  "aria:aria-multiline": {
+    "status": "excluded",
+    "reason": "Describes structure that counts and positions already test, or that a role implies."
+  },
+  "aria:aria-multiselectable": {
+    "status": "covered",
+    "entry": "nouns/listbox"
+  },
+  "aria:aria-orientation": {
+    "status": "excluded",
+    "reason": "Describes structure that counts and positions already test, or that a role implies."
+  },
+  "aria:aria-owns": {
+    "status": "excluded",
+    "reason": "Describes something a screen reader follows, not something a user sees."
+  },
+  "aria:aria-placeholder": {
+    "status": "covered",
+    "entry": "nouns/input"
+  },
+  "aria:aria-posinset": {
+    "status": "excluded",
+    "reason": "Describes structure that counts and positions already test, or that a role implies."
+  },
+  "aria:aria-pressed": {
+    "status": "covered",
+    "entry": "properties/pressed"
+  },
+  "aria:aria-readonly": {
+    "status": "covered",
+    "entry": "properties/readonly"
+  },
+  "aria:aria-relevant": {
+    "status": "excluded",
+    "reason": "Describes something a screen reader follows, not something a user sees."
+  },
+  "aria:aria-required": {
+    "status": "covered",
+    "entry": "properties/required"
+  },
+  "aria:aria-roledescription": {
+    "status": "later",
+    "issue": "#437150",
+    "reason": "Accessible descriptions and heading levels are for later."
+  },
+  "aria:aria-rowcount": {
+    "status": "excluded",
+    "reason": "Describes structure that counts and positions already test, or that a role implies."
+  },
+  "aria:aria-rowindex": {
+    "status": "excluded",
+    "reason": "Describes structure that counts and positions already test, or that a role implies."
+  },
+  "aria:aria-rowspan": {
+    "status": "excluded",
+    "reason": "Describes structure that counts and positions already test, or that a role implies."
+  },
+  "aria:aria-selected": {
+    "status": "covered",
+    "entry": "properties/selected"
+  },
+  "aria:aria-setsize": {
+    "status": "excluded",
+    "reason": "Describes structure that counts and positions already test, or that a role implies."
+  },
+  "aria:aria-sort": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "`sorted` is for later."
+  },
+  "aria:aria-valuemax": {
+    "status": "covered",
+    "entry": "nouns/slider"
+  },
+  "aria:aria-valuemin": {
+    "status": "covered",
+    "entry": "nouns/slider"
+  },
+  "aria:aria-valuenow": {
+    "status": "covered",
+    "entry": "nouns/slider"
+  },
+  "aria:aria-valuetext": {
+    "status": "covered",
+    "entry": "nouns/slider"
+  },
+  "element:a": {
+    "status": "covered",
+    "entry": "nouns/link"
+  },
+  "element:abbr": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:address": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:area": {
+    "status": "covered",
+    "entry": "nouns/link"
+  },
+  "element:article": {
+    "status": "covered",
+    "entry": "nouns/article"
+  },
+  "element:aside": {
+    "status": "covered",
+    "entry": "nouns/complementary"
+  },
+  "element:audio": {
+    "status": "covered",
+    "entry": "nouns/media"
+  },
+  "element:b": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:base": {
+    "status": "excluded",
+    "reason": "Not part of what a user sees."
+  },
+  "element:bdi": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:bdo": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:blockquote": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:body": {
+    "status": "covered",
+    "entry": "nouns/page"
+  },
+  "element:br": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:button": {
+    "status": "covered",
+    "entry": "nouns/button"
+  },
+  "element:canvas": {
+    "status": "excluded",
+    "reason": "Nothing inside can be found or read. Only screenshots can check it."
+  },
+  "element:caption": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:cite": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:code": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:col": {
+    "status": "covered",
+    "entry": "nouns/table"
+  },
+  "element:colgroup": {
+    "status": "covered",
+    "entry": "nouns/table"
+  },
+  "element:data": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:datalist": {
+    "status": "covered",
+    "entry": "nouns/combobox"
+  },
+  "element:dd": {
+    "status": "excluded",
+    "reason": "Has no ARIA role, so only text or a selector can find it."
+  },
+  "element:del": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:details": {
+    "status": "covered",
+    "entry": "properties/open"
+  },
+  "element:dfn": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:dialog": {
+    "status": "covered",
+    "entry": "nouns/dialog"
+  },
+  "element:div": {
+    "status": "excluded",
+    "reason": "Means nothing by itself. The word `element` covers finding it."
+  },
+  "element:dl": {
+    "status": "excluded",
+    "reason": "Has no ARIA role, so only text or a selector can find it."
+  },
+  "element:dt": {
+    "status": "excluded",
+    "reason": "Has no ARIA role, so only text or a selector can find it."
+  },
+  "element:em": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:embed": {
+    "status": "excluded",
+    "reason": "Legacy ways to embed content. Iframes cover the modern way."
+  },
+  "element:fieldset": {
+    "status": "covered",
+    "entry": "nouns/group"
+  },
+  "element:figcaption": {
+    "status": "covered",
+    "entry": "nouns/figure"
+  },
+  "element:figure": {
+    "status": "covered",
+    "entry": "nouns/figure"
+  },
+  "element:footer": {
+    "status": "covered",
+    "entry": "nouns/contentinfo"
+  },
+  "element:form": {
+    "status": "covered",
+    "entry": "nouns/form"
+  },
+  "element:h1": {
+    "status": "covered",
+    "entry": "nouns/heading"
+  },
+  "element:h2": {
+    "status": "covered",
+    "entry": "nouns/heading"
+  },
+  "element:h3": {
+    "status": "covered",
+    "entry": "nouns/heading"
+  },
+  "element:h4": {
+    "status": "covered",
+    "entry": "nouns/heading"
+  },
+  "element:h5": {
+    "status": "covered",
+    "entry": "nouns/heading"
+  },
+  "element:h6": {
+    "status": "covered",
+    "entry": "nouns/heading"
+  },
+  "element:head": {
+    "status": "excluded",
+    "reason": "Not part of what a user sees."
+  },
+  "element:header": {
+    "status": "covered",
+    "entry": "nouns/banner"
+  },
+  "element:hgroup": {
+    "status": "covered",
+    "entry": "nouns/heading"
+  },
+  "element:hr": {
+    "status": "covered",
+    "entry": "nouns/separator"
+  },
+  "element:html": {
+    "status": "covered",
+    "entry": "nouns/page"
+  },
+  "element:i": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:iframe": {
+    "status": "covered",
+    "entry": "nouns/iframe"
+  },
+  "element:img": {
+    "status": "covered",
+    "entry": "nouns/image"
+  },
+  "element:input": {
+    "status": "covered",
+    "entry": "nouns/input"
+  },
+  "element:ins": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:kbd": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:label": {
+    "status": "covered",
+    "entry": "nouns/accessible-name"
+  },
+  "element:legend": {
+    "status": "covered",
+    "entry": "nouns/group"
+  },
+  "element:li": {
+    "status": "covered",
+    "entry": "nouns/list"
+  },
+  "element:link": {
+    "status": "excluded",
+    "reason": "Not part of what a user sees."
+  },
+  "element:main": {
+    "status": "covered",
+    "entry": "nouns/main"
+  },
+  "element:map": {
+    "status": "covered",
+    "entry": "nouns/link"
+  },
+  "element:mark": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:menu": {
+    "status": "covered",
+    "entry": "nouns/list"
+  },
+  "element:meta": {
+    "status": "covered",
+    "entry": "nouns/page"
+  },
+  "element:meter": {
+    "status": "covered",
+    "entry": "nouns/meter"
+  },
+  "element:nav": {
+    "status": "covered",
+    "entry": "nouns/navigation"
+  },
+  "element:noscript": {
+    "status": "excluded",
+    "reason": "Not part of what a user sees."
+  },
+  "element:object": {
+    "status": "excluded",
+    "reason": "Legacy ways to embed content. Iframes cover the modern way."
+  },
+  "element:ol": {
+    "status": "covered",
+    "entry": "nouns/list"
+  },
+  "element:optgroup": {
+    "status": "covered",
+    "entry": "nouns/listbox"
+  },
+  "element:option": {
+    "status": "covered",
+    "entry": "nouns/listbox"
+  },
+  "element:output": {
+    "status": "covered",
+    "entry": "nouns/status"
+  },
+  "element:p": {
+    "status": "covered",
+    "entry": "nouns/paragraph"
+  },
+  "element:picture": {
+    "status": "covered",
+    "entry": "nouns/image"
+  },
+  "element:pre": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:progress": {
+    "status": "covered",
+    "entry": "nouns/progressbar"
+  },
+  "element:q": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:rp": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:rt": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:ruby": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:s": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:samp": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:script": {
+    "status": "excluded",
+    "reason": "Not part of what a user sees."
+  },
+  "element:search": {
+    "status": "covered",
+    "entry": "nouns/search"
+  },
+  "element:section": {
+    "status": "covered",
+    "entry": "nouns/region"
+  },
+  "element:select": {
+    "status": "covered",
+    "entry": "nouns/combobox"
+  },
+  "element:selectedcontent": {
+    "status": "covered",
+    "entry": "nouns/combobox"
+  },
+  "element:slot": {
+    "status": "excluded",
+    "reason": "Not part of what a user sees."
+  },
+  "element:small": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:source": {
+    "status": "covered",
+    "entry": "nouns/image"
+  },
+  "element:span": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:strong": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:style": {
+    "status": "excluded",
+    "reason": "Not part of what a user sees."
+  },
+  "element:sub": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:summary": {
+    "status": "covered",
+    "entry": "properties/open"
+  },
+  "element:sup": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:table": {
+    "status": "covered",
+    "entry": "nouns/table"
+  },
+  "element:tbody": {
+    "status": "covered",
+    "entry": "nouns/row"
+  },
+  "element:td": {
+    "status": "covered",
+    "entry": "nouns/cell"
+  },
+  "element:template": {
+    "status": "excluded",
+    "reason": "Not part of what a user sees."
+  },
+  "element:textarea": {
+    "status": "covered",
+    "entry": "nouns/textbox"
+  },
+  "element:tfoot": {
+    "status": "covered",
+    "entry": "nouns/row"
+  },
+  "element:th": {
+    "status": "covered",
+    "entry": "nouns/cell"
+  },
+  "element:thead": {
+    "status": "covered",
+    "entry": "nouns/row"
+  },
+  "element:time": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:title": {
+    "status": "covered",
+    "entry": "nouns/page"
+  },
+  "element:tr": {
+    "status": "covered",
+    "entry": "nouns/row"
+  },
+  "element:track": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "Captions are for later."
+  },
+  "element:u": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:ul": {
+    "status": "covered",
+    "entry": "nouns/list"
+  },
+  "element:var": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "element:video": {
+    "status": "covered",
+    "entry": "nouns/media"
+  },
+  "element:wbr": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "event:DOMActivate": {
+    "status": "excluded",
+    "reason": "Deprecated or non-standard."
+  },
+  "event:DOMContentLoaded": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "event:DOMFocusIn": {
+    "status": "excluded",
+    "reason": "Deprecated or non-standard."
+  },
+  "event:DOMFocusOut": {
+    "status": "excluded",
+    "reason": "Deprecated or non-standard."
+  },
+  "event:abort": {
+    "status": "excluded",
+    "reason": "Fired for several unrelated things. Their own states cover each."
+  },
+  "event:addtrack": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "Seeking, playback speed and captions are for later."
+  },
+  "event:afterprint": {
+    "status": "later",
+    "issue": "#442193",
+    "reason": "More browser features are for later."
+  },
+  "event:animationcancel": {
+    "status": "excluded",
+    "reason": "Animation details. A library waits for these, but a user doesn't act on them."
+  },
+  "event:animationend": {
+    "status": "excluded",
+    "reason": "Animation details. A library waits for these, but a user doesn't act on them."
+  },
+  "event:animationiteration": {
+    "status": "excluded",
+    "reason": "Animation details. A library waits for these, but a user doesn't act on them."
+  },
+  "event:animationstart": {
+    "status": "excluded",
+    "reason": "Animation details. A library waits for these, but a user doesn't act on them."
+  },
+  "event:appinstalled": {
+    "status": "excluded",
+    "reason": "Installing a web app is outside a page's UI."
+  },
+  "event:autofill": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:auxclick": {
+    "status": "covered",
+    "entry": "verbs/click"
+  },
+  "event:beforeinput": {
+    "status": "covered",
+    "entry": "verbs/type"
+  },
+  "event:beforeinstallprompt": {
+    "status": "excluded",
+    "reason": "Installing a web app is outside a page's UI."
+  },
+  "event:beforematch": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:beforeprint": {
+    "status": "later",
+    "issue": "#442193",
+    "reason": "More browser features are for later."
+  },
+  "event:beforetoggle": {
+    "status": "covered",
+    "entry": "properties/open"
+  },
+  "event:beforeunload": {
+    "status": "covered",
+    "entry": "nouns/browser-dialog"
+  },
+  "event:beforexrselect": {
+    "status": "excluded",
+    "reason": "Needs virtual reality hardware."
+  },
+  "event:blur": {
+    "status": "covered",
+    "entry": "verbs/focus"
+  },
+  "event:cancel": {
+    "status": "covered",
+    "entry": "properties/open"
+  },
+  "event:canplay": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:canplaythrough": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:change": {
+    "status": "covered",
+    "entry": "verbs/enter"
+  },
+  "event:click": {
+    "status": "covered",
+    "entry": "verbs/click"
+  },
+  "event:clipboardchange": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:close": {
+    "status": "covered",
+    "entry": "properties/open"
+  },
+  "event:command": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:compositionend": {
+    "status": "excluded",
+    "reason": "Needs a language input method, which a test can't simulate well."
+  },
+  "event:compositionstart": {
+    "status": "excluded",
+    "reason": "Needs a language input method, which a test can't simulate well."
+  },
+  "event:compositionupdate": {
+    "status": "excluded",
+    "reason": "Needs a language input method, which a test can't simulate well."
+  },
+  "event:contentvisibilityautostatechange": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:contextlost": {
+    "status": "excluded",
+    "reason": "Graphics internals. Only screenshots can check a canvas."
+  },
+  "event:contextmenu": {
+    "status": "covered",
+    "entry": "verbs/click"
+  },
+  "event:contextrestored": {
+    "status": "excluded",
+    "reason": "Graphics internals. Only screenshots can check a canvas."
+  },
+  "event:copy": {
+    "status": "covered",
+    "entry": "verbs/copy"
+  },
+  "event:cuechange": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "Seeking, playback speed and captions are for later."
+  },
+  "event:cut": {
+    "status": "covered",
+    "entry": "verbs/copy"
+  },
+  "event:dblclick": {
+    "status": "covered",
+    "entry": "verbs/click"
+  },
+  "event:devicemotion": {
+    "status": "later",
+    "issue": "#434196",
+    "reason": "Touch devices are for later."
+  },
+  "event:deviceorientation": {
+    "status": "later",
+    "issue": "#434196",
+    "reason": "Touch devices are for later."
+  },
+  "event:deviceorientationabsolute": {
+    "status": "later",
+    "issue": "#434196",
+    "reason": "Touch devices are for later."
+  },
+  "event:drag": {
+    "status": "covered",
+    "entry": "verbs/drag"
+  },
+  "event:dragend": {
+    "status": "covered",
+    "entry": "verbs/drag"
+  },
+  "event:dragenter": {
+    "status": "covered",
+    "entry": "verbs/drag"
+  },
+  "event:dragleave": {
+    "status": "covered",
+    "entry": "verbs/drag"
+  },
+  "event:dragover": {
+    "status": "covered",
+    "entry": "verbs/drag"
+  },
+  "event:dragstart": {
+    "status": "covered",
+    "entry": "verbs/drag"
+  },
+  "event:drop": {
+    "status": "covered",
+    "entry": "verbs/drag"
+  },
+  "event:durationchange": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:emptied": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:encrypted": {
+    "status": "excluded",
+    "reason": "DRM internals."
+  },
+  "event:ended": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:enter": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "Seeking, playback speed and captions are for later."
+  },
+  "event:enterpictureinpicture": {
+    "status": "later",
+    "issue": "#442193",
+    "reason": "More browser features are for later."
+  },
+  "event:error": {
+    "status": "later",
+    "issue": "#442110",
+    "reason": "Checking for page errors is for later."
+  },
+  "event:exit": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "Seeking, playback speed and captions are for later."
+  },
+  "event:fencedtreeclick": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:focus": {
+    "status": "covered",
+    "entry": "verbs/focus"
+  },
+  "event:focusin": {
+    "status": "covered",
+    "entry": "verbs/focus"
+  },
+  "event:focusout": {
+    "status": "covered",
+    "entry": "verbs/focus"
+  },
+  "event:formdata": {
+    "status": "covered",
+    "entry": "nouns/form"
+  },
+  "event:freeze": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:fullscreenchange": {
+    "status": "later",
+    "issue": "#442193",
+    "reason": "More browser features are for later."
+  },
+  "event:fullscreenerror": {
+    "status": "later",
+    "issue": "#442193",
+    "reason": "More browser features are for later."
+  },
+  "event:gamepadconnected": {
+    "status": "excluded",
+    "reason": "Needs a game controller."
+  },
+  "event:gamepaddisconnected": {
+    "status": "excluded",
+    "reason": "Needs a game controller."
+  },
+  "event:gotpointercapture": {
+    "status": "excluded",
+    "reason": "Pointer internals, with no meaning of their own to a user."
+  },
+  "event:hashchange": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "event:input": {
+    "status": "covered",
+    "entry": "verbs/type"
+  },
+  "event:installresult": {
+    "status": "excluded",
+    "reason": "Installing a web app is outside a page's UI."
+  },
+  "event:invalid": {
+    "status": "covered",
+    "entry": "properties/invalid"
+  },
+  "event:keydown": {
+    "status": "covered",
+    "entry": "verbs/type"
+  },
+  "event:keypress": {
+    "status": "covered",
+    "entry": "verbs/type"
+  },
+  "event:keyup": {
+    "status": "covered",
+    "entry": "verbs/type"
+  },
+  "event:languagechange": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:leavepictureinpicture": {
+    "status": "later",
+    "issue": "#442193",
+    "reason": "More browser features are for later."
+  },
+  "event:load": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "event:loadeddata": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:loadedmetadata": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:loadstart": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:location": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:lostpointercapture": {
+    "status": "excluded",
+    "reason": "Pointer internals, with no meaning of their own to a user."
+  },
+  "event:message": {
+    "status": "excluded",
+    "reason": "Messages between scripts, not part of the UI."
+  },
+  "event:messageerror": {
+    "status": "excluded",
+    "reason": "Messages between scripts, not part of the UI."
+  },
+  "event:mousedown": {
+    "status": "covered",
+    "entry": "verbs/click"
+  },
+  "event:mouseenter": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "event:mouseleave": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "event:mousemove": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "event:mouseout": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "event:mouseover": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "event:mouseup": {
+    "status": "covered",
+    "entry": "verbs/click"
+  },
+  "event:navbeforefocus": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:navnotarget": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:offline": {
+    "status": "covered",
+    "entry": "nouns/network"
+  },
+  "event:online": {
+    "status": "covered",
+    "entry": "nouns/network"
+  },
+  "event:orientationchange": {
+    "status": "later",
+    "issue": "#434196",
+    "reason": "Touch devices are for later."
+  },
+  "event:pagehide": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "event:pagereveal": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:pageshow": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "event:pageswap": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:paste": {
+    "status": "covered",
+    "entry": "verbs/copy"
+  },
+  "event:pause": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:play": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:playing": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:pointercancel": {
+    "status": "excluded",
+    "reason": "Pointer internals, with no meaning of their own to a user."
+  },
+  "event:pointerdown": {
+    "status": "covered",
+    "entry": "verbs/click"
+  },
+  "event:pointerenter": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "event:pointerleave": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "event:pointerlockchange": {
+    "status": "later",
+    "issue": "#442193",
+    "reason": "More browser features are for later."
+  },
+  "event:pointerlockerror": {
+    "status": "later",
+    "issue": "#442193",
+    "reason": "More browser features are for later."
+  },
+  "event:pointermove": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "event:pointerout": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "event:pointerover": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "event:pointerrawupdate": {
+    "status": "excluded",
+    "reason": "Pointer internals, with no meaning of their own to a user."
+  },
+  "event:pointerup": {
+    "status": "covered",
+    "entry": "verbs/click"
+  },
+  "event:popstate": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "event:portalactivate": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:prerenderingchange": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:progress": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:promptaction": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:promptdismiss": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:ratechange": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "Seeking, playback speed and captions are for later."
+  },
+  "event:readystatechange": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "event:rejectionhandled": {
+    "status": "later",
+    "issue": "#442110",
+    "reason": "Checking for page errors is for later."
+  },
+  "event:removetrack": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "Seeking, playback speed and captions are for later."
+  },
+  "event:reset": {
+    "status": "covered",
+    "entry": "nouns/form"
+  },
+  "event:resize": {
+    "status": "covered",
+    "entry": "nouns/browser"
+  },
+  "event:resume": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:scroll": {
+    "status": "covered",
+    "entry": "verbs/scroll"
+  },
+  "event:scrollend": {
+    "status": "covered",
+    "entry": "verbs/scroll"
+  },
+  "event:securitypolicyviolation": {
+    "status": "later",
+    "issue": "#442110",
+    "reason": "Checking for page errors is for later."
+  },
+  "event:seeked": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "Seeking, playback speed and captions are for later."
+  },
+  "event:seeking": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "Seeking, playback speed and captions are for later."
+  },
+  "event:select": {
+    "status": "covered",
+    "entry": "verbs/copy"
+  },
+  "event:selectionchange": {
+    "status": "covered",
+    "entry": "verbs/copy"
+  },
+  "event:selectstart": {
+    "status": "covered",
+    "entry": "verbs/copy"
+  },
+  "event:slotchange": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:stalled": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:storage": {
+    "status": "later",
+    "issue": "#437260",
+    "reason": "Cookies and storage are for later."
+  },
+  "event:stream": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:submit": {
+    "status": "covered",
+    "entry": "nouns/form"
+  },
+  "event:suspend": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:textInput": {
+    "status": "excluded",
+    "reason": "Deprecated or non-standard."
+  },
+  "event:timeupdate": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:toggle": {
+    "status": "covered",
+    "entry": "properties/open"
+  },
+  "event:touchcancel": {
+    "status": "later",
+    "issue": "#434196",
+    "reason": "Touch devices are for later."
+  },
+  "event:touchend": {
+    "status": "later",
+    "issue": "#434196",
+    "reason": "Touch devices are for later."
+  },
+  "event:touchmove": {
+    "status": "later",
+    "issue": "#434196",
+    "reason": "Touch devices are for later."
+  },
+  "event:touchstart": {
+    "status": "later",
+    "issue": "#434196",
+    "reason": "Touch devices are for later."
+  },
+  "event:track": {
+    "status": "later",
+    "issue": "#439932",
+    "reason": "Seeking, playback speed and captions are for later."
+  },
+  "event:transitioncancel": {
+    "status": "excluded",
+    "reason": "Animation details. A library waits for these, but a user doesn't act on them."
+  },
+  "event:transitionend": {
+    "status": "excluded",
+    "reason": "Animation details. A library waits for these, but a user doesn't act on them."
+  },
+  "event:transitionrun": {
+    "status": "excluded",
+    "reason": "Animation details. A library waits for these, but a user doesn't act on them."
+  },
+  "event:transitionstart": {
+    "status": "excluded",
+    "reason": "Animation details. A library waits for these, but a user doesn't act on them."
+  },
+  "event:unhandledrejection": {
+    "status": "later",
+    "issue": "#442110",
+    "reason": "Checking for page errors is for later."
+  },
+  "event:unload": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "event:validationstatuschange": {
+    "status": "excluded",
+    "reason": "Browser or framework internals, or too new and specialised, with no meaning to a user."
+  },
+  "event:visibilitychange": {
+    "status": "covered",
+    "entry": "nouns/browser-tab"
+  },
+  "event:volumechange": {
+    "status": "covered",
+    "entry": "properties/muted"
+  },
+  "event:waiting": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "event:waitingforkey": {
+    "status": "excluded",
+    "reason": "DRM internals."
+  },
+  "event:webglcontextcreationerror": {
+    "status": "excluded",
+    "reason": "Graphics internals. Only screenshots can check a canvas."
+  },
+  "event:webglcontextlost": {
+    "status": "excluded",
+    "reason": "Graphics internals. Only screenshots can check a canvas."
+  },
+  "event:webglcontextrestored": {
+    "status": "excluded",
+    "reason": "Graphics internals. Only screenshots can check a canvas."
+  },
+  "event:wheel": {
+    "status": "covered",
+    "entry": "verbs/scroll"
+  },
+  "pattern:accordion": {
+    "status": "later",
+    "issue": "#443663",
+    "reason": "Not ARIA roles, so the spec does not implement them. Configurable element names are for later."
+  },
+  "pattern:alert": {
+    "status": "covered",
+    "entry": "nouns/alert"
+  },
+  "pattern:alertdialog": {
+    "status": "covered",
+    "entry": "nouns/alert"
+  },
+  "pattern:breadcrumb": {
+    "status": "later",
+    "issue": "#443663",
+    "reason": "Not ARIA roles, so the spec does not implement them. Configurable element names are for later."
+  },
+  "pattern:button": {
+    "status": "covered",
+    "entry": "nouns/button"
+  },
+  "pattern:carousel": {
+    "status": "later",
+    "issue": "#443663",
+    "reason": "Not ARIA roles, so the spec does not implement them. Configurable element names are for later."
+  },
+  "pattern:checkbox": {
+    "status": "covered",
+    "entry": "nouns/checkbox"
+  },
+  "pattern:combobox": {
+    "status": "covered",
+    "entry": "nouns/combobox"
+  },
+  "pattern:dialog-modal": {
+    "status": "covered",
+    "entry": "nouns/dialog"
+  },
+  "pattern:disclosure": {
+    "status": "later",
+    "issue": "#443663",
+    "reason": "Not ARIA roles, so the spec does not implement them. Configurable element names are for later."
+  },
+  "pattern:feed": {
+    "status": "covered",
+    "entry": "nouns/feed"
+  },
+  "pattern:grid": {
+    "status": "covered",
+    "entry": "nouns/grid"
+  },
+  "pattern:landmarks": {
+    "status": "covered",
+    "entry": "nouns/region"
+  },
+  "pattern:link": {
+    "status": "covered",
+    "entry": "nouns/link"
+  },
+  "pattern:listbox": {
+    "status": "covered",
+    "entry": "nouns/listbox"
+  },
+  "pattern:menu-button": {
+    "status": "covered",
+    "entry": "nouns/menu"
+  },
+  "pattern:menubar": {
+    "status": "covered",
+    "entry": "nouns/menu"
+  },
+  "pattern:meter": {
+    "status": "covered",
+    "entry": "nouns/meter"
+  },
+  "pattern:radio": {
+    "status": "covered",
+    "entry": "nouns/radio"
+  },
+  "pattern:slider": {
+    "status": "covered",
+    "entry": "nouns/slider"
+  },
+  "pattern:slider-multithumb": {
+    "status": "covered",
+    "entry": "nouns/slider"
+  },
+  "pattern:spinbutton": {
+    "status": "covered",
+    "entry": "nouns/spinbutton"
+  },
+  "pattern:switch": {
+    "status": "covered",
+    "entry": "nouns/switch"
+  },
+  "pattern:table": {
+    "status": "covered",
+    "entry": "nouns/table"
+  },
+  "pattern:tabs": {
+    "status": "covered",
+    "entry": "nouns/tab"
+  },
+  "pattern:toolbar": {
+    "status": "covered",
+    "entry": "nouns/toolbar"
+  },
+  "pattern:tooltip": {
+    "status": "covered",
+    "entry": "nouns/tooltip"
+  },
+  "pattern:treegrid": {
+    "status": "covered",
+    "entry": "nouns/tree"
+  },
+  "pattern:treeview": {
+    "status": "covered",
+    "entry": "nouns/tree"
+  },
+  "pattern:windowsplitter": {
+    "status": "covered",
+    "entry": "nouns/separator"
+  },
+  "property:busy": {
+    "status": "covered",
+    "entry": "properties/busy"
+  },
+  "property:checked": {
+    "status": "covered",
+    "entry": "properties/checked"
+  },
+  "property:clickable": {
+    "status": "covered",
+    "entry": "properties/clickable"
+  },
+  "property:closed": {
+    "status": "covered",
+    "entry": "properties/open"
+  },
+  "property:collapsed": {
+    "status": "covered",
+    "entry": "properties/expanded"
+  },
+  "property:current": {
+    "status": "covered",
+    "entry": "properties/current"
+  },
+  "property:disabled": {
+    "status": "covered",
+    "entry": "properties/disabled"
+  },
+  "property:editable": {
+    "status": "covered",
+    "entry": "properties/readonly"
+  },
+  "property:empty": {
+    "status": "covered",
+    "entry": "properties/empty"
+  },
+  "property:enabled": {
+    "status": "covered",
+    "entry": "properties/disabled"
+  },
+  "property:ended": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "property:expanded": {
+    "status": "covered",
+    "entry": "properties/expanded"
+  },
+  "property:focused": {
+    "status": "covered",
+    "entry": "properties/focused"
+  },
+  "property:hidden": {
+    "status": "covered",
+    "entry": "properties/visible"
+  },
+  "property:in the viewport": {
+    "status": "covered",
+    "entry": "properties/in-the-viewport"
+  },
+  "property:indeterminate": {
+    "status": "covered",
+    "entry": "properties/checked"
+  },
+  "property:invalid": {
+    "status": "covered",
+    "entry": "properties/invalid"
+  },
+  "property:modal": {
+    "status": "covered",
+    "entry": "properties/modal"
+  },
+  "property:muted": {
+    "status": "covered",
+    "entry": "properties/muted"
+  },
+  "property:open": {
+    "status": "covered",
+    "entry": "properties/open"
+  },
+  "property:optional": {
+    "status": "covered",
+    "entry": "properties/required"
+  },
+  "property:out of the viewport": {
+    "status": "covered",
+    "entry": "properties/in-the-viewport"
+  },
+  "property:paused": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "property:playing": {
+    "status": "covered",
+    "entry": "properties/playing"
+  },
+  "property:pressed": {
+    "status": "covered",
+    "entry": "properties/pressed"
+  },
+  "property:readonly": {
+    "status": "covered",
+    "entry": "properties/readonly"
+  },
+  "property:required": {
+    "status": "covered",
+    "entry": "properties/required"
+  },
+  "property:selected": {
+    "status": "covered",
+    "entry": "properties/selected"
+  },
+  "property:unchecked": {
+    "status": "covered",
+    "entry": "properties/checked"
+  },
+  "property:unfocused": {
+    "status": "covered",
+    "entry": "properties/focused"
+  },
+  "property:unmuted": {
+    "status": "covered",
+    "entry": "properties/muted"
+  },
+  "property:unpressed": {
+    "status": "covered",
+    "entry": "properties/pressed"
+  },
+  "property:unselected": {
+    "status": "covered",
+    "entry": "properties/selected"
+  },
+  "property:valid": {
+    "status": "covered",
+    "entry": "properties/invalid"
+  },
+  "property:visible": {
+    "status": "covered",
+    "entry": "properties/visible"
+  },
+  "role:alert": {
+    "status": "covered",
+    "entry": "nouns/alert"
+  },
+  "role:alertdialog": {
+    "status": "covered",
+    "entry": "nouns/alert"
+  },
+  "role:application": {
+    "status": "excluded",
+    "reason": "Changes how screen readers behave, or too specialised for general UI testing."
+  },
+  "role:article": {
+    "status": "covered",
+    "entry": "nouns/article"
+  },
+  "role:banner": {
+    "status": "covered",
+    "entry": "nouns/banner"
+  },
+  "role:blockquote": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:button": {
+    "status": "covered",
+    "entry": "nouns/button"
+  },
+  "role:caption": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:cell": {
+    "status": "covered",
+    "entry": "nouns/cell"
+  },
+  "role:checkbox": {
+    "status": "covered",
+    "entry": "nouns/checkbox"
+  },
+  "role:code": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:columnheader": {
+    "status": "covered",
+    "entry": "nouns/cell"
+  },
+  "role:combobox": {
+    "status": "covered",
+    "entry": "nouns/combobox"
+  },
+  "role:complementary": {
+    "status": "covered",
+    "entry": "nouns/complementary"
+  },
+  "role:contentinfo": {
+    "status": "covered",
+    "entry": "nouns/contentinfo"
+  },
+  "role:definition": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:deletion": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:dialog": {
+    "status": "covered",
+    "entry": "nouns/dialog"
+  },
+  "role:directory": {
+    "status": "excluded",
+    "reason": "Deprecated in ARIA 1.2."
+  },
+  "role:document": {
+    "status": "excluded",
+    "reason": "Changes how screen readers behave, or too specialised for general UI testing."
+  },
+  "role:emphasis": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:feed": {
+    "status": "covered",
+    "entry": "nouns/feed"
+  },
+  "role:figure": {
+    "status": "covered",
+    "entry": "nouns/figure"
+  },
+  "role:form": {
+    "status": "covered",
+    "entry": "nouns/form"
+  },
+  "role:generic": {
+    "status": "excluded",
+    "reason": "These mean \"no meaning\". The word `element` covers finding them."
+  },
+  "role:grid": {
+    "status": "covered",
+    "entry": "nouns/grid"
+  },
+  "role:gridcell": {
+    "status": "covered",
+    "entry": "nouns/cell"
+  },
+  "role:group": {
+    "status": "covered",
+    "entry": "nouns/group"
+  },
+  "role:heading": {
+    "status": "covered",
+    "entry": "nouns/heading"
+  },
+  "role:img": {
+    "status": "covered",
+    "entry": "nouns/image"
+  },
+  "role:insertion": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:link": {
+    "status": "covered",
+    "entry": "nouns/link"
+  },
+  "role:list": {
+    "status": "covered",
+    "entry": "nouns/list"
+  },
+  "role:listbox": {
+    "status": "covered",
+    "entry": "nouns/listbox"
+  },
+  "role:listitem": {
+    "status": "covered",
+    "entry": "nouns/list"
+  },
+  "role:log": {
+    "status": "covered",
+    "entry": "nouns/status"
+  },
+  "role:main": {
+    "status": "covered",
+    "entry": "nouns/main"
+  },
+  "role:mark": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:marquee": {
+    "status": "excluded",
+    "reason": "Rarely used, and the HTML element it comes from is obsolete."
+  },
+  "role:math": {
+    "status": "excluded",
+    "reason": "Changes how screen readers behave, or too specialised for general UI testing."
+  },
+  "role:menu": {
+    "status": "covered",
+    "entry": "nouns/menu"
+  },
+  "role:menubar": {
+    "status": "covered",
+    "entry": "nouns/menu"
+  },
+  "role:menuitem": {
+    "status": "covered",
+    "entry": "nouns/menu"
+  },
+  "role:menuitemcheckbox": {
+    "status": "covered",
+    "entry": "nouns/menu"
+  },
+  "role:menuitemradio": {
+    "status": "covered",
+    "entry": "nouns/menu"
+  },
+  "role:meter": {
+    "status": "covered",
+    "entry": "nouns/meter"
+  },
+  "role:navigation": {
+    "status": "covered",
+    "entry": "nouns/navigation"
+  },
+  "role:none": {
+    "status": "excluded",
+    "reason": "These mean \"no meaning\". The word `element` covers finding them."
+  },
+  "role:note": {
+    "status": "excluded",
+    "reason": "Changes how screen readers behave, or too specialised for general UI testing."
+  },
+  "role:option": {
+    "status": "covered",
+    "entry": "nouns/listbox"
+  },
+  "role:paragraph": {
+    "status": "covered",
+    "entry": "nouns/paragraph"
+  },
+  "role:presentation": {
+    "status": "excluded",
+    "reason": "These mean \"no meaning\". The word `element` covers finding them."
+  },
+  "role:progressbar": {
+    "status": "covered",
+    "entry": "nouns/progressbar"
+  },
+  "role:radio": {
+    "status": "covered",
+    "entry": "nouns/radio"
+  },
+  "role:radiogroup": {
+    "status": "covered",
+    "entry": "nouns/radio"
+  },
+  "role:region": {
+    "status": "covered",
+    "entry": "nouns/region"
+  },
+  "role:row": {
+    "status": "covered",
+    "entry": "nouns/row"
+  },
+  "role:rowgroup": {
+    "status": "covered",
+    "entry": "nouns/row"
+  },
+  "role:rowheader": {
+    "status": "covered",
+    "entry": "nouns/cell"
+  },
+  "role:scrollbar": {
+    "status": "covered",
+    "entry": "nouns/scrollbar"
+  },
+  "role:search": {
+    "status": "covered",
+    "entry": "nouns/search"
+  },
+  "role:searchbox": {
+    "status": "covered",
+    "entry": "nouns/textbox"
+  },
+  "role:separator": {
+    "status": "covered",
+    "entry": "nouns/separator"
+  },
+  "role:slider": {
+    "status": "covered",
+    "entry": "nouns/slider"
+  },
+  "role:spinbutton": {
+    "status": "covered",
+    "entry": "nouns/spinbutton"
+  },
+  "role:status": {
+    "status": "covered",
+    "entry": "nouns/status"
+  },
+  "role:strong": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:subscript": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:superscript": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:switch": {
+    "status": "covered",
+    "entry": "nouns/switch"
+  },
+  "role:tab": {
+    "status": "covered",
+    "entry": "nouns/tab"
+  },
+  "role:table": {
+    "status": "covered",
+    "entry": "nouns/table"
+  },
+  "role:tablist": {
+    "status": "covered",
+    "entry": "nouns/tab"
+  },
+  "role:tabpanel": {
+    "status": "covered",
+    "entry": "nouns/tab"
+  },
+  "role:term": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:textbox": {
+    "status": "covered",
+    "entry": "nouns/textbox"
+  },
+  "role:time": {
+    "status": "excluded",
+    "reason": "Only marks up text."
+  },
+  "role:timer": {
+    "status": "covered",
+    "entry": "nouns/status"
+  },
+  "role:toolbar": {
+    "status": "covered",
+    "entry": "nouns/toolbar"
+  },
+  "role:tooltip": {
+    "status": "covered",
+    "entry": "nouns/tooltip"
+  },
+  "role:tree": {
+    "status": "covered",
+    "entry": "nouns/tree"
+  },
+  "role:treegrid": {
+    "status": "covered",
+    "entry": "nouns/tree"
+  },
+  "role:treeitem": {
+    "status": "covered",
+    "entry": "nouns/tree"
+  },
+  "verb:accept": {
+    "status": "covered",
+    "entry": "nouns/browser-dialog"
+  },
+  "verb:am": {
+    "status": "covered",
+    "entry": "verbs/look"
+  },
+  "verb:blur": {
+    "status": "covered",
+    "entry": "verbs/focus"
+  },
+  "verb:check": {
+    "status": "covered",
+    "entry": "verbs/check"
+  },
+  "verb:choose": {
+    "status": "covered",
+    "entry": "verbs/enter"
+  },
+  "verb:clear": {
+    "status": "covered",
+    "entry": "verbs/clear"
+  },
+  "verb:click": {
+    "status": "covered",
+    "entry": "verbs/click"
+  },
+  "verb:close": {
+    "status": "covered",
+    "entry": "nouns/browser-tab"
+  },
+  "verb:copy": {
+    "status": "covered",
+    "entry": "verbs/copy"
+  },
+  "verb:cut": {
+    "status": "covered",
+    "entry": "verbs/copy"
+  },
+  "verb:dismiss": {
+    "status": "covered",
+    "entry": "nouns/browser-dialog"
+  },
+  "verb:drag": {
+    "status": "covered",
+    "entry": "verbs/drag"
+  },
+  "verb:drop": {
+    "status": "covered",
+    "entry": "verbs/drag"
+  },
+  "verb:enter": {
+    "status": "covered",
+    "entry": "verbs/enter"
+  },
+  "verb:focus": {
+    "status": "covered",
+    "entry": "verbs/focus"
+  },
+  "verb:go": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "verb:hover": {
+    "status": "covered",
+    "entry": "verbs/hover"
+  },
+  "verb:load": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "verb:mute": {
+    "status": "covered",
+    "entry": "verbs/play"
+  },
+  "verb:open": {
+    "status": "covered",
+    "entry": "nouns/browser-tab"
+  },
+  "verb:paste": {
+    "status": "covered",
+    "entry": "verbs/copy"
+  },
+  "verb:pause": {
+    "status": "covered",
+    "entry": "verbs/play"
+  },
+  "verb:play": {
+    "status": "covered",
+    "entry": "verbs/play"
+  },
+  "verb:press": {
+    "status": "covered",
+    "entry": "verbs/press"
+  },
+  "verb:reload": {
+    "status": "covered",
+    "entry": "verbs/go"
+  },
+  "verb:scroll": {
+    "status": "covered",
+    "entry": "verbs/scroll"
+  },
+  "verb:see": {
+    "status": "covered",
+    "entry": "verbs/see"
+  },
+  "verb:select": {
+    "status": "covered",
+    "entry": "verbs/enter"
+  },
+  "verb:switch": {
+    "status": "covered",
+    "entry": "nouns/browser-tab"
+  },
+  "verb:take": {
+    "status": "covered",
+    "entry": "verbs/screenshot"
+  },
+  "verb:type": {
+    "status": "covered",
+    "entry": "verbs/type"
+  },
+  "verb:uncheck": {
+    "status": "covered",
+    "entry": "verbs/check"
+  },
+  "verb:unmute": {
+    "status": "covered",
+    "entry": "verbs/play"
+  },
+  "verb:upload": {
+    "status": "covered",
+    "entry": "verbs/upload"
+  },
+  "verb:wait": {
+    "status": "covered",
+    "entry": "verbs/wait"
+  },
+  "word:DELETE": {
+    "status": "covered",
+    "entry": "nouns/network-request"
+  },
+  "word:GET": {
+    "status": "covered",
+    "entry": "nouns/network-request"
+  },
+  "word:PATCH": {
+    "status": "covered",
+    "entry": "nouns/network-request"
+  },
+  "word:POST": {
+    "status": "covered",
+    "entry": "nouns/network-request"
+  },
+  "word:PUT": {
+    "status": "covered",
+    "entry": "nouns/network-request"
+  },
+  "word:alert": {
+    "status": "covered",
+    "entry": "nouns/browser-dialog"
+  },
+  "word:audio": {
+    "status": "covered",
+    "entry": "nouns/media"
+  },
+  "word:be": {
+    "status": "covered",
+    "entry": "verbs/compare"
+  },
+  "word:beforeunload": {
+    "status": "covered",
+    "entry": "nouns/browser-dialog"
+  },
+  "word:browser": {
+    "status": "covered",
+    "entry": "nouns/browser"
+  },
+  "word:confirm": {
+    "status": "covered",
+    "entry": "nouns/browser-dialog"
+  },
+  "word:contain": {
+    "status": "covered",
+    "entry": "verbs/compare"
+  },
+  "word:dialog": {
+    "status": "covered",
+    "entry": "nouns/browser-dialog"
+  },
+  "word:down": {
+    "status": "covered",
+    "entry": "verbs/scroll"
+  },
+  "word:element": {
+    "status": "covered",
+    "entry": "nouns/element"
+  },
+  "word:end with": {
+    "status": "covered",
+    "entry": "verbs/compare"
+  },
+  "word:iframe": {
+    "status": "covered",
+    "entry": "nouns/iframe"
+  },
+  "word:image": {
+    "status": "covered",
+    "entry": "nouns/image"
+  },
+  "word:input": {
+    "status": "covered",
+    "entry": "nouns/input"
+  },
+  "word:left": {
+    "status": "covered",
+    "entry": "verbs/scroll"
+  },
+  "word:offline": {
+    "status": "covered",
+    "entry": "nouns/network"
+  },
+  "word:online": {
+    "status": "covered",
+    "entry": "nouns/network"
+  },
+  "word:prompt": {
+    "status": "covered",
+    "entry": "nouns/browser-dialog"
+  },
+  "word:right": {
+    "status": "covered",
+    "entry": "verbs/scroll"
+  },
+  "word:slow": {
+    "status": "covered",
+    "entry": "nouns/network"
+  },
+  "word:start with": {
+    "status": "covered",
+    "entry": "verbs/compare"
+  },
+  "word:title": {
+    "status": "covered",
+    "entry": "nouns/page"
+  },
+  "word:up": {
+    "status": "covered",
+    "entry": "verbs/scroll"
+  },
+  "word:url": {
+    "status": "covered",
+    "entry": "nouns/page"
+  },
+  "word:user agent": {
+    "status": "covered",
+    "entry": "nouns/browser"
+  },
+  "word:video": {
+    "status": "covered",
+    "entry": "nouns/media"
+  }
+}

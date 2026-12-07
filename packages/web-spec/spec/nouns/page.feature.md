@@ -1,0 +1,203 @@
+# Feature: Page
+
+The **page** is the document being shown. Its address, its title and its meta tags aren't elements a user can point to, so they have their own steps.
+
+- **Words:** `url`, `title`
+- **HTML:** `<html>`, `<body>`, `<title>`, `<meta>`
+- **Sources:** [HTML document metadata](https://html.spec.whatwg.org/multipage/semantics.html#document-metadata)
+
+## Rule: The title can be compared
+
+### Example: all of it
+
+* Given the page contains:
+
+  ```html
+  <title>Welcome home</title>
+  <meta name="description" content="A site about things">
+  <meta property="og:title" content="Things">
+  ```
+
+* Then the title should be "Welcome home"
+
+### Example: part of it
+
+* Given the page contains:
+
+  ```html
+  <title>Welcome home</title>
+  <meta name="description" content="A site about things">
+  <meta property="og:title" content="Things">
+  ```
+
+* Then the title should contain "come"
+* And the title should start with "Welcome"
+* And the title should end with "home"
+
+### Example: it can change
+
+* Given the page contains:
+
+  ```html
+  <script>setTimeout(() => document.title = 'Changed', 200)</script>
+  ```
+
+* Then the title should be "Changed"
+
+### Example: not this one
+
+* Given the page contains:
+
+  ```html
+  <title>Welcome home</title>
+  <meta name="description" content="A site about things">
+  <meta property="og:title" content="Things">
+  ```
+
+* Then the title should not contain "Goodbye"
+
+`@fails`
+### Example: a wrong title
+
+* Given the page contains:
+
+  ```html
+  <title>Welcome home</title>
+  <meta name="description" content="A site about things">
+  <meta property="og:title" content="Things">
+  ```
+
+* Then the title should be "Goodbye"
+
+## Rule: The address can be compared
+
+### Example: where it ends
+
+* Given the page contains:
+
+  ```html
+  <a href="/docs/intro">Docs</a>
+  ```
+
+* When I click the "Docs" link
+* Then the url should end with "/docs/intro"
+
+### Example: part of it
+
+* Given the page contains:
+
+  ```html
+  <a href="/docs/intro">Docs</a>
+  ```
+
+* When I click the "Docs" link
+* Then the url should contain "/docs"
+
+### Example: how it starts
+
+* Given the page contains:
+
+  ```html
+  <p>Hello</p>
+  ```
+
+* Then the url should start with "http"
+
+### Example: not this one
+
+* Given the page contains:
+
+  ```html
+  <p>Hello</p>
+  ```
+
+* Then the url should not contain "/docs"
+
+`@fails`
+### Example: a wrong address
+
+* Given the page contains:
+
+  ```html
+  <p>Hello</p>
+  ```
+
+* Then the url should contain "/docs"
+
+## Rule: Meta tags can be compared
+
+### Example: by name
+
+* Given the page contains:
+
+  ```html
+  <title>Welcome home</title>
+  <meta name="description" content="A site about things">
+  <meta property="og:title" content="Things">
+  ```
+
+* Then the "description" metatag should be "A site about things"
+
+### Example: by property
+
+* Given the page contains:
+
+  ```html
+  <title>Welcome home</title>
+  <meta name="description" content="A site about things">
+  <meta property="og:title" content="Things">
+  ```
+
+* Then the "og:title" metatag should be "Things"
+
+### Example: part of it
+
+* Given the page contains:
+
+  ```html
+  <title>Welcome home</title>
+  <meta name="description" content="A site about things">
+  <meta property="og:title" content="Things">
+  ```
+
+* Then the "description" metatag should contain "about"
+* And the "description" metatag should start with "A site"
+* And the "description" metatag should end with "things"
+
+### Example: not this
+
+* Given the page contains:
+
+  ```html
+  <title>Welcome home</title>
+  <meta name="description" content="A site about things">
+  <meta property="og:title" content="Things">
+  ```
+
+* Then the "description" metatag should not contain "Goodbye"
+
+`@fails`
+### Example: a wrong value
+
+* Given the page contains:
+
+  ```html
+  <title>Welcome home</title>
+  <meta name="description" content="A site about things">
+  <meta property="og:title" content="Things">
+  ```
+
+* Then the "description" metatag should be "Goodbye"
+
+`@fails`
+### Example: no such tag
+
+* Given the page contains:
+
+  ```html
+  <title>Welcome home</title>
+  <meta name="description" content="A site about things">
+  <meta property="og:title" content="Things">
+  ```
+
+* Then the "keywords" metatag should contain "x"
