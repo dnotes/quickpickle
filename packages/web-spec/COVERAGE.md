@@ -10,9 +10,9 @@ Generated from `coverage/` by `pnpm coverage`. Do not edit by hand.
 | HTML elements | 113 | 63 | 0 | 1 | 49 |
 | ARIA Authoring Practices patterns | 30 | 26 | 0 | 4 | 0 |
 | Grammar: properties | 35 | 35 | 0 | 0 | 0 |
-| Grammar: verbs | 35 | 35 | 0 | 0 | 0 |
+| Grammar: verbs | 37 | 37 | 0 | 0 | 0 |
 | Grammar: other words | 31 | 31 | 0 | 0 | 0 |
-| **Total** | **546** | **355** | **0** | **41** | **150** |
+| **Total** | **548** | **357** | **0** | **41** | **150** |
 
 ## Where the lists come from
 

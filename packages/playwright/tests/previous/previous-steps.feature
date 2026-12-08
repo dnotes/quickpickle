@@ -207,3 +207,16 @@ Feature: The deprecated steps from before 2.0
       Then the url should include "previous.html"
       And the user agent string should contain "Mozilla"
       And the user agent string should not contain "Netscape"
+
+  Rule: Identities, regions and the clipboard, from before {browser}
+
+    Scenario: looking at a region
+      Given I am looking at the "Billing" region
+      Then I should see "Address"
+      Given I am looking at the full page
+      Then I should see "Elsewhere"
+
+    @chromium
+    Scenario: setting the clipboard
+      Given the clipboard contains "Ann"
+      Then the clipboard should be "Ann"

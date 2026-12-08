@@ -280,14 +280,14 @@ Feature: Actions step definitions on a static page
 
     @chromium
     Scenario: setting the clipboard and pasting it
-      Given the clipboard contains "abc"
+      Given I copy "abc" to the clipboard
       When I click the "Message" textbox
       And I paste from the clipboard
       Then the "Message" textbox should be "abc"
 
     @firefox @soft
     Scenario: the clipboard steps give a clear error outside Chromium
-      Given the clipboard contains "abc"
+      Given I copy "abc" to the clipboard
       Then error 1 should contain "The clipboard steps are only supported in Chromium, not in firefox."
       And clear error 1
 
@@ -319,28 +319,28 @@ Feature: Actions step definitions on a static page
 
     Scenario: lookups are scoped to the region
       Given I load the "tests/examples/regions.html" file
-      And I am looking at the "Billing" region
+      And I look at the "Billing" region
       When I click the "Save" button
       And I enter "Ada" in the "Name" input
       Then I should see "Billing only text"
       And I should not see "Shipping only text"
       And the "Name" input should be "Ada"
-      When I am looking at the full page
+      When I look at the full page
       Then I should see "billing saved"
 
     Scenario: regions can be nested
       Given I load the "tests/examples/regions.html" file
-      And I am looking at the "Billing" region
-      And I am looking at the "Card" article
+      And I look at the "Billing" region
+      And I look at the "Card" article
       When I click the "Home" link
-      And I am looking at the full page
+      And I look at the full page
       Then I should see "card home"
 
     @soft
     Scenario: the full page is ambiguous again after looking at a region
       Given I load the "tests/examples/regions.html" file
-      And I am looking at the "Shipping" region
-      And I am looking at the full page
+      And I look at the "Shipping" region
+      And I look at the full page
       When I click the "Save" button
       Then error 1 should contain "strict mode violation"
       And clear error 1
@@ -348,22 +348,22 @@ Feature: Actions step definitions on a static page
     @soft
     Scenario: failures name the region
       Given I load the "tests/examples/regions.html" file
-      And I am looking at the "Shipping" region
+      And I look at the "Shipping" region
       Then I should see "Billing only text"
       Then error 1 should contain 'was unexpectedly not present in the "Shipping" region'
       And clear error 1
 
     Scenario: screenshots, page assertions and world.fullPage while looking at a region
       Given I load the "tests/examples/regions.html" file
-      And I am looking at the "Billing" region
+      And I look at the "Billing" region
       Then a screenshot of world.page should be smaller than one of the full page
       And world.page should still work with Playwright's page assertions
       And world.fullPage should find "Shipping only text"
 
     Scenario: the region belongs to one identity
       Given I load the "tests/examples/regions.html" file
-      And I am looking at the "Billing" region
-      When I am a user "other"
+      And I look at the "Billing" region
+      When I am other
       Then I should see "Shipping only text"
 
     Scenario: inline steps look at a region for one step only
@@ -375,7 +375,7 @@ Feature: Actions step definitions on a static page
       And the "Home" link should be in the "Card" article
       And the "Save" button should not be in the "Card" article
       When I enter "Grace" in the "Name" input in the "Shipping" region
-      And I am looking at the "Shipping" region
+      And I look at the "Shipping" region
       Then the "Name" input should be "Grace"
 
   Rule: Names, labels and placeholders prefer an exact match when several elements match

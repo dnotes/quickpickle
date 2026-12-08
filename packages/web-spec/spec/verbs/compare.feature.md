@@ -386,7 +386,7 @@ Comparing checks an element's value or text: `be` means all of it, and `contain`
   <p>x</p>
   ```
 
-* Given the clipboard contains "Hello there"
+* When I copy "Hello there" to the clipboard
 * Then the clipboard should be "Hello there"
 * And the clipboard should contain "lo th"
 * And the clipboard should start with "Hello"
@@ -401,7 +401,7 @@ Comparing checks an element's value or text: `be` means all of it, and `contain`
   <p>x</p>
   ```
 
-* Given the clipboard contains "Hello there"
+* When I copy "Hello there" to the clipboard
 * Then the clipboard should be "Hello"
 
 `@fails`
@@ -413,7 +413,7 @@ Comparing checks an element's value or text: `be` means all of it, and `contain`
   <p>x</p>
   ```
 
-* Given the clipboard contains "Hello there"
+* When I copy "Hello there" to the clipboard
 * Then the clipboard should contain "Goodbye"
 
 `@fails`
@@ -425,7 +425,7 @@ Comparing checks an element's value or text: `be` means all of it, and `contain`
   <p>x</p>
   ```
 
-* Given the clipboard contains "Hello there"
+* When I copy "Hello there" to the clipboard
 * Then the clipboard should start with "there"
 
 `@fails`
@@ -437,7 +437,7 @@ Comparing checks an element's value or text: `be` means all of it, and `contain`
   <p>x</p>
   ```
 
-* Given the clipboard contains "Hello there"
+* When I copy "Hello there" to the clipboard
 * Then the clipboard should end with "Hello"
 
 ## Rule: A browser dialog can be compared each way

@@ -1,8 +1,8 @@
 # Feature: Look
 
-`I am looking at` an element limits the steps that follow to what's inside it, until `I am looking at the full page`.
+`I look at` an element limits the steps that follow to what's inside it, until `I look at the full page`.
 
-- **Words:** `am`
+- **Words:** `look`, `am`
 - **Sources:** none: this is defined by the spec
 
 ## Rule: Steps only see what's inside
@@ -16,7 +16,7 @@
   <section aria-label="Two"><button>Stop</button><h2>Second</h2></section>
   ```
 
-* Given I am looking at the "One" region
+* When I look at the "One" region
 * Then the "Go" button should be visible
 * And the "Stop" button should not exist
 
@@ -29,7 +29,7 @@
   <section aria-label="Two"><button>Stop</button><h2>Second</h2></section>
   ```
 
-* Given I am looking at the "Two" region
+* When I look at the "Two" region
 * Then I should see "Second"
 * And I should not see "First"
 
@@ -42,7 +42,7 @@
   <section aria-label="Two"><button onclick="document.title = 'two'">Go</button></section>
   ```
 
-* Given I am looking at the "Two" region
+* When I look at the "Two" region
 * When I click the "Go" button
 * Then the title should be "two"
 
@@ -54,7 +54,7 @@
   <ul><li>Item <button onclick="document.title = 'first'">Go</button></li><li>Item <button onclick="document.title = 'second'">Go</button></li></ul>
   ```
 
-* Given I am looking at the 2nd "Item" listitem
+* When I look at the 2nd "Item" listitem
 * When I click the "Go" button
 * Then the title should be "second"
 
@@ -69,8 +69,8 @@
   <section aria-label="Two"><button>Stop</button><h2>Second</h2></section>
   ```
 
-* Given I am looking at the "One" region
-* And I am looking at the full page
+* When I look at the "One" region
+* When I look at the full page
 * Then the "Stop" button should be visible
 
 ### Example: looking somewhere else
@@ -82,9 +82,9 @@
   <section aria-label="Two"><button>Stop</button><h2>Second</h2></section>
   ```
 
-* Given I am looking at the "One" region
-* And I am looking at the full page
-* And I am looking at the "Two" region
+* When I look at the "One" region
+* When I look at the full page
+* When I look at the "Two" region
 * Then the "Stop" button should be visible
 * And the "Go" button should not exist
 
@@ -100,7 +100,7 @@
   <section aria-label="Two"><button>Stop</button><h2>Second</h2></section>
   ```
 
-* Given I am looking at the "Nope" region
+* When I look at the "Nope" region
 
 `@fails`
 ### Example: a typo
@@ -112,4 +112,4 @@
   <section aria-label="Two"><button>Stop</button><h2>Second</h2></section>
   ```
 
-* Given I am looking at the "One" regoin
+* When I look at the "One" regoin

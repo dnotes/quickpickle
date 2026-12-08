@@ -29,10 +29,15 @@
     ]
   },
   "click": {
-    "regexp": "(?:(?:ControlOrMeta|Control|Meta|Shift|Alt)-)*(?:double-|triple-)?(?:right-|middle-)?click",
+    "regexp": "(?:(?:ControlOrMeta|Control|Meta|Shift|Alt)-)*(?:double-|triple-)?(?:right-|middle-)?clicks?",
     "examples": ["click", "double-click", "right-click", "Shift-click", "Alt-triple-middle-click", "ControlOrMeta-Shift-double-right-click"]
   },
-  "drag": { "values": ["drag", "drop"] },
+  "drag": { "regexp": "drags?|drops?", "examples": ["drag", "drags", "drop", "drops"] },
+  "browser": {
+    "regexp": "(?:(?:a|an|the) )?(?:admin|Alice|phone|Bob|I)",
+    "examples": ["I", "Alice", "Bob", "the phone", "an admin", "the admin"],
+    "note": "What the spec's examples need. A library's own default is only I, and each project says which others it has."
+  },
   "compareText": { "values": ["be", "contain", "start with", "end with"] },
   "ordinal": {
     "regexp": "first|last|\\d+(?:st|nd|rd|th)",

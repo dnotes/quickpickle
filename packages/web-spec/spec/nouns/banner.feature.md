@@ -80,7 +80,7 @@ A **banner** is the header across the top of a page, usually with the logo and m
   <div><h2>Outside</h2></div>
   ```
 
-* Given I am looking at the "Site" banner
+* When I look at the "Site" banner
 * Then the "Inside" heading should be visible
 * And the "Outside" heading should not exist
 

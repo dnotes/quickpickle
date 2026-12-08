@@ -1,5 +1,6 @@
 import { DataTable, defineParameterType } from "quickpickle";
 import type { PlaywrightWorld } from "./PlaywrightWorld";
+import './parameterTypes'
 import { previous } from './previous'
 
 /**
@@ -191,4 +192,65 @@ previous('the browser size is (set to ){word}', 'the browser size is mobile', as
 })
 previous('the browser size is (set to ){int} x {int}', 'the browser size is 800 x 600', async function (world:PlaywrightWorld, width:number, height:number) {
   await world.page.setViewportSize({ width, height })
+})
+
+// Identities and regions, which `{browser}` replaced.
+previous('a/an {string}', 'a browser for Bob', async function (world:PlaywrightWorld, identity) {
+  await world.newIdentity(identity)
+})
+previous('a user {string}', 'a browser for Bob', async function (world:PlaywrightWorld, identity) {
+  await world.newIdentity(identity)
+})
+previous('a/an {string} user/role/browser/identity', 'a browser for Bob', async function (world:PlaywrightWorld, identity) {
+  await world.newIdentity(identity)
+})
+previous('as a/an/the {string}', 'I am Bob', async function (world:PlaywrightWorld, identity) {
+  await world.setIdentity(identity)
+})
+previous('as a/the user {string}', 'I am Bob', async function (world:PlaywrightWorld, identity) {
+  await world.setIdentity(identity)
+})
+previous('as a/an/the {string} user/role/browser/identity', 'I am Bob', async function (world:PlaywrightWorld, identity) {
+  await world.setIdentity(identity)
+})
+previous('I am {string}', 'I am Bob', async function (world:PlaywrightWorld, identity) {
+  await world.setIdentity(identity)
+})
+previous('I am a/the (user ){string}', 'I am Bob', async function (world:PlaywrightWorld, identity) {
+  await world.setIdentity(identity)
+})
+previous('I am a/an/the {string} user/role/browser/identity', 'I am Bob', async function (world:PlaywrightWorld, identity) {
+  await world.setIdentity(identity)
+})
+previous('as {string}', 'I am Bob', async function (world:PlaywrightWorld, identity) {
+  await world.setIdentity(identity)
+})
+previous(`I am using the browser of {string}`, 'world.setUsingBrowser() in a step of your own', async function (world:PlaywrightWorld, identity:string) {
+  await world.setUsingBrowser(identity)
+})
+previous(`I am using {word}'s browser`, 'world.setUsingBrowser() in a step of your own', async function (world:PlaywrightWorld, identity:string) {
+  await world.setUsingBrowser(identity)
+})
+previous(`I am using my (own )browser`, 'world.clearUsingBrowser() in a step of your own', async function (world:PlaywrightWorld) {
+  world.clearUsingBrowser(world.identity)
+})
+previous(`a/the user {string} is using the browser of {string}`, 'world.setUsingBrowser() in a step of your own', async function (world:PlaywrightWorld, userIdentity:string, browserIdentity:string) {
+  await world.setUsingBrowser(browserIdentity, userIdentity)
+})
+previous(`{word} is using {word}'s browser`, 'world.setUsingBrowser() in a step of your own', async function (world:PlaywrightWorld, userIdentity:string, browserIdentity:string) {
+  await world.setUsingBrowser(browserIdentity, userIdentity)
+})
+previous('I am looking at a/an/the {namedElement}', 'I look at the "x" region', async function (world:PlaywrightWorld, named:any) {
+  world.setRegion(...await world.findRegion(named.name, named.word))
+})
+previous('I am looking at the {ordinal} {namedElement}', 'I look at the 2nd "x" region', async function (world:PlaywrightWorld, ordinal, named:any) {
+  const locator = world.nth(await world.getNamed(named), ordinal)
+  await locator.waitFor({ state: 'attached' })
+  world.setRegion(locator, `the ${ordinal} "${named.name}" ${named.word}`)
+})
+previous('I am looking at the full page', 'I look at the full page', async function (world:PlaywrightWorld) {
+  world.clearRegion()
+})
+previous('the clipboard contains {string}', 'I copy "x" to the clipboard', async function (world:PlaywrightWorld, text) {
+  await (await world.clipboard()).write(text)
 })

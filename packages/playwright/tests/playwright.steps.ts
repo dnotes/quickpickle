@@ -1,8 +1,10 @@
 import { Given, When, Then, DocString, DataTable, AfterAll, After, Before, BeforeAll } from 'quickpickle'
-import type { PlaywrightWorld, PlaywrightWorldConfig, PlaywrightWorldConfigSetting } from '../src/PlaywrightWorld'
+import { defineBrowsers, type PlaywrightWorld, type PlaywrightWorldConfig, type PlaywrightWorldConfigSetting } from '../src/PlaywrightWorld'
 import { expect } from '@playwright/test'
 import http from 'node:http'
 import fs from 'node:fs'
+
+defineBrowsers(['other', 'new', 'second'])
 
 // Global server manager to handle server lifecycle across multiple test files
 class ServerManager {

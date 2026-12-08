@@ -80,7 +80,7 @@
   <div><h2>Outside</h2></div>
   ```
 
-* Given I am looking at the "Site" contentinfo
+* When I look at the "Site" contentinfo
 * Then the "Inside" heading should be visible
 * And the "Outside" heading should not exist
 

@@ -197,6 +197,11 @@ describe('the check of the whole spec', () => {
     const source = entry(passes('* When I click "x"\n* And I accept the browser alert\n* Then the title should be "x"') + fails('* Then the title should be "y"\n* When I accept the browser alert') + fails('* Then the title should not be "x"\n* When I accept the browser alert'))
     expect(checkPatterns([source], dialogs)).toEqual([])
   })
+  it('requires a step naming a browser to be shown in another browser', () => {
+    const browsers = loadGrammar({ patterns: ['{browser} click(s) {string}', 'the page contains:'] })
+    expect(checkPatterns([entry(passes('* When I click "x"'))], browsers)).toEqual([expect.stringContaining('naming another browser')])
+    expect(checkPatterns([entry(passes('* When I click "x"\n* And Bob clicks "x"'))], browsers)).toEqual([])
+  })
   it('does not require an action to be shown failing', () => {
     expect(check(passes('* When I click "x"\n* Then the title should be "x"') + both)).not.toContainEqual(unfailed('I click {string}'))
   })

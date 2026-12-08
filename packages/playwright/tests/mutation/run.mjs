@@ -25,8 +25,8 @@ const resultsFile = join(root, 'tmp/mutation/results.json')
 // Which steps there are: everything the library registers that the grammar has a sentence for.
 
 const source = ['src/actions.steps.ts', 'src/outcomes.steps.ts'].map((f) => readFileSync(join(root, f), 'utf8')).join('\n')
-const registered = [...source.matchAll(/^(?:Given|When|Then)\((['`])(.*?)\1,/gm)].map((m) => m[2])
-for (const [, verb] of source.matchAll(/^mediaStep\('(\w+)'/gm)) registered.push(`I ${verb} a/an/the {namedElement}`)
+const registered = [...source.matchAll(/^(Given|When|Then|Action)\((['`])(.*?)\2,/gm)].map((m) => (m[1] === 'Action' ? `{browser} ${m[3]}` : m[3]))
+for (const [, verbs] of source.matchAll(/^mediaStep\('\w+', '([^']+)'/gm)) registered.push(`{browser} ${verbs} a/an/the {namedElement}`)
 const types = JSON.parse(readFileSync(join(specRoot, '../parameter-types.json'), 'utf8'))
 const steps = loadGrammar({ patterns: [...new Set(registered)], types })
 const sentenceSteps = (text) => steps.matches(text)
@@ -42,6 +42,7 @@ const reached = [...new Set(examples.flatMap((e) => e.steps.flatMap((s) => s.exp
 // The mutants.
 
 const params = (expression) => [...expression.matchAll(/\{(\w*)\}/g)].map((m) => m[1])
+const THIRD_PERSON = '{third person}'
 const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' }
 const properties = types.elementProperty.values
 
@@ -52,6 +53,9 @@ function mutantsFor(expression) {
   const should = at('should')
   const out = []
   const add = (label, m, mentions) => out.push({ id: `${expression} :: ${label}`, expression, label, mentions, ...m })
+
+  // A step in a named browser has to happen in that browser, not the current one.
+  if (at('browser') >= 0 && !/^(?:a browser for|I am)/.test(expression)) add('the browser is ignored', { kind: 'replace', param: at('browser'), to: 'I' }, THIRD_PERSON)
 
   if (should >= 0) {
     add('always passes when it should', { kind: 'always-pass', shouldParam: should, should: true })
@@ -77,7 +81,7 @@ function mutantsFor(expression) {
   }
   if (at('click') >= 0) {
     add('every kind of click is a plain click', { kind: 'drop-option', param: at('click'), key: 'modifiers,clickCount,button' }, '-click')
-    if (expression === 'I {click} a/an/the {namedElement}') {
+    if (expression === '{browser} {click} a/an/the {namedElement}') {
       add('modifier keys are ignored', { kind: 'drop-option', param: at('click'), key: 'modifiers' }, '-click')
       add('double and triple clicks are single', { kind: 'drop-option', param: at('click'), key: 'clickCount' }, '-click')
       add('right and middle clicks are left', { kind: 'drop-option', param: at('click'), key: 'button' }, '-click')
@@ -107,7 +111,7 @@ function mutantsFor(expression) {
   if (/in\/on a\/an\/the \{namedElement\}$/.test(expression)) {
     add('the region is ignored', { kind: 'replace', param: lastAt('namedElement'), to: { name: 'body', word: 'element' } })
   }
-  if (['a/an/the {namedElement} {should} be {elementProperty}', 'a/an/the {namedElement} {should} exist', 'a/an/the {namedElement} {should} be on the page', 'I {click} a/an/the {namedElement}', 'I enter/select/choose {string} in/for/from a/an/the {namedElement}'].includes(expression)) {
+  if (['a/an/the {namedElement} {should} be {elementProperty}', 'a/an/the {namedElement} {should} exist', 'a/an/the {namedElement} {should} be on the page', '{browser} {click} a/an/the {namedElement}', '{browser} enter/enters/select/selects/choose/chooses {string} in/for/from a/an/the {namedElement}'].includes(expression)) {
     add('the word is ignored', { kind: 'ignore-word', param: at('namedElement') })
   }
   return out
@@ -129,7 +133,7 @@ const saved = flag('fresh') || !existsSync(resultsFile) ? {} : JSON.parse(readFi
 const save = () => writeFileSync(resultsFile, JSON.stringify(saved, null, 1))
 
 /** The examples this mutant can affect: they use the step, and mention the value it changes, if any. */
-const relevantTo = (m) => examples.filter((e) => e.steps.some((s) => s.expressions.includes(m.expression) && (!m.mentions || s.text.includes(m.mentions))))
+const relevantTo = (m) => examples.filter((e) => e.steps.some((s) => s.expressions.includes(m.expression) && (!m.mentions || (m.mentions === THIRD_PERSON ? !s.text.startsWith('I ') : s.text.includes(m.mentions)))))
 
 function runOne(m, mutant = m) {
   const relevant = relevantTo(m)
@@ -180,7 +184,16 @@ await Promise.all(Array.from({ length: jobs }, worker))
 const accepted = {
   // The spec leaves where a screenshot is saved up to the library, so nothing in a page can show it was taken.
   // The named and element forms can be noticed, through comparing and through failing on a missing element.
-  'I take a screenshot :: does nothing': 'unobservable',
+  '{browser} take(s) a screenshot :: does nothing': 'unobservable',
+  '{browser} take(s) a screenshot :: the browser is ignored': 'unobservable',
+  '{browser} take(s) a {string} screenshot :: the browser is ignored': 'unobservable',
+  '{browser} take(s) a screenshot of a/an/the {namedElement} :: the browser is ignored': 'unobservable',
+  '{browser} take(s) a {string} screenshot of a/an/the {namedElement} :: the browser is ignored': 'unobservable',
+  // Waiting a while takes the same time in any browser.
+  '{browser} wait(s) {int}ms :: the browser is ignored': 'unobservable',
+  // Chromium has one clipboard for every browser context, so it doesn't matter which browser sets it.
+  '{browser} copy/copies {string} to the clipboard :: the browser is ignored': 'shared',
+
 }
 const gaps = Object.entries(saved).filter(([id, r]) => r.status !== 'caught' && !accepted[id])
 for (const [id, r] of gaps) console.log(`${r.status}: ${id}`)

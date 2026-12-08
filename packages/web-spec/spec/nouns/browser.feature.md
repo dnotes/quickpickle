@@ -2,7 +2,7 @@
 
 The **browser** is what shows the page. It can be asked what it is, and how big its window should be.
 
-- **Words:** `browser`, `user agent`
+- **Words:** `browser`, `user agent`, `resize`
 - **DOM events:** `resize`
 - **Sources:** [HTML navigator](https://html.spec.whatwg.org/multipage/system-state.html#the-navigator-object)
 

@@ -11,6 +11,7 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Article](spec/nouns/article.feature.md) | An **article** is a self-contained piece of a page, like a blog post or a comment. | 8 |
 | [Banner](spec/nouns/banner.feature.md) | A **banner** is the header across the top of a page, usually with the logo and main links. | 9 |
 | [Browser](spec/nouns/browser.feature.md) | The **browser** is what shows the page. It can be asked what it is, and how big its window should be. | 8 |
+| [Browser Context](spec/nouns/browser-context.feature.md) | A **browser context** is one of the separate browsers a scenario can use, for a person, a role or a device. Each has its own cookies, storage, tabs, dialogs and downloads, but they all share the clipboard, because in Chromium the clipboard isn't separate. `I` means the current browser, and only `I am` changes which one that is. | 112 |
 | [Browser Dialog](spec/nouns/browser-dialog.feature.md) | A **browser dialog** is a window the browser draws itself, which stops the page until a user answers it. A dialog built into the page is an ordinary element: see Dialog. | 24 |
 | [Browser Tab](spec/nouns/browser-tab.feature.md) | A **browser tab** is one of the pages a browser has open. A pop-up counts as one. A tab inside a page is an ordinary element: see Tab. | 16 |
 | [Button](spec/nouns/button.feature.md) | A **button** is an element a user activates to perform an action, as opposed to a link, which takes them somewhere. | 21 |
@@ -75,7 +76,7 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Focus](spec/verbs/focus.feature.md) | To **focus** an element is to make it the one that receives keyboard input. To **blur** it is to take that away. | 10 |
 | [Go](spec/verbs/go.feature.md) | To **go** somewhere is to load a page by its address, as if typing it into the browser. `I reload the page` and `I load the "x" file` are the other ways to load one. | 12 |
 | [Hover](spec/verbs/hover.feature.md) | To **hover over** an element is to move the mouse onto it without clicking. For now, the spec assumes everything has a mouse. | 8 |
-| [Look](spec/verbs/look.feature.md) | `I am looking at` an element limits the steps that follow to what's inside it, until `I am looking at the full page`. | 8 |
+| [Look](spec/verbs/look.feature.md) | `I look at` an element limits the steps that follow to what's inside it, until `I look at the full page`. | 8 |
 | [Play](spec/verbs/play.feature.md) | To **play** or **pause** is to start or stop media, and to **mute** or **unmute** is to turn its sound off or on. These work on the media itself, because the controls a browser draws for it aren't elements a step can click. | 10 |
 | [Press](spec/verbs/press.feature.md) | To **press** is to press and release keys on the keyboard, by name. | 8 |
 | [Screenshot](spec/verbs/screenshot.feature.md) | To **take a screenshot** is to save a picture of the page or an element. Comparing one with an earlier one finds visual changes. Where screenshots are saved is up to the library. | 9 |

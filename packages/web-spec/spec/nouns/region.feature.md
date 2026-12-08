@@ -79,7 +79,7 @@ A **region** is a section of a page that matters enough to have a name.
   <section aria-label="Intro"><button>Go</button></section><button>Stop</button>
   ```
 
-* Given I am looking at the "Intro" region
+* When I look at the "Intro" region
 * Then the "Go" button should be visible
 * And the "Stop" button should not exist
 

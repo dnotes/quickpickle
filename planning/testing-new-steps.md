@@ -28,17 +28,14 @@ What to do when a step goes into the grammar, or when the steps change in a way 
 
 The mutants in `tests/mutation/run.mjs` are written per parameter type, so a new one gets only the basic breaks until someone adds its own. Ask what the likely wrong behaviour is, then add a break for it.
 
-## For actors, when they arrive
+## Browsers
 
-Issue #310711. Decide these with the steps, because they change what has to be tested:
+See "Browsers" in `GRAMMAR.md`. A new step has to fit these:
 
-- [ ] A mutant for each step: it runs as the wrong actor, or ignores the actor.
-- [ ] Examples showing each actor has a separate session: Alice stores something, and Bob's page doesn't see it.
-- [ ] Examples for what switching does to passive sentences, in both directions.
-- [ ] The adapter's test page has to answer in every actor's context, and supply the spec's actor names, like the browser sizes.
-- [ ] Dialogs, downloads, regions and network status belong to one actor: Bob's open dialog mustn't block Alice.
-- [ ] Negative checks on an actor's blank page. See #449126.
-- [ ] Run the whole mutation test afterwards, since nearly every step is affected.
+- **An Action names its browser,** as `{browser} verb(s) ...`. The lint requires an example in another browser, which `browser-context.feature.md` holds. It should show the effect in that browser and not in `I`. An Action that doesn't name a browser has to be documented in `GRAMMAR.md`.
+- **An Outcome is passive,** and about the current browser. Only `{browser} {should} see` names one.
+- **A sentence saying how things are applies to every browser,** using `world.forEveryBrowser`, so that browsers opened later get it too. Add an example for each of those.
+- **Anything recorded belongs to one browser:** put it on the browser's state, like dialogs and downloads.
 
 ## What none of this does
 

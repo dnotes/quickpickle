@@ -71,7 +71,7 @@ An **iframe** is another page embedded inside a page. The word has no ARIA role,
   <iframe title="Embed" srcdoc="<button onclick=&quot;document.body.append('clicked')&quot;>Inner</button><label>Name <input></label>"></iframe>
   ```
 
-* Given I am looking at the "Embed" iframe
+* When I look at the "Embed" iframe
 * When I click the "Inner" button
 * Then "clicked" should be on the page
 * And the "Inner" button should be visible
@@ -85,7 +85,7 @@ An **iframe** is another page embedded inside a page. The word has no ARIA role,
   ```
 
 * When I enter "Ann" in the "Name" textbox in the "Embed" iframe
-* Given I am looking at the "Embed" iframe
+* When I look at the "Embed" iframe
 * Then the "Name" textbox should be "Ann"
 
 ### Example: text inside
@@ -117,10 +117,10 @@ An **iframe** is another page embedded inside a page. The word has no ARIA role,
   <iframe title="Embed" srcdoc="<h1>Inside</h1>"></iframe>
   ```
 
-* Given I am looking at the "Embed" iframe
+* When I look at the "Embed" iframe
 * Then the "Inside" heading should be visible
 * And the "Outside" heading should not exist
-* Given I am looking at the full page
+* When I look at the full page
 * Then the "Outside" heading should be visible
 * And the "Inside" heading should not exist
 

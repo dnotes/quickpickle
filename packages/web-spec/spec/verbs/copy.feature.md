@@ -16,7 +16,7 @@ To **copy**, **cut** or **paste** is to move text through the clipboard, as a us
   <p>Hello</p>
   ```
 
-* Given the clipboard contains "Saved text"
+* When I copy "Saved text" to the clipboard
 * Then the clipboard should be "Saved text"
 * And the clipboard should contain "text"
 * And the clipboard should not contain "other"
@@ -30,7 +30,7 @@ To **copy**, **cut** or **paste** is to move text through the clipboard, as a us
   <p>Hello</p>
   ```
 
-* Given the clipboard contains "Saved text"
+* When I copy "Saved text" to the clipboard
 * Then the clipboard should be "Other"
 
 ## Rule: Text can be copied
@@ -118,7 +118,7 @@ To **copy**, **cut** or **paste** is to move text through the clipboard, as a us
   <label>Name <input></label>
   ```
 
-* Given the clipboard contains "Ann"
+* When I copy "Ann" to the clipboard
 * When I paste the clipboard into the "Name" textbox
 * Then the "Name" textbox should be "Ann"
 
@@ -130,7 +130,7 @@ To **copy**, **cut** or **paste** is to move text through the clipboard, as a us
   <label>Name <input></label>
   ```
 
-* Given the clipboard contains "Ann"
+* When I copy "Ann" to the clipboard
 * When I focus the "Name" textbox
 * And I paste from the clipboard
 * Then the "Name" textbox should be "Ann"
@@ -143,7 +143,7 @@ To **copy**, **cut** or **paste** is to move text through the clipboard, as a us
   <label>Name <input onpaste="log.textContent = 'pasted'"></label><p id="log"></p>
   ```
 
-* Given the clipboard contains "Ann"
+* When I copy "Ann" to the clipboard
 * When I paste the clipboard into the "Name" textbox
 * Then I should see "pasted"
 

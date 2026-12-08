@@ -80,7 +80,7 @@ A **search** landmark holds a site's search controls. See Textbox for the `searc
   <div><h2>Outside</h2></div>
   ```
 
-* Given I am looking at the "Site" search
+* When I look at the "Site" search
 * Then the "Inside" heading should be visible
 * And the "Outside" heading should not exist
 

@@ -2032,6 +2032,10 @@
     "status": "covered",
     "entry": "verbs/go"
   },
+  "verb:look": {
+    "status": "covered",
+    "entry": "verbs/look"
+  },
   "verb:mute": {
     "status": "covered",
     "entry": "verbs/play"
@@ -2059,6 +2063,10 @@
   "verb:reload": {
     "status": "covered",
     "entry": "verbs/go"
+  },
+  "verb:resize": {
+    "status": "covered",
+    "entry": "nouns/browser"
   },
   "verb:scroll": {
     "status": "covered",

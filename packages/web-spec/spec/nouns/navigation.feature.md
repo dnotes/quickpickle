@@ -80,7 +80,7 @@ A **navigation** is a set of links for moving around a site or page.
   <div><h2>Outside</h2></div>
   ```
 
-* Given I am looking at the "Site" navigation
+* When I look at the "Site" navigation
 * Then the "Inside" heading should be visible
 * And the "Outside" heading should not exist
 

@@ -80,7 +80,7 @@ The **main** landmark holds a page's main content.
   <div><h2>Outside</h2></div>
   ```
 
-* Given I am looking at the "Site" main
+* When I look at the "Site" main
 * Then the "Inside" heading should be visible
 * And the "Outside" heading should not exist
 

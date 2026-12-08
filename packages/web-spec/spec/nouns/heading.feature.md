@@ -182,6 +182,6 @@ Checking a heading's level, such as `h2`, is for later.
   <section aria-label="Outro"><h2>Goodbye</h2></section>
   ```
 
-* Given I am looking at the "Outro" region
+* When I look at the "Outro" region
 * Then the "Goodbye" heading should be visible
 * And the "Welcome" heading should not exist

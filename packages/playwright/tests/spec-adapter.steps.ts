@@ -1,6 +1,6 @@
 // What @quickpickle/playwright needs to run @quickpickle/web-spec. See packages/web-spec/README.md.
 import { Given } from 'quickpickle'
-import type { PlaywrightWorld } from '../src/PlaywrightWorld'
+import { defineBrowsers, type PlaywrightWorld } from '../src/PlaywrightWorld'
 
 const address = 'https://spec.test/'
 
@@ -13,19 +13,25 @@ function sound(seconds:number) {
   return wav
 }
 
-/** Serves the page from an address that doesn't exist, because some features aren't available on about:blank. */
+/** The names the spec's examples use, besides "I". */
+defineBrowsers(['Alice', 'Bob', 'the phone', 'an admin'])
+
+/** Serves the page from an address that doesn't exist, because some features aren't available on about:blank. In every browser. */
 Given('the page contains:', async function (world:PlaywrightWorld, html) {
-  await world.browserContext.unroute(`${address}**`)
-  await world.browserContext.route(`${address}**`, (route) => {
-    const path = new URL(route.request().url()).pathname
-    if (path === '/short.wav') return route.fulfill({ contentType: 'audio/wav', body: sound(0.3) })
-    if (path === '/long.wav') return route.fulfill({ contentType: 'audio/wav', body: sound(30) })
-    if (path === '/never') return // never answers, so the request never finishes
-    const status = path.match(/^\/status\/(\d+)$/)
-    if (status) return route.fulfill({ status: Number(status[1]), body: '' })
-    return route.fulfill({ contentType: 'text/html', body: html.toString() })
-  })
-  await world.page.goto(address)
+  const serve = async ({ context }:any) => {
+    await context.unroute(`${address}**`)
+    await context.route(`${address}**`, (route:any) => {
+      const path = new URL(route.request().url()).pathname
+      if (path === '/short.wav') return route.fulfill({ contentType: 'audio/wav', body: sound(0.3) })
+      if (path === '/long.wav') return route.fulfill({ contentType: 'audio/wav', body: sound(30) })
+      if (path === '/never') return // never answers, so the request never finishes
+      const status = path.match(/^\/status\/(\d+)$/)
+      if (status) return route.fulfill({ status: Number(status[1]), body: '' })
+      return route.fulfill({ contentType: 'text/html', body: html.toString() })
+    })
+  }
+  await world.forEveryBrowser(serve)
+  for (const { page } of world.identities.values()) await page.goto(address)
 })
 
 /**

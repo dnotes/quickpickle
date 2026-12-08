@@ -190,11 +190,13 @@ export function lint(source, grammar, file = 'entry.feature.md') {
  * by an ordinary example. An assertion also has to be shown failing, by a @fails example ending in that step,
  * because otherwise one that always passed would pass the whole spec. That goes for each way of saying it: with
  * {should}, both `should` and `should not`, and with {elementProperty}, each value both ways.
+ * A step that starts by naming a {browser} also has to be shown working in another browser.
  */
 export function checkPatterns(sources, grammar) {
   const working = new Set()
   const failing = new Set()
   const failingProperties = new Set()
+  const thirdPerson = new Set()
   const hasProperties = grammar.patterns.some((pattern) => pattern.includes('{elementProperty}'))
   const properties = hasProperties ? [...grammar.types.elementProperty.values].sort((a, b) => b.length - a.length) : []
   for (const source of sources) {
@@ -205,7 +207,10 @@ export function checkPatterns(sources, grammar) {
       const last = steps.findLastIndex((step) => !ANSWERS_DIALOG.test(step.text))
       steps.forEach((step, i) => {
         for (const pattern of grammar.matches(step.text)) {
-          if (!expectedToFail) working.add(pattern)
+          if (!expectedToFail) {
+            working.add(pattern)
+            if (!step.text.startsWith('I ')) thirdPerson.add(pattern)
+          }
           else if (i === last) {
             const negative = /\bshould not\b/i.test(step.text)
             failing.add(`${pattern}|${negative}`)
@@ -220,6 +225,7 @@ export function checkPatterns(sources, grammar) {
   return [
     ...grammar.patterns.flatMap((pattern) => [
       ...(working.has(pattern) ? [] : [`No ordinary example uses "${pattern}", so nothing shows it works.`]),
+      ...(pattern.startsWith('{browser} ') && !thirdPerson.has(pattern) ? [`No ordinary example uses "${pattern}" naming another browser, so nothing shows it works there.`] : []),
       ...(!/\bshould\b/.test(pattern) || !unfailed(pattern) ? [] : [`No @fails example ends with "${pattern}", so it could always pass without anyone noticing.`]),
       ...(pattern.includes('{should}') && !failing.has(`${pattern}|false`) ? [`No @fails example ends with "${pattern}" saying "should", so it could always pass when it should.`] : []),
       ...(pattern.includes('{should}') && !failing.has(`${pattern}|true`) ? [`No @fails example ends with "${pattern}" saying "should not", so it could always pass when it shouldn't.`] : []),
@@ -274,12 +280,14 @@ const SOURCES = {
 /** The verbs a grammar pattern offers: `I enter/select/choose ...` is three, and `I {click} ...` is the {click} type. */
 function verbsOf(patterns) {
   const words = patterns.flatMap((pattern) => {
-    const match = pattern.match(/^\(?I \)?(\S+)/)
+    const match = pattern.match(/^(?:\{browser\}|I) (\S+)/)
     if (!match) return []
     if (match[1] === '{should}') return ['see']
     if (match[1] === '{click}') return ['click']
     if (match[1] === '{drag}') return ['drag', 'drop']
-    return match[1].split('/')
+    // Both voices are one verb: click(s), go(es), and copy/copies.
+    const forms = match[1].replace(/\(e?s\)/, '').split('/')
+    return forms.filter((form) => !forms.some((base) => base !== form && [`${base}s`, `${base}es`, `${base.replace(/y$/, '')}ies`].includes(form)))
   })
   return [...new Set(words)]
 }

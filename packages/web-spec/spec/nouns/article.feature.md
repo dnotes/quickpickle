@@ -80,7 +80,7 @@ An **article** is a self-contained piece of a page, like a blog post or a commen
   <div><h2>Outside</h2></div>
   ```
 
-* Given I am looking at the "Site" article
+* When I look at the "Site" article
 * Then the "Inside" heading should be visible
 * And the "Outside" heading should not exist
 

@@ -88,9 +88,9 @@ And the "Save" button should not be disabled
 The word is an ARIA role, `image`, `input` (any form control, by its label or placeholder), `iframe`,
 `video`, `audio`, or `element`, for which the name is a CSS selector. Anything else is an error when the step runs.
 
-The library also has two kinds of steps that the spec doesn't have yet: identities (`Given I am a user "Ada"`),
-and comparing an unnamed screenshot with one from an earlier run (`Then the screenshot should match`). Every step
-has a negative priority, so a step with the same shape in your own project takes over.
+The library also has one kind of step the spec doesn't have yet: comparing an unnamed screenshot with one from an
+earlier run (`Then the screenshot should match`). Every step has a negative priority, so a step with the same shape in
+your own project takes over.
 
 Upgrading from 1.x? See [Migrating to 2.0](#migrating-to-20).
 
@@ -231,20 +231,65 @@ worldConfig: {
 The `@browser` and `@slowmo` tags still override `headless` and `slowMo`, and the `@nojs` tags
 override `javaScriptEnabled`.
 
+### Several browsers in one scenario
+
+A scenario can use a separate browser context for each person, role or device. Say which ones your project has in a setup file:
+
+```ts
+// tests/tests.steps.ts
+import { defineBrowsers } from '@quickpickle/playwright'
+
+defineBrowsers(['Alice', 'Bob', 'the phone', 'an admin'])
+```
+
+Scenarios can then use those names, with any article or none, so `an admin` and `the admin` are the same browser:
+
+```gherkin
+Given a browser for Bob
+When I create a private note called "Secret"
+Then I should see "Secret"
+And Bob should not see "Secret"
+
+When Bob clicks the "Send" button
+Then I should see "New message"
+```
+
+- **Actions (`When` steps) can name any browser,** in first or third person. As with `a` and `an`, the verb isn't checked.
+- **`I` is the current browser,** and only `I am Bob` or `I am using the phone` changes which that is. You can also call `world.setIdentity('Bob')` from a step of your own, such as `Given I am logged in as Bob`.
+- **`{browser} should see` is the only Outcome (`Then` step) that can name a browser.** The rest are about the current browser.
+- **A name with no browser is an error.** Use `a browser for Bob`, `the following browsers:` with a table, or `I am Bob`.
+- **A new browser opens where the current one is,** unless the network is off.
+- **To use a word other than `I`:** `defineBrowsers(['Alice'], { current: 'the user' })`. You can also override the `{browser}` parameter yourself, with `defineParameterType`.
+
+**Be careful with the next sentence after an Action in another browser.** It's still about the current browser:
+
+```gherkin
+Given I am Alice
+When Bob goes to "/admin"
+Then the "Delete" button should not exist    # This is about Alice's browser, not Bob's
+```
+
+If you mean Bob's, write `Given I am Bob` first, or `Then Bob should not see the "Delete" button`.
+
+**Things that are shared or set for all:**
+
+- `the network is offline` and `the browser size is mobile` apply to every browser, including those opened later. `the network becomes offline` and `I resize the browser to mobile` change one.
+- The clipboard is shared between browsers, because Chromium's is.
+
 ### Looking at one region of the page
 
 ```gherkin
-Given I am looking at the "Billing" region
-When I click the "Save" button
+When I look at the "Billing" region
+And I click the "Save" button
 Then I should see "Address"
-When I am looking at the full page
+When I look at the full page
 ```
 
 While a region is set, every step only looks inside it, including your own steps that use
 `world.page`: its locator methods (`getByRole`, `getByText`, `locator`, …) and `screenshot` are
 scoped to the region. Navigation, the keyboard, the mouse (page coordinates), `evaluate` and the
 URL are not. Regions can be nested, belong to the current identity, and stay until
-`I am looking at the full page` (navigating doesn't clear them, since single-page apps
+`I look at the full page` (navigating doesn't clear them, since single-page apps
 often change the page without navigating). Use `world.fullPage` for the real, unscoped page.
 
 For a single step, the most common steps can also name the region inline:
@@ -323,7 +368,7 @@ See [quickpickle's release.yml Github action] for example.
 ## Migrating to 2.0
 
 2.0 replaces the step definitions with those of [@quickpickle/web-spec](../web-spec), where there's one way to say
-anything. Identities haven't changed, and neither have the world's options. Run your scenarios, because any step
+anything. The world's options haven't changed. Run your scenarios, because any step
 that has gone is reported as undefined, along with its location.
 
 | 1.x | 2.0 |
@@ -362,6 +407,11 @@ that has gone is reported as undefined, along with its location.
 | `I wait for 100ms`, `I wait 1 second` | `I wait 100ms`, `I wait 1000ms` |
 | `the "x" link should be attached`, which always failed | `the "x" link should exist` |
 | `I select all the text in the "x" textbox` | `I select all in the "x" textbox` |
+| `I am looking at the "x" region` | `I look at the "x" region` |
+| `the clipboard contains "x"` | `I copy "x" to the clipboard` |
+| `a user "Bob"`, `a "Bob" browser`, `an "admin"` | `a browser for Bob`, after `defineBrowsers(['Bob'])` |
+| `I am "Bob"`, `as "Bob"`, `I am the "Bob" user` | `I am Bob` |
+| `I am using the browser of "Bob"` | `world.setUsingBrowser('Bob')` in a step of your own |
 | `I copy`, `I paste` | `I copy the selection`, `I paste from the clipboard` |
 | `the browser size is set to 200 x 800` | `the browser size is 200 x 800` |
 
@@ -391,6 +441,8 @@ These apply whether or not you use the old steps:
   `a hidden "x" button should exist`.
 - **Names also match visible text,** for every role, so `the "Saved" alert` finds an alert by its text.
 - **The `input` word only finds form controls.** A button or link with that label used to match too.
+- **The current browser only changes with `I am`,** which replaces every other identity step. Every action can now name a browser.
+- **`the network is` and `the browser size is` apply to every browser,** and any opened later.
 - **`I go to` can go from the current page.** An address like `#faq` or `next` goes from the page you're on, while `/x` still goes from `host`.
 - **The word has to be one the library knows,** which now also includes `image`, `iframe`, `video`, `audio`, and ARIA 1.2 roles like `paragraph` and `meter`.
 - **`world.recordNetwork`** records every tab, and `world.network` covers them all.

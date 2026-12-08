@@ -180,7 +180,7 @@ The two kinds are told apart by the grammar: `the "Confirm" dialog` is in the pa
   <dialog open aria-label="Confirm" style="margin-top: 100px"><button onclick="document.title = 'right'">OK</button></dialog>
   ```
 
-* Given I am looking at the "Confirm" dialog
+* When I look at the "Confirm" dialog
 * When I click the "OK" button
 * Then the title should be "right"
 

@@ -215,7 +215,7 @@ Feature: Basic tests of Playwright browser and steps
           actionTimeout: 2000
           navigationTimeout: 3000
         ```
-      Given I am a user "new"
+      Given I am new
       When I load the "tests/examples/example.html" file
 
     @soft
@@ -272,7 +272,7 @@ Feature: Basic tests of Playwright browser and steps
         ```
       When I load the "tests/examples/example.html" file
       Then navigator.userAgent should contain "QPContextTest"
-      Given I am a user "second"
+      Given I am second
       Then navigator.userAgent should contain "QPContextTest"
 
     @chromium

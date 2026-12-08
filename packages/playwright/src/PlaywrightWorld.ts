@@ -10,9 +10,9 @@ import { promises as fs } from 'node:fs';
 import { expect } from '@playwright/test';
 import { ScreenshotSetting } from './snapshotMatcher';
 import { expectProperty, propertyIncludesHidden } from './elementProperties';
-import type { NamedElement } from './parameterTypes';
+import { browserName, defaultBrowserName, type NamedElement } from './parameterTypes';
 
-export type { NamedElement } from './parameterTypes';
+export { defineBrowsers, type NamedElement } from './parameterTypes';
 
 const browsers = { chromium, firefox, webkit }
 
@@ -279,6 +279,8 @@ export type BrowserMap = {
   onDialog?: () => void
   /** Whether a drag step is holding the mouse button down. */
   holding?: boolean
+  /** Whether `setNetworkStatus` has turned the network off. */
+  offline?: boolean
   /** The route set up by `setNetworkStatus`, if any. */
   networkRoute?: (route:any) => Promise<void>
   /** The region this identity is looking at, if any. */
@@ -291,6 +293,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   _request?: APIRequestContext
 
   identities: Map<string, BrowserMap> = new Map()
+  /** What `forEveryBrowser` runs for each browser opened later. */
+  browserSetups: ((state:BrowserMap, name:string) => Promise<any>)[] = []
   _identity:string = 'default'
 
   constructor(context:TestContext, info:InfoConstructor) {
@@ -476,6 +480,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       await page.emulateMedia({ colorScheme: 'dark' });
     }
 
+    const opener = this.identities.get(this._identity)?.page ?? this.identities.get('default')?.page
     const state:BrowserMap = { context, page, network: [], downloads: [] }
     const watch = (p:Page) => {
       this.recordNetwork(p, state.network)
@@ -486,12 +491,41 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     watch(page)
     context.on('page', watch)
 
-    if (name !== 'default') {
-      let url = this.identities.get('default')!.page.url()
-      await page.goto(url)
-    }
     this.identities.set(name, state)
     await this.setViewportSize(undefined, name)
+    for (const setup of this.browserSetups) await setup(state, name)
+    // A new browser opens where the current one is, unless the network is off, when it can't load anything.
+    if (opener && !state.offline) await page.goto(opener.url())
+  }
+
+  /**
+   * Runs something for every browser: each one now, and each one opened later. This is how a sentence
+   * that says how things are, like `the network is offline`, applies to every browser.
+   */
+  async forEveryBrowser(setup:(state:BrowserMap, name:string) => Promise<any>) {
+    this.browserSetups.push(setup)
+    for (const [name, state] of this.identities) await setup(state, name)
+  }
+
+  /**
+   * Runs something in a named browser, then goes back to the current one. Only `I am {browser}` changes
+   * which browser is current. Fails if there's no such browser.
+   * @param name A browser's name, from a {browser} parameter
+   */
+  async withBrowser<T>(name:string|undefined, fn:() => Promise<T>):Promise<T> {
+    const target = name === undefined ? defaultBrowserName() : browserName(name)
+    if (target === defaultBrowserName() || target === this._identity) return fn()
+    if (!this.identities.has(target)) throw new Error(`There is no browser for "${target}". Add one first, with: a browser for ${target}`)
+    const current = this._identity
+    this._identity = target
+    try { return await fn() }
+    finally { this._identity = current }
+  }
+
+  /** The name of the browser a sentence starts with, if any: for `Bob clicks ...`, "Bob". */
+  browserNamedIn(sentence:string):string|undefined {
+    const bare = browserName(sentence)
+    return [...this.identities.keys()].find(name => bare.startsWith(`${name} `))
   }
   /**
    * Records the page's requests (of the configured `networkResourceTypes`) in a capped list.
@@ -634,12 +668,12 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   /** Sets the network to "online", "offline", or "slow", which delays every request. */
-  async setNetworkStatus(status:'online'|'offline'|'slow') {
-    const state = this.browserState
+  async setNetworkStatus(status:'online'|'offline'|'slow', state:BrowserMap = this.browserState) {
     const context = state.context
     if (state.networkRoute) await context.unroute('**/*', state.networkRoute)
     delete state.networkRoute
     await context.setOffline(status === 'offline')
+    state.offline = status === 'offline'
     // A route that's already set up answers requests in Chromium even while offline, so requests are blocked here
     // too. Routes run newest first, so this comes before any that were set up earlier.
     if (status === 'offline') state.networkRoute = (route) => route.abort('internetdisconnected')
@@ -1194,7 +1228,8 @@ function getDimensions(size:string) {
 // Every other step would hang while a browser dialog is open, so they fail straight away instead.
 BeforeStep(async (world:PlaywrightWorld) => {
   if (!world.identities.has(world.identity)) return
-  const dialog = world.browserState?.dialog
+  // A step that names a browser is about that browser, and another browser's dialog doesn't stop it.
+  const dialog = world.identities.get(world.browserNamedIn(world.info.step ?? '') ?? world.usingBrowserFor(world.identity))?.dialog
   if (dialog && !/\bbrowser (?:dialog|alert|confirm|prompt|beforeunload)\b/.test(world.info.step ?? '')) {
     throw new Error(`A browser ${dialog.type()} is open ("${dialog.message()}"). Accept or dismiss it first.`)
   }

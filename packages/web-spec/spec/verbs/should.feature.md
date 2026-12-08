@@ -1465,7 +1465,7 @@
   <p>x</p>
   ```
 
-* Given the clipboard contains "Hello"
+* When I copy "Hello" to the clipboard
 * Then the clipboard should be "Hello"
 
 `@fails`
@@ -1477,7 +1477,7 @@
   <p>x</p>
   ```
 
-* Given the clipboard contains "Hello"
+* When I copy "Hello" to the clipboard
 * Then the clipboard should not be "Hello"
 
 ### Example: browser tabs
