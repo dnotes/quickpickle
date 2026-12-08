@@ -166,3 +166,40 @@ To **wait** is to hold off until something is true. Most steps already wait a li
   ```
 
 * When I wait for the "Save" butn to not exist
+
+### Example: waiting for something to exist really waits
+
+* Given the page contains:
+
+  ```html
+  <button onclick="log.textContent = document.querySelector('#late') ? 'there' : 'not yet'">Check</button>
+  <p id="log"></p>
+  <script>setTimeout(() => document.body.insertAdjacentHTML('beforeend', '<button id=late>Late</button>'), 300)</script>
+  ```
+
+* When I wait for the "Late" button to exist
+* And I click the "Check" button
+* Then I should see "there"
+
+`@fails`
+### Example: waiting for something that never exists fails
+
+* Given the page contains:
+
+  ```html
+  <p>x</p>
+  ```
+
+* When I wait for the "Late" button to exist
+
+### Example: waiting a while really waits
+
+* Given the page contains:
+
+  ```html
+  <button onclick="log.textContent = performance.now() > 500 ? 'late' : 'early'">Check</button><p id="log"></p>
+  ```
+
+* When I wait 600ms
+* And I click the "Check" button
+* Then I should see "late"

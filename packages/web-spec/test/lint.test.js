@@ -160,29 +160,47 @@ describe('the check of the whole spec', () => {
   const unused = (pattern) => expect.stringContaining(`No ordinary example uses "${pattern}"`)
   const unfailed = (pattern) => expect.stringContaining(`No @fails example ends with "${pattern}"`)
 
-  it('accepts a pattern that works, and an assertion that also fails', () => {
-    expect(check(
-      passes('* When I click "x"\n* Then the title should be "x"') + fails('* Then the title should be "y"'),
-    )).toEqual([])
+  const both = fails('* Then the title should be "y"') + fails('* Then the title should not be "x"')
+  it('accepts a pattern that works, and an assertion that also fails both ways', () => {
+    expect(check(passes('* When I click "x"\n* Then the title should be "x"') + both)).toEqual([])
+  })
+  it('catches an assertion that only fails when it should', () => {
+    expect(check(passes('* When I click "x"\n* Then the title should be "x"') + fails('* Then the title should be "y"'))).toEqual([expect.stringContaining('saying "should not"')])
+  })
+  it('catches an assertion that only fails when it should not', () => {
+    expect(check(passes('* When I click "x"\n* Then the title should be "x"') + fails('* Then the title should not be "x"'))).toEqual([expect.stringContaining('saying "should"')])
+  })
+  it('checks each property both ways', () => {
+    const withProperties = loadGrammar({ patterns: ['the title {should} be {elementProperty}', 'the page contains:'], types: { should: { regexp: 'should not|should' }, elementProperty: { values: ['open', 'closed'] } } })
+    const source = entry(passes('* Then the title should be open') + fails('* Then the title should be closed') + fails('* Then the title should not be open'))
+    expect(checkPatterns([source], withProperties).sort()).toEqual([
+      expect.stringContaining('should be open'),
+      expect.stringContaining('should not be closed'),
+    ])
   })
   it('catches a pattern no example uses', () => {
-    expect(check(passes('* Then the title should be "x"') + fails('* Then the title should be "y"'))).toEqual([unused('I click {string}')])
+    expect(check(passes('* Then the title should be "x"') + both)).toEqual([unused('I click {string}')])
   })
   it('does not count a @fails example as showing a pattern works', () => {
-    expect(check(passes('* Then the title should be "x"') + fails('* Then the title should be "y"\n* And I click "x"'))).toContainEqual(unused('I click {string}'))
+    expect(check(passes('* Then the title should be "x"') + both + fails('* Then the title should be "y"\n* And I click "x"'))).toContainEqual(unused('I click {string}'))
   })
   it('catches an assertion that is never shown failing', () => {
-    expect(check(passes('* When I click "x"\n* Then the title should be "x"'))).toEqual([unfailed('the title {should} be {string}')])
+    expect(check(passes('* When I click "x"\n* Then the title should be "x"'))).toContainEqual(unfailed('the title {should} be {string}'))
   })
   it('only counts the last step of a @fails example, the one expected to fail', () => {
     expect(check(
       passes('* When I click "x"\n* Then the title should be "x"') + fails('* Then the title should be "y"\n* And I click "x"'),
-    )).toEqual([unfailed('the title {should} be {string}')])
+    )).toContainEqual(unfailed('the title {should} be {string}'))
+  })
+  it('skips a step answering a dialog, which comes after the step expected to fail', () => {
+    const dialogs = loadGrammar({ patterns: [...patterns, 'I accept the browser alert'] })
+    const source = entry(passes('* When I click "x"\n* And I accept the browser alert\n* Then the title should be "x"') + fails('* Then the title should be "y"\n* When I accept the browser alert') + fails('* Then the title should not be "x"\n* When I accept the browser alert'))
+    expect(checkPatterns([source], dialogs)).toEqual([])
   })
   it('does not require an action to be shown failing', () => {
-    expect(check(passes('* When I click "x"\n* Then the title should be "x"') + fails('* Then the title should be "y"'))).not.toContainEqual(unfailed('I click {string}'))
+    expect(check(passes('* When I click "x"\n* Then the title should be "x"') + both)).not.toContainEqual(unfailed('I click {string}'))
   })
   it('looks across every entry', () => {
-    expect(check(passes('* When I click "x"\n* Then the title should be "x"'), fails('* Then the title should be "y"'))).toEqual([])
+    expect(check(passes('* When I click "x"\n* Then the title should be "x"'), both)).toEqual([])
   })
 })

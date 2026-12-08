@@ -207,3 +207,310 @@ To **drag** something is to pick it up and move it, still holding it. To **drop*
   ```
 
 * When I drop the "Card" button on the "Zone" region
+
+## Rule: It goes exactly where it says
+
+### Example: up
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 300px; top: 300px; width: 40px; height: 40px"></div>
+  <p id="log"></p><p id="up"></p>
+  <script>
+    let start
+    box.onmousedown = (e) => start = e
+    onmousemove = (e) => { if (start) log.textContent = `moved ${e.clientX - start.clientX} ${e.clientY - start.clientY}` }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drag the "Box" button 50 pixels up
+* Then I should see "moved 0 -50"
+* And I should not see "let go"
+
+### Example: down
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 300px; top: 300px; width: 40px; height: 40px"></div>
+  <p id="log"></p><p id="up"></p>
+  <script>
+    let start
+    box.onmousedown = (e) => start = e
+    onmousemove = (e) => { if (start) log.textContent = `moved ${e.clientX - start.clientX} ${e.clientY - start.clientY}` }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drag the "Box" button 50 pixels down
+* Then I should see "moved 0 50"
+* And I should not see "let go"
+
+### Example: left
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 300px; top: 300px; width: 40px; height: 40px"></div>
+  <p id="log"></p><p id="up"></p>
+  <script>
+    let start
+    box.onmousedown = (e) => start = e
+    onmousemove = (e) => { if (start) log.textContent = `moved ${e.clientX - start.clientX} ${e.clientY - start.clientY}` }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drag the "Box" button 50 pixels left
+* Then I should see "moved -50 0"
+* And I should not see "let go"
+
+### Example: right
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 300px; top: 300px; width: 40px; height: 40px"></div>
+  <p id="log"></p><p id="up"></p>
+  <script>
+    let start
+    box.onmousedown = (e) => start = e
+    onmousemove = (e) => { if (start) log.textContent = `moved ${e.clientX - start.clientX} ${e.clientY - start.clientY}` }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drag the "Box" button 50 pixels right
+* Then I should see "moved 50 0"
+* And I should not see "let go"
+
+### Example: dropping lets go
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 300px; top: 300px; width: 40px; height: 40px"></div>
+  <p id="log"></p><p id="up"></p>
+  <script>
+    let start
+    box.onmousedown = (e) => start = e
+    onmousemove = (e) => { if (start) log.textContent = `moved ${e.clientX - start.clientX} ${e.clientY - start.clientY}` }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drop the "Box" button 50 pixels right
+* Then I should see "moved 50 0"
+* And I should see "let go"
+
+### Example: the center
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 0; top: 0; width: 20px; height: 20px"></div>
+  <div id="zone" role="region" aria-label="Zone" style="position: fixed; left: 100px; top: 100px; width: 100px; height: 100px"></div>
+  <p id="log" style="position: fixed; top: 300px"></p><p id="up" style="position: fixed; top: 350px"></p>
+  <script>
+    onmousemove = (e) => {
+      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      log.textContent = `${x < 10 ? 'left' : x > 90 ? 'right' : 'middle'} ${y < 10 ? 'top' : y > 90 ? 'bottom' : 'middle'}`
+    }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drop the "Box" button on the center of the "Zone" region
+* Then I should see "middle middle"
+* And I should see "let go"
+
+### Example: the top edge
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 0; top: 0; width: 20px; height: 20px"></div>
+  <div id="zone" role="region" aria-label="Zone" style="position: fixed; left: 100px; top: 100px; width: 100px; height: 100px"></div>
+  <p id="log" style="position: fixed; top: 300px"></p><p id="up" style="position: fixed; top: 350px"></p>
+  <script>
+    onmousemove = (e) => {
+      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      log.textContent = `${x < 10 ? 'left' : x > 90 ? 'right' : 'middle'} ${y < 10 ? 'top' : y > 90 ? 'bottom' : 'middle'}`
+    }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drop the "Box" button on the top edge of the "Zone" region
+* Then I should see "middle top"
+* And I should see "let go"
+
+### Example: the bottom edge
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 0; top: 0; width: 20px; height: 20px"></div>
+  <div id="zone" role="region" aria-label="Zone" style="position: fixed; left: 100px; top: 100px; width: 100px; height: 100px"></div>
+  <p id="log" style="position: fixed; top: 300px"></p><p id="up" style="position: fixed; top: 350px"></p>
+  <script>
+    onmousemove = (e) => {
+      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      log.textContent = `${x < 10 ? 'left' : x > 90 ? 'right' : 'middle'} ${y < 10 ? 'top' : y > 90 ? 'bottom' : 'middle'}`
+    }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drop the "Box" button on the bottom edge of the "Zone" region
+* Then I should see "middle bottom"
+* And I should see "let go"
+
+### Example: the left edge
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 0; top: 0; width: 20px; height: 20px"></div>
+  <div id="zone" role="region" aria-label="Zone" style="position: fixed; left: 100px; top: 100px; width: 100px; height: 100px"></div>
+  <p id="log" style="position: fixed; top: 300px"></p><p id="up" style="position: fixed; top: 350px"></p>
+  <script>
+    onmousemove = (e) => {
+      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      log.textContent = `${x < 10 ? 'left' : x > 90 ? 'right' : 'middle'} ${y < 10 ? 'top' : y > 90 ? 'bottom' : 'middle'}`
+    }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drop the "Box" button on the left edge of the "Zone" region
+* Then I should see "left middle"
+* And I should see "let go"
+
+### Example: the right edge
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 0; top: 0; width: 20px; height: 20px"></div>
+  <div id="zone" role="region" aria-label="Zone" style="position: fixed; left: 100px; top: 100px; width: 100px; height: 100px"></div>
+  <p id="log" style="position: fixed; top: 300px"></p><p id="up" style="position: fixed; top: 350px"></p>
+  <script>
+    onmousemove = (e) => {
+      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      log.textContent = `${x < 10 ? 'left' : x > 90 ? 'right' : 'middle'} ${y < 10 ? 'top' : y > 90 ? 'bottom' : 'middle'}`
+    }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drop the "Box" button on the right edge of the "Zone" region
+* Then I should see "right middle"
+* And I should see "let go"
+
+### Example: the top left corner
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 0; top: 0; width: 20px; height: 20px"></div>
+  <div id="zone" role="region" aria-label="Zone" style="position: fixed; left: 100px; top: 100px; width: 100px; height: 100px"></div>
+  <p id="log" style="position: fixed; top: 300px"></p><p id="up" style="position: fixed; top: 350px"></p>
+  <script>
+    onmousemove = (e) => {
+      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      log.textContent = `${x < 10 ? 'left' : x > 90 ? 'right' : 'middle'} ${y < 10 ? 'top' : y > 90 ? 'bottom' : 'middle'}`
+    }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drop the "Box" button on the top left corner of the "Zone" region
+* Then I should see "left top"
+* And I should see "let go"
+
+### Example: the top right corner
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 0; top: 0; width: 20px; height: 20px"></div>
+  <div id="zone" role="region" aria-label="Zone" style="position: fixed; left: 100px; top: 100px; width: 100px; height: 100px"></div>
+  <p id="log" style="position: fixed; top: 300px"></p><p id="up" style="position: fixed; top: 350px"></p>
+  <script>
+    onmousemove = (e) => {
+      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      log.textContent = `${x < 10 ? 'left' : x > 90 ? 'right' : 'middle'} ${y < 10 ? 'top' : y > 90 ? 'bottom' : 'middle'}`
+    }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drop the "Box" button on the top right corner of the "Zone" region
+* Then I should see "right top"
+* And I should see "let go"
+
+### Example: the bottom left corner
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 0; top: 0; width: 20px; height: 20px"></div>
+  <div id="zone" role="region" aria-label="Zone" style="position: fixed; left: 100px; top: 100px; width: 100px; height: 100px"></div>
+  <p id="log" style="position: fixed; top: 300px"></p><p id="up" style="position: fixed; top: 350px"></p>
+  <script>
+    onmousemove = (e) => {
+      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      log.textContent = `${x < 10 ? 'left' : x > 90 ? 'right' : 'middle'} ${y < 10 ? 'top' : y > 90 ? 'bottom' : 'middle'}`
+    }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drop the "Box" button on the bottom left corner of the "Zone" region
+* Then I should see "left bottom"
+* And I should see "let go"
+
+### Example: the bottom right corner
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 0; top: 0; width: 20px; height: 20px"></div>
+  <div id="zone" role="region" aria-label="Zone" style="position: fixed; left: 100px; top: 100px; width: 100px; height: 100px"></div>
+  <p id="log" style="position: fixed; top: 300px"></p><p id="up" style="position: fixed; top: 350px"></p>
+  <script>
+    onmousemove = (e) => {
+      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      log.textContent = `${x < 10 ? 'left' : x > 90 ? 'right' : 'middle'} ${y < 10 ? 'top' : y > 90 ? 'bottom' : 'middle'}`
+    }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drop the "Box" button on the bottom right corner of the "Zone" region
+* Then I should see "right bottom"
+* And I should see "let go"
+
+### Example: dragging to a place keeps holding
+
+* Given the page contains:
+
+  ```html
+  <div id="box" role="button" aria-label="Box" style="position: fixed; left: 0; top: 0; width: 20px; height: 20px"></div>
+  <div id="zone" role="region" aria-label="Zone" style="position: fixed; left: 100px; top: 100px; width: 100px; height: 100px"></div>
+  <p id="log" style="position: fixed; top: 300px"></p><p id="up" style="position: fixed; top: 350px"></p>
+  <script>
+    onmousemove = (e) => {
+      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+      log.textContent = `${x < 10 ? 'left' : x > 90 ? 'right' : 'middle'} ${y < 10 ? 'top' : y > 90 ? 'bottom' : 'middle'}`
+    }
+    onmouseup = () => up.textContent = 'let go'
+  </script>
+  ```
+
+* When I drag the "Box" button to the top edge of the "Zone" region
+* Then I should see "middle top"
+* And I should not see "let go"

@@ -171,3 +171,49 @@ To **click** is to press and release a pointer button on an element.
   ```
 
 * When I click "Save" in the "Outro" region
+
+## Rule: Any kind of click works in every step
+
+### Example: by text
+
+* Given the page contains:
+
+  ```html
+  <button ondblclick="log.textContent = 'double'">Save</button><p id="log"></p>
+  ```
+
+* When I double-click "Save"
+* Then I should see "double"
+
+### Example: by text in a region
+
+* Given the page contains:
+
+  ```html
+  <section aria-label="Intro"><button ondblclick="log.textContent = 'double'">Save</button></section><p id="log"></p>
+  ```
+
+* When I double-click "Save" in the "Intro" region
+* Then I should see "double"
+
+### Example: by name in a region
+
+* Given the page contains:
+
+  ```html
+  <section aria-label="Intro"><button ondblclick="log.textContent = 'double'">Save</button></section><p id="log"></p>
+  ```
+
+* When I double-click the "Save" button in the "Intro" region
+* Then I should see "double"
+
+### Example: by position
+
+* Given the page contains:
+
+  ```html
+  <button ondblclick="log.textContent = 'double'">Save</button><p id="log"></p>
+  ```
+
+* When I double-click the first "Save" button
+* Then I should see "double"

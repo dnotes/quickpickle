@@ -295,3 +295,14 @@ A **network request** is a page asking a server for something. Steps can check w
   ```
 
 * When I wait for a GET request to "/never"
+
+`@fails`
+### Example: waiting for a method that was not used
+
+* Given the page contains:
+
+  ```html
+  <script>fetch('/api', { method: 'GET' })</script>
+  ```
+
+* When I wait for a POST request to "/api"

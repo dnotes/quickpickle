@@ -100,3 +100,96 @@ To **scroll** is to move the page with the mouse wheel, by a distance or to an e
   ```
 
 * When I scroll to the "Far" button
+
+## Rule: It goes the right way, the right distance
+
+### Example: up
+
+* Given the page contains:
+
+  ```html
+  <div style="height: 8000px; width: 8000px"></div><p id="log" style="position: fixed; top: 0"></p>
+  <script>addEventListener('scroll', () => log.textContent = `at ${scrollX} ${scrollY}`); scrollTo(1000, 1000)</script>
+  ```
+
+* When I wait for "at 1000 1000" to be visible
+* And I scroll up 100 pixels
+* Then I should see "at 1000 900"
+
+### Example: down
+
+* Given the page contains:
+
+  ```html
+  <div style="height: 8000px; width: 8000px"></div><p id="log" style="position: fixed; top: 0"></p>
+  <script>addEventListener('scroll', () => log.textContent = `at ${scrollX} ${scrollY}`); scrollTo(1000, 1000)</script>
+  ```
+
+* When I wait for "at 1000 1000" to be visible
+* And I scroll down 100 pixels
+* Then I should see "at 1000 1100"
+
+### Example: left
+
+* Given the page contains:
+
+  ```html
+  <div style="height: 8000px; width: 8000px"></div><p id="log" style="position: fixed; top: 0"></p>
+  <script>addEventListener('scroll', () => log.textContent = `at ${scrollX} ${scrollY}`); scrollTo(1000, 1000)</script>
+  ```
+
+* When I wait for "at 1000 1000" to be visible
+* And I scroll left 100 pixels
+* Then I should see "at 900 1000"
+
+### Example: right
+
+* Given the page contains:
+
+  ```html
+  <div style="height: 8000px; width: 8000px"></div><p id="log" style="position: fixed; top: 0"></p>
+  <script>addEventListener('scroll', () => log.textContent = `at ${scrollX} ${scrollY}`); scrollTo(1000, 1000)</script>
+  ```
+
+* When I wait for "at 1000 1000" to be visible
+* And I scroll right 100 pixels
+* Then I should see "at 1100 1000"
+
+### Example: up, without a distance
+
+* Given the page contains:
+
+  ```html
+  <div style="height: 8000px; width: 8000px"></div><p id="log" style="position: fixed; top: 0"></p>
+  <script>scrollTo(1000, 1000); setTimeout(() => addEventListener('scroll', () => log.textContent = scrollY < 1000 ? 'the right way' : 'the wrong way'), 100)</script>
+  ```
+
+* When I wait 200ms
+* And I scroll up
+* Then I should see "the right way"
+
+### Example: left, without a distance
+
+* Given the page contains:
+
+  ```html
+  <div style="height: 8000px; width: 8000px"></div><p id="log" style="position: fixed; top: 0"></p>
+  <script>scrollTo(1000, 1000); setTimeout(() => addEventListener('scroll', () => log.textContent = scrollX < 1000 ? 'the right way' : 'the wrong way'), 100)</script>
+  ```
+
+* When I wait 200ms
+* And I scroll left
+* Then I should see "the right way"
+
+### Example: right, without a distance
+
+* Given the page contains:
+
+  ```html
+  <div style="height: 8000px; width: 8000px"></div><p id="log" style="position: fixed; top: 0"></p>
+  <script>scrollTo(1000, 1000); setTimeout(() => addEventListener('scroll', () => log.textContent = scrollX > 1000 ? 'the right way' : 'the wrong way'), 100)</script>
+  ```
+
+* When I wait 200ms
+* And I scroll right
+* Then I should see "the right way"

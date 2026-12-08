@@ -40,7 +40,7 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Meter](spec/nouns/meter.feature.md) | A **meter** shows a measurement within a known range, like disk space used. | 5 |
 | [Navigation](spec/nouns/navigation.feature.md) | A **navigation** is a set of links for moving around a site or page. | 8 |
 | [Network](spec/nouns/network.feature.md) | The **network** can be online, offline or slow. It belongs to the browser, so it's set from outside the page. `slow` adds at least half a second to every request. | 12 |
-| [Network Request](spec/nouns/network-request.feature.md) | A **network request** is a page asking a server for something. Steps can check which requests were made and how they were answered. A URL can be a glob or any part of the address. | 27 |
+| [Network Request](spec/nouns/network-request.feature.md) | A **network request** is a page asking a server for something. Steps can check which requests were made and how they were answered. A URL can be a glob or any part of the address. | 28 |
 | [Page](spec/nouns/page.feature.md) | The **page** is the document being shown. Its address, its title and its meta tags aren't elements a user can point to, so they have their own steps. | 19 |
 | [Paragraph](spec/nouns/paragraph.feature.md) | A **paragraph** is a block of text. | 3 |
 | [Progressbar](spec/nouns/progressbar.feature.md) | A **progressbar** shows how far along a task is. | 5 |
@@ -67,10 +67,10 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 |---|---|---|
 | [Check](spec/verbs/check.feature.md) | To **check** a control is to turn it on, and to **uncheck** it is to turn it off. Doing either to a control that's already that way changes nothing. | 9 |
 | [Clear](spec/verbs/clear.feature.md) | To **clear** a field is to remove everything in it. | 7 |
-| [Click](spec/verbs/click.feature.md) | To **click** is to press and release a pointer button on an element. | 12 |
-| [Compare](spec/verbs/compare.feature.md) | Comparing checks an element's value or text: `be` means all of it, and `contain`, `start with` and `end with` mean part of it. Form controls compare their value, and everything else its text. | 12 |
+| [Click](spec/verbs/click.feature.md) | To **click** is to press and release a pointer button on an element. | 16 |
+| [Compare](spec/verbs/compare.feature.md) | Comparing checks an element's value or text: `be` means all of it, and `contain`, `start with` and `end with` mean part of it. Form controls compare their value, and everything else its text. | 52 |
 | [Copy](spec/verbs/copy.feature.md) | To **copy**, **cut** or **paste** is to move text through the clipboard, as a user would with the keyboard. | 13 |
-| [Drag](spec/verbs/drag.feature.md) | To **drag** something is to pick it up and move it, still holding it. To **drop** it is to do the same and let go. To drop something, you have to actually drop it. | 13 |
+| [Drag](spec/verbs/drag.feature.md) | To **drag** something is to pick it up and move it, still holding it. To **drop** it is to do the same and let go. To drop something, you have to actually drop it. | 28 |
 | [Enter](spec/verbs/enter.feature.md) | To **enter** a value is to give a form control that value, whatever kind of control it is. `select` and `choose` are the same step, because the intended action is clear either way. | 29 |
 | [Focus](spec/verbs/focus.feature.md) | To **focus** an element is to make it the one that receives keyboard input. To **blur** it is to take that away. | 10 |
 | [Go](spec/verbs/go.feature.md) | To **go** somewhere is to load a page by its address, as if typing it into the browser. `I reload the page` and `I load the "x" file` are the other ways to load one. | 12 |
@@ -79,11 +79,12 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Play](spec/verbs/play.feature.md) | To **play** or **pause** is to start or stop media, and to **mute** or **unmute** is to turn its sound off or on. These work on the media itself, because the controls a browser draws for it aren't elements a step can click. | 10 |
 | [Press](spec/verbs/press.feature.md) | To **press** is to press and release keys on the keyboard, by name. | 8 |
 | [Screenshot](spec/verbs/screenshot.feature.md) | To **take a screenshot** is to save a picture of the page or an element. Comparing one with an earlier one finds visual changes. Where screenshots are saved is up to the library. | 9 |
-| [Scroll](spec/verbs/scroll.feature.md) | To **scroll** is to move the page with the mouse wheel, by a distance or to an element. | 8 |
+| [Scroll](spec/verbs/scroll.feature.md) | To **scroll** is to move the page with the mouse wheel, by a distance or to an element. | 15 |
 | [See](spec/verbs/see.feature.md) | To **see** something is to find it displayed on the page. `I should see "x"` is an exact duplicate of `"x" should be on the page`, kept because it's so familiar. | 21 |
+| [Should](spec/verbs/should.feature.md) | `should` and `should not` are exact opposites, whatever follows them, so a step that always passed for one of them wouldn't be doing half its job. The examples here each show one sentence working and its opposite failing. | 152 |
 | [Type](spec/verbs/type.feature.md) | To **type** is to send keystrokes one at a time, as a person would. Use it to test what happens on each key. To just give a field a value, use `I enter`. | 9 |
 | [Upload](spec/verbs/upload.feature.md) | To **upload** is to choose a file for a file input. The path is relative to where the tests run. | 4 |
-| [Wait](spec/verbs/wait.feature.md) | To **wait** is to hold off until something is true. Most steps already wait a little, so this is for things that take longer, or for saying plainly what a scenario depends on. | 14 |
+| [Wait](spec/verbs/wait.feature.md) | To **wait** is to hold off until something is true. Most steps already wait a little, so this is for things that take longer, or for saying plainly what a scenario depends on. | 17 |
 
 ## Properties
 

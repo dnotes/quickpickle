@@ -123,4 +123,7 @@ It also checks the spec as a whole, so that a step can't conform by doing nothin
 | Problem | Why it matters |
 |---|---|
 | A pattern no ordinary example uses | Nothing shows that it works |
-| A pattern with `should` that no `@fails` example ends with | It could always pass, and every example would still pass |
+| A pattern with `should` that no `@fails` example ends with, for either `should` or `should not` | It could always pass that way, and every example would still pass |
+| An `{elementProperty}` value with no `@fails` example, either way | The same |
+
+In a `@fails` example, the step expected to fail is the last one, not counting one that answers a browser dialog. A dialog left open fails the scenario by itself, so it has to be answered afterwards, or the step could pass and the example would still fail.

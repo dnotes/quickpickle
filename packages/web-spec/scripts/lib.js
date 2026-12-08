@@ -11,6 +11,7 @@ const { ExpressionFactory, ParameterTypeRegistry, ParameterType } = require('@cu
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FAILS = '@fails'
+const ANSWERS_DIALOG = /^I (?:accept|dismiss) the browser /
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -174,7 +175,7 @@ export function lint(source, grammar, file = 'entry.feature.md') {
 
     // An expected failure passes on any error, so the pattern it expects to fail must also be shown to work.
     if (tags.includes(FAILS)) {
-      const last = steps[steps.length - 1]
+      const last = steps.findLast((step) => !ANSWERS_DIALOG.test(step.text)) ?? steps[steps.length - 1]
       if (!grammar.matches(last.text).some((pattern) => passingPatterns.has(pattern))) {
         report(last.location.line, `No ordinary example in this file uses the pattern of "${last.text}", so @fails could pass for the wrong reason.`)
       }
@@ -187,26 +188,47 @@ export function lint(source, grammar, file = 'entry.feature.md') {
 /**
  * Checks the spec as a whole, where lint() checks one entry at a time. Every pattern has to be shown working
  * by an ordinary example. An assertion also has to be shown failing, by a @fails example ending in that step,
- * because otherwise one that always passed would pass the whole spec.
+ * because otherwise one that always passed would pass the whole spec. That goes for each way of saying it: with
+ * {should}, both `should` and `should not`, and with {elementProperty}, each value both ways.
  */
 export function checkPatterns(sources, grammar) {
   const working = new Set()
   const failing = new Set()
+  const failingProperties = new Set()
+  const hasProperties = grammar.patterns.some((pattern) => pattern.includes('{elementProperty}'))
+  const properties = hasProperties ? [...grammar.types.elementProperty.values].sort((a, b) => b.length - a.length) : []
   for (const source of sources) {
     for (const { scenario: { steps }, tags } of examplesOf(parse(source))) {
       const expectedToFail = tags.includes(FAILS)
+      // A dialog left open fails a scenario by itself, so an example has to answer it after the step that's
+      // expected to fail, or that step could pass and the example would still fail.
+      const last = steps.findLastIndex((step) => !ANSWERS_DIALOG.test(step.text))
       steps.forEach((step, i) => {
         for (const pattern of grammar.matches(step.text)) {
           if (!expectedToFail) working.add(pattern)
-          else if (i === steps.length - 1) failing.add(pattern)
+          else if (i === last) {
+            const negative = /\bshould not\b/i.test(step.text)
+            failing.add(`${pattern}|${negative}`)
+            const property = properties.find((value) => step.text.endsWith(` be ${value}`))
+            if (property && pattern.includes('{elementProperty}')) failingProperties.add(`${property}|${negative}`)
+          }
         }
       })
     }
   }
-  return grammar.patterns.flatMap((pattern) => [
-    ...(working.has(pattern) ? [] : [`No ordinary example uses "${pattern}", so nothing shows it works.`]),
-    ...(!/\bshould\b/.test(pattern) || failing.has(pattern) ? [] : [`No @fails example ends with "${pattern}", so it could always pass without anyone noticing.`]),
-  ])
+  const unfailed = (pattern) => !failing.has(`${pattern}|false`) && !failing.has(`${pattern}|true`)
+  return [
+    ...grammar.patterns.flatMap((pattern) => [
+      ...(working.has(pattern) ? [] : [`No ordinary example uses "${pattern}", so nothing shows it works.`]),
+      ...(!/\bshould\b/.test(pattern) || !unfailed(pattern) ? [] : [`No @fails example ends with "${pattern}", so it could always pass without anyone noticing.`]),
+      ...(pattern.includes('{should}') && !failing.has(`${pattern}|false`) ? [`No @fails example ends with "${pattern}" saying "should", so it could always pass when it should.`] : []),
+      ...(pattern.includes('{should}') && !failing.has(`${pattern}|true`) ? [`No @fails example ends with "${pattern}" saying "should not", so it could always pass when it shouldn't.`] : []),
+    ]),
+    ...properties.flatMap((property) => [
+      ...(failingProperties.has(`${property}|false`) ? [] : [`No @fails example ends with "should be ${property}", so it could always pass.`]),
+      ...(failingProperties.has(`${property}|true`) ? [] : [`No @fails example ends with "should not be ${property}", so it could always pass.`]),
+    ]),
+  ]
 }
 
 export function specFiles(dir = join(root, 'spec')) {

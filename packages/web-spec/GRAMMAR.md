@@ -34,7 +34,7 @@ Scope of the first version:
 shouldn't match. That proves what matches, not how steps behave. Slots are defined in `parameter-types.json`.
 
 It also checks that every pattern is used by an ordinary example, and that every pattern containing `should` is the last step of a `@fails` example, so
-a step that always passed couldn't pass the spec. That's per pattern, not per word: it doesn't show that each `{elementProperty}` value, or `should not`, can fail.
+a step that always passed couldn't pass the spec. That goes for both `should` and `should not`, and for each `{elementProperty}` value both ways.
 
 The only overlap between patterns is `metatag`, which priority settles. The behaviour described here was tried in Chromium through Playwright, except where
 noted, in throwaway scripts during drafting. Only the examples in `spec/` are repeatable tests.
