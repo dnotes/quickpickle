@@ -1,6 +1,6 @@
 # web-spec grammar
 
-**Status:** proposal for review. Nothing here is implemented.
+**Status:** implemented by `@quickpickle/playwright` 2.0.
 
 The grammar is the binding part of the spec: sentence patterns, plus the parameter types that fill
 their slots. The glossary then defines every word a slot accepts.
@@ -504,7 +504,7 @@ These are how to select a tab after it's created:
 
 New tabs and pop-ups appear with no listener set up beforehand, so `When I click the "Docs" link` followed by
 `And I switch to the last browser tab` just works. A library has to allow for a tab that's still opening, though: a click returned at 69ms and the new tab appeared at 94ms, so switching
-straight away finds the old tab. The reference waits until the number of tabs has been steady for 150ms. All of this worked in Chromium, and new tabs also appeared in Firefox and WebKit. Steps can
+straight away finds the old tab. `@quickpickle/playwright` waits until the number of tabs has been steady for 150ms. All of this worked in Chromium, and new tabs also appeared in Firefox and WebKit. Steps can
 act on any tab without bringing it to the front. After `I close the browser tab`, the library should switch to the previous tab.
 
 ### Iframes

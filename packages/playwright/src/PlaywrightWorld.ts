@@ -1,6 +1,6 @@
-import { chromium, firefox, Locator, webkit, request, type APIRequestContext, type Browser, type BrowserContext, type Page, type LaunchOptions, type BrowserContextOptions } from 'playwright';
+import { chromium, firefox, Locator, webkit, request, type APIRequestContext, type Browser, type BrowserContext, type Dialog, type Download, type Page, type LaunchOptions, type BrowserContextOptions } from 'playwright';
 import { normalizeTags, VisualWorld, VisualWorldInterface, ScreenshotComparisonOptions, AriaRoleExtended, isAriaRoleExtended } from 'quickpickle';
-import { After } from 'quickpickle';
+import { After, BeforeStep } from 'quickpickle';
 import type { TestContext } from 'vitest';
 import { cloneDeep, defaultsDeep, escapeRegExp } from 'lodash-es'
 import { InfoConstructor, VisualDiffResult } from 'quickpickle/dist/world';
@@ -9,6 +9,10 @@ import { promises as fs } from 'node:fs';
 
 import { expect } from '@playwright/test';
 import { ScreenshotSetting } from './snapshotMatcher';
+import { expectProperty, propertyIncludesHidden } from './elementProperties';
+import type { NamedElement } from './parameterTypes';
+
+export type { NamedElement } from './parameterTypes';
 
 const browsers = { chromium, firefox, webkit }
 
@@ -194,6 +198,35 @@ export type NetworkEntry = {
   failed: boolean
 }
 
+export type RequestOptions = { method?:string, status?:number, finished?:boolean }
+
+/** The words that can describe an element, besides ARIA roles. */
+export type ElementWord = AriaRoleExtended|'image'|'iframe'|'video'|'audio'|'blockquote'|'caption'|'code'|'deletion'|'emphasis'|'generic'|'insertion'|'mark'|'meter'|'paragraph'|'strong'|'subscript'|'superscript'|'time'
+
+/** Words for elements with no ARIA role, and the ARIA 1.2 roles missing from the list quickpickle checks against. */
+const OTHER_ELEMENT_WORDS = new Set([
+  'image', 'iframe', 'video', 'audio',
+  'blockquote', 'caption', 'code', 'deletion', 'emphasis', 'generic', 'insertion', 'mark', 'meter', 'paragraph', 'strong', 'subscript', 'superscript', 'time',
+])
+
+/** Whether a word can describe an element: an ARIA role, or one of the spec's words for other things. */
+export function isElementWord(word:string): word is ElementWord {
+  return isAriaRoleExtended(word) || OTHER_ELEMENT_WORDS.has(word)
+}
+
+/** Everything the word "input" means, so that a label lookup doesn't also find a nav, button, image or link. */
+const FORM_CONTROLS = 'input,textarea,select,[contenteditable],[role=textbox],[role=searchbox],[role=spinbutton],[role=slider],[role=combobox],[role=listbox],[role=checkbox],[role=radio],[role=switch]'
+/** How long to allow a dialog to open after whatever caused it. */
+const DIALOG_WAIT_MS = 500
+/** How long the number of tabs has to stay the same before believing it. */
+const TABS_SETTLED_MS = 150
+/** How long to allow for something that shouldn't happen to happen, before saying it didn't. */
+const QUIET_MS = 200
+/** How long `the network is slow` delays every request. */
+const SLOW_NETWORK_MS = 600
+
+const sleep = (ms:number) => new Promise(resolve => setTimeout(resolve, ms))
+
 /** The most requests kept in each identity's network log. */
 const NETWORK_LOG_LIMIT = 1000
 
@@ -238,6 +271,16 @@ export type BrowserMap = {
   context: BrowserContext
   page: Page
   network: NetworkEntry[]
+  /** The files downloaded so far. */
+  downloads: Download[]
+  /** The browser's own dialog that is open and hasn't been answered, if any. */
+  dialog?: Dialog
+  /** Called when a dialog opens, for an action that's waiting on one. */
+  onDialog?: () => void
+  /** Whether a drag step is holding the mouse button down. */
+  holding?: boolean
+  /** The route set up by `setNetworkStatus`, if any. */
+  networkRoute?: (route:any) => Promise<void>
   /** The region this identity is looking at, if any. */
   region?: Region
   /** When set, this identity uses that identity's owned browser (one hop). */
@@ -393,7 +436,9 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * @example await world.withRegion(...await world.findRegion('Billing', 'region'), async () => { ... })
    */
   async findRegion(identifier:string, role:string):Promise<[Locator, string]> {
-    return [await this.getTarget(this.page, identifier, role), `the "${identifier}" ${role}`]
+    const target = await this.getTarget(this.page, identifier, role)
+    // An iframe's contents are in another document.
+    return [role === 'iframe' ? target.contentFrame().locator('body') : target, `the "${identifier}" ${role}`]
   }
   /** Stops scoping `world.page` to a region. */
   clearRegion() {
@@ -430,24 +475,29 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     if (this.tagsMatch(this.worldConfig.darkModeTags)) {
       await page.emulateMedia({ colorScheme: 'dark' });
     }
-      
+
+    const state:BrowserMap = { context, page, network: [], downloads: [] }
+    const watch = (p:Page) => {
+      this.recordNetwork(p, state.network)
+      p.on('download', (download) => { state.downloads.push(download) })
+      // With a listener, a dialog stays open until a step answers it, instead of being dismissed.
+      p.on('dialog', (dialog) => { state.dialog = dialog; state.onDialog?.() })
+    }
+    watch(page)
+    context.on('page', watch)
+
     if (name !== 'default') {
       let url = this.identities.get('default')!.page.url()
       await page.goto(url)
     }
-    this.identities.set(name, {
-      context,
-      page,
-      network: this.recordNetwork(page),
-    })
+    this.identities.set(name, state)
     await this.setViewportSize(undefined, name)
   }
   /**
    * Records the page's requests (of the configured `networkResourceTypes`) in a capped list.
    * Only cheap, synchronous properties are read, so this has no noticeable performance cost.
    */
-  recordNetwork(page:Page):NetworkEntry[] {
-    const log:NetworkEntry[] = []
+  recordNetwork(page:Page, log:NetworkEntry[] = []):NetworkEntry[] {
     const entries = new Map<any, NetworkEntry>()
     const types = this.worldConfig.networkResourceTypes ?? ['fetch', 'xhr']
     page.on('request', (request) => {
@@ -484,11 +534,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * whether it happened before or after this was called.
    * @param urlPattern a glob ("**\/api/items*") or a substring of the URL
    */
-  async waitForRequest(urlPattern:string, options:{ method?:string, status?:number, finished?:boolean } = {}):Promise<NetworkEntry> {
-    const find = () => this.network.find(e => urlMatches(e.url, urlPattern)
-      && (!options.method || e.method === options.method.toUpperCase())
-      && (options.status === undefined || e.status === options.status)
-      && (!options.finished || e.finished))
+  async waitForRequest(urlPattern:string, options:RequestOptions = {}):Promise<NetworkEntry> {
+    const find = () => this.findRequest(urlPattern, options)
     const description = `${options.method ? options.method.toUpperCase() + ' ' : ''}request to "${urlPattern}"${options.status !== undefined ? ` with status ${options.status}` : ''}`
     try {
       await this.expect.poll(() => find() ? true : false).toBe(true)
@@ -498,6 +545,123 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       throw new Error(`Expected a ${description} within ${this.worldConfig.defaultTimeout}ms. Requests made: ${made}`)
     }
     return find()!
+  }
+
+  /** The first recorded request matching the URL pattern and options, if any. */
+  findRequest(urlPattern:string, options:RequestOptions = {}):NetworkEntry|undefined {
+    return this.network.find(e => urlMatches(e.url, urlPattern)
+      && (!options.method || e.method === options.method.toUpperCase())
+      && (options.status === undefined || e.status === options.status)
+      && (!options.finished || e.finished))
+  }
+
+  /**
+   * Fails if a request matching the URL pattern and options has been made, allowing a moment for
+   * one that has just been started.
+   */
+  async expectNoRequest(urlPattern:string, options:RequestOptions = {}) {
+    await this.fullPage.waitForTimeout(QUIET_MS)
+    const made = this.findRequest(urlPattern, options)
+    if (made) throw new Error(`Expected no request like ${made.method} ${made.url} (${made.status ?? 'no response'}), but one was made.`)
+  }
+
+  /** The browser the current identity is using, and what's recorded about it. */
+  get browserState():BrowserMap {
+    if (this.noBrowser) this.browser // throws a helpful error
+    return this.identities.get(this.usingBrowserFor(this.identity))!
+  }
+
+  /**
+   * Runs an action that might open one of the browser's own dialogs. While one is open the page is
+   * frozen and the action can't finish, so this returns as soon as a dialog opens.
+   */
+  async action<T>(fn:() => Promise<T>):Promise<void> {
+    const state = this.browserState
+    const done = fn()
+    const dialog = new Promise<void>(resolve => { state.onDialog = resolve })
+    done.catch(() => {}) // if a dialog opens first, nothing is left waiting for this
+    try { await Promise.race([done, dialog]) }
+    finally { delete state.onDialog }
+  }
+
+  /** Waits briefly for a browser dialog of this kind ("dialog" means any), which can open just after what caused it. */
+  async waitForDialog(kind:string = 'dialog'):Promise<Dialog> {
+    const open = () => {
+      const { dialog } = this.browserState
+      return dialog && (kind === 'dialog' || dialog.type() === kind) ? dialog : undefined
+    }
+    for (let waited = 0; !open() && waited < DIALOG_WAIT_MS; waited += 20) await sleep(20)
+    const dialog = open()
+    if (!dialog) throw new Error(`No browser ${kind} is open.`)
+    return dialog
+  }
+
+  /** Answers a dialog, leaving the page free to carry on. */
+  async answerDialog(dialog:Dialog, accept:boolean, promptText?:string) {
+    delete this.browserState.dialog
+    await (accept ? dialog.accept(promptText) : dialog.dismiss())
+  }
+
+  /** The tabs in the order they were opened. */
+  get tabs():Page[] {
+    return this.browserContext.pages()
+  }
+
+  /**
+   * Finds a tab, once the number of tabs has settled: a click can return before the browser has
+   * registered the tab it opened.
+   * @param find Returns the tab, given the tabs in the order they were opened
+   */
+  async findTab(find:(tabs:Page[]) => Page|undefined|Promise<Page|undefined>):Promise<Page|undefined> {
+    let count = this.tabs.length
+    for (let quiet = 0; quiet < TABS_SETTLED_MS; quiet += 10) {
+      await sleep(10)
+      if (this.tabs.length !== count) { count = this.tabs.length; quiet = 0 }
+    }
+    for (let waited = 0; waited < this.worldConfig.defaultTimeout; waited += 20) {
+      const tab = await find(this.tabs)
+      if (tab) return tab
+      await sleep(20)
+    }
+  }
+
+  /** Makes this tab the current identity's page. */
+  async switchToTab(tab:Page) {
+    this.clearRegion()
+    this.browserState.page = tab
+    await tab.bringToFront()
+    await tab.waitForLoadState()
+  }
+
+  /** Sets the network to "online", "offline", or "slow", which delays every request. */
+  async setNetworkStatus(status:'online'|'offline'|'slow') {
+    const state = this.browserState
+    const context = state.context
+    if (state.networkRoute) await context.unroute('**/*', state.networkRoute)
+    delete state.networkRoute
+    await context.setOffline(status === 'offline')
+    // A route that's already set up answers requests in Chromium even while offline, so requests are blocked here
+    // too. Routes run newest first, so this comes before any that were set up earlier.
+    if (status === 'offline') state.networkRoute = (route) => route.abort('internetdisconnected')
+    if (status === 'slow') state.networkRoute = async (route) => { await sleep(SLOW_NETWORK_MS); await route.fallback() }
+    if (state.networkRoute) await context.route('**/*', state.networkRoute)
+  }
+
+  /** A download with this file name, waiting briefly for one that's just been started. */
+  async waitForDownload(name:string):Promise<Download> {
+    const find = () => this.browserState.downloads.find(d => d.suggestedFilename() === name)
+    try { await this.expect.poll(() => !!find()).toBe(true) }
+    catch(e) {
+      const made = this.browserState.downloads.map(d => d.suggestedFilename()).join(', ') || 'none'
+      throw new Error(`Expected "${name}" to be downloaded within ${this.worldConfig.defaultTimeout}ms. Downloaded: ${made}`)
+    }
+    return find()!
+  }
+
+  /** Fails if a file with this name has been downloaded, allowing a moment for one that has just been started. */
+  async expectNoDownload(name:string) {
+    await this.fullPage.waitForTimeout(QUIET_MS)
+    if (this.browserState.downloads.some(d => d.suggestedFilename() === name)) throw new Error(`Expected "${name}" not to be downloaded, but it was.`)
   }
 
   async setIdentity(name:string) {
@@ -608,24 +772,47 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
 
   /**
     * Gets a locator based on a certain logic
-    * @example getLocator(page, 'Cancel', 'button') => page.getByRole('button', { name: 'Cancel' })
-    * @example getLocator(page, 'Search', 'input') => page.getByLabel('Search').or(page.getByPlaceholder('Search'))
+    * @example getLocator(page, 'Cancel', 'button') => the button whose accessible name or text contains "Cancel"
+    * @example getLocator(page, 'Search', 'input') => the form control with that label or placeholder
+    * @example getLocator(page, 'Logo', 'image') => the img role, because "img" is so unlike what people say
+    * @example getLocator(page, 'Embed', 'iframe') => the iframe with that title or label; also "video" and "audio"
     * @example getLocator(page, 'ul.fourteen-points li', 'element', 'Open covenants of peace') => page.locator('ul.fourteen-points li').filter({ hasText: 'Open covenants of peace' })
     *
     * @param el The locator or page inside which to get a new locator
-    * @param identifier The value, label, placeholder, or css selector, depending on role
-    * @param role An ARIA role, "input", or "element"
+    * @param identifier The name, label, placeholder, or css selector, depending on role
+    * @param role An ARIA role, "input", "image", "iframe", "video", "audio", or "element"
     * @param text Optional text to match inside the locator
-    * @returns Promise<void>
+    * @param includeHidden Whether to find elements that are hidden from the accessibility tree
     */
-  getLocator(el:Locator|Page, identifier:string, role:AriaRoleExtended|string, text:string|null=null) {
-    let locator:Locator
-    if (!isAriaRoleExtended(role)) throw new Error(`Invalid ARIA role: ${role}`)
-    if (role === 'element') locator = el.locator(identifier)
-    else if (role === 'input') locator = el.getByLabel(identifier).or(el.getByPlaceholder(identifier))
-    else locator = el.getByRole(role, { name: identifier })
-    if (text && role !== 'input') return locator.filter({ hasText: text })
-    return locator
+  getLocator(el:Locator|Page, identifier:string, role:ElementWord|string, text:string|null=null, { includeHidden = false }:{ includeHidden?:boolean } = {}) {
+    const { partial } = this.locatorsFor(el, identifier, role, includeHidden)
+    return text && role !== 'input' ? partial.filter({ hasText: text }) : partial
+  }
+
+  /** The locators for an element that match its name partially and exactly. */
+  private locatorsFor(el:Locator|Page, identifier:string, word:ElementWord|string, includeHidden:boolean):{ partial:Locator, exact:Locator } {
+    if (!isElementWord(word)) throw new Error(`Invalid ARIA role: ${word}`)
+    const quoted = JSON.stringify(identifier)
+    if (word === 'element') {
+      const locator = el.locator(identifier)
+      return { partial: locator, exact: locator }
+    }
+    if (word === 'input') {
+      const controls = el.locator(FORM_CONTROLS)
+      const by = (exact:boolean) => el.getByLabel(identifier, { exact }).or(el.getByPlaceholder(identifier, { exact })).or(el.locator(`[aria-placeholder=${quoted}]`)).and(controls)
+      return { partial: by(false), exact: by(true) }
+    }
+    if (word === 'iframe' || word === 'video' || word === 'audio') {
+      const by = (exact:boolean) => el.locator(word).and(el.locator(`[title${exact ? '' : '*'}=${quoted} i],[aria-label${exact ? '' : '*'}=${quoted} i]`))
+      return { partial: by(false), exact: by(true) }
+    }
+    const role = (options:Record<string,any> = {}) => el.getByRole((word === 'image' ? 'img' : word) as any, { includeHidden, ...options })
+    return {
+      // Names also match visible text, because some roles can't be named by their content. Playwright doesn't name
+      // <progress> or <meter> from their <label>, so labels are looked up as well.
+      partial: role({ name: identifier }).or(role().filter({ hasText: identifier })).or(role().and(el.getByLabel(identifier))),
+      exact: role({ name: identifier, exact: true }).or(role().filter({ hasText: new RegExp(`^\\s*${escapeRegExp(identifier)}\\s*$`, 'i') })),
+    }
   }
 
   /** " in <region>" while a region is set, for error messages. */
@@ -639,20 +826,21 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     * `getTarget(page, 'Save', 'button')` is the "Save" button, even if there is a "Save draft" button.
     * Elements that only match partially are found exactly as `getLocator` finds them.
     *
-    * @param wait For actions: first wait (up to the action timeout) until something matches,
-    *   so that an exact match can win. For assertions, use `{ wait: false }`; the assertion waits itself.
+    * @param wait For actions: first wait (up to the action timeout) until something matches, so that an exact
+    *   match can win, and fail if nothing does. With 'try', it doesn't fail: use that for checking that something is
+    *   there, so that the assertion's own message is the one reported. For checking that something isn't there, use
+    *   `false`, so that passing doesn't take the whole timeout.
+    * @param includeHidden Whether to find elements that are hidden from the accessibility tree
     */
-  async getTarget(el:Locator|Page, identifier:string, role:AriaRoleExtended|string, text:string|null = null, { wait = true }:{ wait?:boolean } = {}):Promise<Locator> {
-    const partial = this.getLocator(el, identifier, role, text)
-    let exact:Locator
+  async getTarget(el:Locator|Page, identifier:string, role:ElementWord|string, text:string|null = null, { wait = true, includeHidden = false }:{ wait?:boolean|'try', includeHidden?:boolean } = {}):Promise<Locator> {
+    let { partial, exact } = this.locatorsFor(el, identifier, role, includeHidden)
     if (role === 'element') {
       if (!text) return partial // a CSS selector has nothing to match exactly
       exact = el.locator(identifier).filter({ hasText: new RegExp(`^\\s*${escapeRegExp(text)}\\s*$`) })
     }
-    else if (role === 'input') exact = el.getByLabel(identifier, { exact: true }).or(el.getByPlaceholder(identifier, { exact: true }))
-    else {
-      exact = el.getByRole(role as any, { name: identifier, exact: true })
-      if (text) exact = exact.filter({ hasText: text })
+    if (text && role !== 'input') {
+      partial = partial.filter({ hasText: text })
+      if (role !== 'element') exact = exact.filter({ hasText: text })
     }
     if (wait) {
       const timeout = this.worldConfig.actionTimeout || this.worldConfig.defaultTimeout
@@ -662,10 +850,60 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       catch(e) {
         // Nothing matched within the action timeout, so the action would fail too; failing
         // here (instead of letting the action wait again) keeps the step within its timeout.
-        throw playwrightError(`Timeout ${timeout}ms exceeded waiting for ${partial}${this.inRegion}`, e)
+        if (wait !== 'try') throw playwrightError(`Timeout ${timeout}ms exceeded waiting for ${partial}${this.inRegion}`, e)
       }
     }
     return (await exact.count()) > 0 ? exact : partial
+  }
+
+  /** Gets a locator for a {namedElement}. See `getTarget`. */
+  getNamed(named:NamedElement, options:{ wait?:boolean|'try', includeHidden?:boolean } = {}):Promise<Locator> {
+    return this.getTarget(this.page, named.name, named.word, null, options)
+  }
+
+  /** Picks from a locator's matches by an {ordinal}: "first", "last", "2nd". */
+  nth(locator:Locator, ordinal:string):Locator {
+    if (ordinal === 'first') return locator.first()
+    if (ordinal === 'last') return locator.last()
+    return locator.nth(parseInt(ordinal) - 1)
+  }
+
+  /**
+   * Expects a {namedElement} to have a property from the grammar's {elementProperty}, or not to.
+   * @param ordinal Which of the matches to check, such as "2nd"
+   */
+  async expectProperty(named:NamedElement, property:string, should:boolean = true, ordinal?:string) {
+    let locator = await this.getNamed(named, { wait: 'try', includeHidden: propertyIncludesHidden(property) })
+    if (ordinal) locator = this.nth(locator, ordinal)
+    await expectProperty(this, locator, property, should)
+  }
+
+  /**
+   * Expects a string to compare as the grammar's {compareText} says, retrying until it does.
+   * @param get Gets the string
+   * @param how "be", "contain", "start with", or "end with"
+   * @param description What the string is, for the error message
+   */
+  async expectComparison(get:() => Promise<string|null>|string|null, how:string, expected:string, should:boolean = true, description:string = 'the text') {
+    const compare = (actual:string) => how === 'be' ? actual === expected
+      : how === 'contain' ? actual.includes(expected)
+      : how === 'start with' ? actual.startsWith(expected)
+      : actual.endsWith(expected)
+    let actual:string|null = null
+    try {
+      await this.expect.poll(async () => {
+        actual = await get()
+        return actual !== null && compare(actual)
+      }).toBe(should)
+    }
+    catch(e) {
+      throw playwrightError(`Expected ${description} ${should ? '' : 'not '}to ${how} "${expected}", but it was ${JSON.stringify(actual)}${this.inRegion}.`, e)
+    }
+  }
+
+  /** What an element's text is for comparing: the value of a form control, and the text of anything else. */
+  readText(locator:Locator):Promise<string> {
+    return locator.evaluate((el:any) => String(['INPUT', 'TEXTAREA', 'SELECT', 'PROGRESS', 'METER'].includes(el.tagName) ? el.value : el.getAttribute('aria-valuenow') ?? el.textContent).trim())
   }
 
   /**
@@ -730,14 +968,40 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       let values = value.split(/\s*(?<!\\),\s*/).map((v:string) => v.replace(/\\,/g, ','))
       await locator.selectOption(values)
     }
-    else if (type === 'checkbox' || type === 'radio' || role === 'checkbox') {
+    else if (type === 'checkbox' || type === 'radio' || role === 'checkbox' || role === 'switch' || role === 'radio') {
       let check = !( ['false','no','off','unchecked','','null','undefined','0'].includes(value.toString().toLowerCase()) )
       if (check) await locator.check()
       else await locator.uncheck()
     }
+    else if (role === 'combobox') {
+      await locator.click()
+      await this.page.getByRole('option', { name: value }).first().click()
+    }
+    else if (role === 'listbox') {
+      await locator.getByRole('option', { name: value }).click()
+    }
+    else if (role === 'radiogroup' || role === 'group' || tag === 'fieldset') {
+      await locator.getByRole('radio', { name: value }).check()
+    }
     else {
       await locator.fill(value)
     }
+  }
+
+  /** Selects everything inside an element, or in a field, without needing it to be focusable. */
+  async selectContents(locator:Locator) {
+    await locator.evaluate((el:any) => {
+      if (el.select) {
+        el.focus()
+        el.select()
+        return
+      }
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const selection = getSelection()!
+      selection.removeAllRanges()
+      selection.addRange(range)
+    })
   }
 
   /**
@@ -839,11 +1103,11 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     return opts
   }
 
-  async screenshot(opts?:{name?:string,locator?:any}):Promise<Buffer> {
+  async screenshot(opts?:{name?:string,locator?:any,fullPage?:boolean}):Promise<Buffer> {
     let explodedTags = this.info.explodedIdx ? `_(${this.info.tags.join(',')})` : ''
     let path = opts?.name ? this.fullPath(`${this.screenshotDir}/${opts.name}${explodedTags}.png`) : this.screenshotPath
     let locator = opts?.locator ?? this.page
-    return await locator.screenshot({ path, ...this.screenshotOptions })
+    return await locator.screenshot({ path, ...(opts?.fullPage ? { fullPage: true } : {}), ...this.screenshotOptions })
   }
 
   async expectScreenshotMatch(locator:Locator|Page, screenshotNameOrPath:string, options?:Partial<ScreenshotComparisonOptions>):Promise<void> {
@@ -926,12 +1190,24 @@ function getDimensions(size:string) {
   return {width,height}
 }
 
+// Every other step would hang while a browser dialog is open, so they fail straight away instead.
+BeforeStep(async (world:PlaywrightWorld) => {
+  if (!world.identities.has(world.identity)) return
+  const dialog = world.browserState?.dialog
+  if (dialog && !/\bbrowser (?:dialog|alert|confirm|prompt|beforeunload)\b/.test(world.info.step ?? '')) {
+    throw new Error(`A browser ${dialog.type()} is open ("${dialog.message()}"). Accept or dismiss it first.`)
+  }
+})
+
 After({
   f: async (world:PlaywrightWorld) => {
+    const open = [...world.identities.values()].map(state => state.dialog).find(Boolean)
     for (let identity of world.identities.keys()) {
       await world.identities.get(identity)!.context.close()
     }
     await world.close()
+    // A dialog nobody expected shouldn't go unnoticed, unless the scenario has already failed.
+    if (open && !world.info.errors.length) throw new Error(`A browser ${open.type()} was left open ("${open.message()}").`)
   },
   weight: 99,
 })

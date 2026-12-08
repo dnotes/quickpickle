@@ -62,9 +62,8 @@ import '@quickpickle/playwright/world'
 
 ### Using the provided step definitions
 
-@quickpickle/playwright provides a wide range of step definitions for common actions and assertions
-related to UI testing in a browser context. These step definitions are available in the following
-files, which can also be imported in your setup files:
+@quickpickle/playwright provides step definitions for testing the UI of any web application. These
+are available in the following files, which can also be imported in your setup files:
 
 ```ts
 // tests/tests.steps.ts
@@ -72,9 +71,28 @@ import '@quickpickle/playwright/actions'
 import '@quickpickle/playwright/outcomes'
 ```
 
-Note that these step definitions are NOT STABLE, and this is the primary reason this package
-has not achieved a full release. What we want is to define a set of step definitions that can
-be used across all projects for UI testing, and we're probably not really close.
+The steps implement [@quickpickle/web-spec](../web-spec), an executable specification of a shared
+language for web UI testing, and pass all of its examples in Chromium. Its
+[grammar](../web-spec/GRAMMAR.md) lists every sentence, and its [glossary](../web-spec/GLOSSARY.md)
+defines every word. Most sentences describe an element with its name and a word:
+
+```gherkin
+When I enter "Ada" in the "Name" input
+And I click the "Save" button
+Then the "Saved" alert should be visible
+And the 2nd "Item" row should contain "Ada"
+And the title should start with "Welcome"
+And the "Save" button should not be disabled
+```
+
+The word is an ARIA role, `image`, `input` (any form control, by its label or placeholder), `iframe`,
+`video`, `audio`, or `element`, for which the name is a CSS selector. Anything else is an error when the step runs.
+
+The library also has two kinds of steps that the spec doesn't have yet: identities (`Given I am a user "Ada"`),
+and comparing an unnamed screenshot with one from an earlier run (`Then the screenshot should match`). Every step
+has a negative priority, so a step with the same shape in your own project takes over.
+
+Upgrading from 1.x? See [Migrating to 2.0](#migrating-to-20).
 
 ### Extending the PlaywrightWorld constructor
 
@@ -230,12 +248,12 @@ URL are not. Regions can be nested, belong to the current identity, and stay unt
 often change the page without navigating). Use `world.fullPage` for the real, unscoped page.
 
 For a single step, the most common steps can also name the region inline:
-`I click the "Save" button in the "Shipping" region`, `for "Name" in the "Shipping" region I enter "Ada"`,
-`I should (not) see "Address" in the "Billing" region` and `I should (not) see a "Home" link in the "Card" article`.
+`I click the "Save" button in the "Shipping" region`, `I enter "Ada" in the "Name" input in the "Shipping" region`,
+`"Address" should (not) be in the "Billing" region` and `the "Home" link should (not) be in the "Card" article`.
 
 ### How elements are matched
 
-Text, accessible names (`the "Save" button`), labels and placeholders (`for "Name" I enter "Ada"`)
+Text, accessible names (`the "Save" button`), labels and placeholders (`the "Name" input`)
 match partially and case-insensitively, so you don't have to write out a whole heading or message.
 When several elements match and one of them matches exactly, the exact one wins: `the "Save" button`
 is the "Save" button even when there is also a "Save draft" button. If two elements match exactly,
@@ -264,8 +282,8 @@ after the step started:
 ```gherkin
 When I click "Save"
 Then a POST request to "**/api/items" should have been made
-And a request to "**/api/items" should have returned status 201
-When I wait for the request to "/api/items" to finish
+And a request to "**/api/items" should have returned 201
+When I wait for a request to "/api/items"
 ```
 
 URL patterns are globs if they contain `*` (`**` matches anything, `*` anything but `/`),
@@ -273,7 +291,7 @@ and otherwise match any part of the URL. Custom steps can use `world.waitForRequ
 
 ### Copy and paste
 
-`I select all (the text)( in the "Name" textbox)`, `I copy`, `I paste`, `the clipboard contains "…"`
+`I select all( in the "Name" textbox)`, `I copy the selection`, `I paste from the clipboard`, `the clipboard contains "…"`
 and `the clipboard should contain "…"` use the real keyboard shortcuts and clipboard. They are
 only supported in Chromium, which is the only browser where Playwright can grant clipboard
 permissions; tag those scenarios `@chromium`.
@@ -301,3 +319,60 @@ See [quickpickle's release.yml Github action] for example.
 [QuickPickle]: https://github.com/dnotes/quickpickle
 [Playwright]: https://github.com/microsoft/playwright
 [quickpickle's release.yml Github action]: https://github.com/dnotes/quickpickle/blob/main/.github/workflows/release.yml
+
+## Migrating to 2.0
+
+2.0 replaces the step definitions with those of [@quickpickle/web-spec](../web-spec), where there's one way to say
+anything. Identities haven't changed, and neither have the world's options. Run your scenarios, because any step
+that has gone is reported as undefined, along with its location.
+
+| 1.x | 2.0 |
+|---|---|
+| `I am on "/x"`, `I visit "/x"`, `I navigate to "/x"` | `I go to "/x"` |
+| `I am on the front page` | `I go to the home page` |
+| `I load the file "x"` | `I load the "x" file` |
+| `I click on "x"`, `I tap "x"`, `I press the "x" button` | `I click "x"`, `I click the "x" button` |
+| `I double click "x"` | `I double-click "x"` |
+| `I focus "x"`, `I activate the "x" link` | `I focus the "x" link` |
+| `for "Name" I enter "x"`, `for "Name" I fill in "x"`, `for "Name" I select "x"` | `I enter "x" in the "Name" input` |
+| `for the "Name" textbox I type "x"` | `I type "x" in the "Name" textbox` |
+| `for "Name" in the "Card" article I enter "x"` | `I enter "x" in the "Name" input in the "Card" article` |
+| `I fill in the following fields:` | `I enter the following:`, with a word in each row: `\| Name \| input \| Ada \|` |
+| `I check "x"`, `I uncheck "x"` | `I check the "x" input`, `I uncheck the "x" input` |
+| `I type the following keys: Tab Tab` | `I press Tab Tab` |
+| `the value of "x" should be "y"` | `the "x" input should be "y"` |
+| `the value of the "x" textbox should include "y"` | `the "x" textbox should contain "y"` |
+| `the text "x" should be visible` | `"x" should be on the page`, or `I should see "x"` |
+| `I should see "x" in the "y" region` | `"x" should be in the "y" region` |
+| `I should see a "x" link in the "y" article` | `the "x" link should be in the "y" article` |
+| `I should see an "li" element with the text "x"` | `"x" should be in an "li" element` |
+| `the "x" link should be blurred` | `the "x" link should be unfocused` |
+| `the "x" link should be invisible` | `the "x" link should be hidden` |
+| `the "x" link should be inside the viewport` | `the "x" link should be in the viewport` |
+| `the meta tag "x" should be "y"`, `the metatag "x" should be "y"` | `the "x" metatag should be "y"` |
+| `the "title" metatag should be "x"` | `the title should be "x"` |
+| `the browser should be "x"` | Unchanged |
+| `the user agent should be "chromium"` | `the browser should be "chromium"` |
+| `the user agent string should contain "x"` | `the user agent should contain "x"` |
+| `I take a screenshot named "x"` | `I take a "x" screenshot` |
+| `the screenshot "x" should match` | `the "x" screenshot should match` |
+| `the screenshot "x" of the "y" link should match` | `the "x" screenshot of the "y" link should match` |
+| `a request to "x" should have returned status 200` | `a request to "x" should have returned 200` |
+| `I wait for the request to "x" to finish` | `I wait for a request to "x"` |
+| `I wait for 100ms`, `I wait 1 second` | `I wait 100ms`, `I wait 1000ms` |
+| `I select all the text in the "x" textbox` | `I select all in the "x" textbox` |
+| `I copy`, `I paste` | `I copy the selection`, `I paste from the clipboard` |
+| `the browser size is set to 200 x 800` | `the browser size is 200 x 800` |
+
+Some things behave differently:
+
+- **Browser dialogs stay open** until a step answers them, with `I accept the browser confirm` or similar, where before
+  Playwright dismissed them by itself. Any other step fails while one is open, and so does a scenario that ends with one still open.
+  If your own `page.on('dialog')` listener answers them, remove it or use these steps.
+- **`should be hidden` passes for something that isn't there.** To say an element is there but hidden, use
+  `a hidden "x" button should exist`.
+- **Names also match visible text,** for every role, so `the "Saved" alert` finds an alert by its text.
+- **The `input` word only finds form controls.** A button or link with that label used to match too.
+- **`I go to` can go from the current page.** An address like `#faq` or `next` goes from the page you're on, while `/x` still goes from `host`.
+- **The word has to be one the library knows,** which now also includes `image`, `iframe`, `video`, `audio`, and ARIA 1.2 roles like `paragraph` and `meter`.
+- **`world.recordNetwork`** records every tab, and `world.network` covers them all.

@@ -1,282 +1,125 @@
 import { withStepStyle } from "quickpickle";
-import type { PlaywrightWorld } from "./PlaywrightWorld";
-import type { Locator, Page } from '@playwright/test'
+import { promises as fs } from 'node:fs';
+import type { Locator } from 'playwright';
+import { isElementWord, type NamedElement, type PlaywrightWorld } from "./PlaywrightWorld";
+import './parameterTypes'
 import './snapshotMatcher'
 import { AxeBuilder } from '@axe-core/playwright'
 
 // Always called world-first, whatever the project's stepStyle
 const { Then } = withStepStyle('world')
 
-// ================
-// Text on page
+/** How long to look for something before saying it's there, and not at all before saying it isn't. */
+const waitFor = (should:boolean) => should ? 'try' as const : false
 
-Then('I should see {string}( on the page)', async function (world:PlaywrightWorld, text) {
-  await world.expectText(world.page, text)
-}, -10)
-Then('I should not/NOT see {string}( on the page)', async function (world:PlaywrightWorld, text) {
-  await world.expectText(world.page, text, false)
-}, -10)
-Then('the text {string} should be visible( on the page)', async function (world:PlaywrightWorld, text) {
-  await world.expectText(world.page, text)
-}, -10)
-Then('the text {string} should not/NOT be visible( on the page)', async function (world:PlaywrightWorld, text) {
-  await world.expectText(world.page, text, false)
-}, -10)
+async function expectExists(world:PlaywrightWorld, locator:Locator, should:boolean) {
+  if (should) await world.expect(locator.first()).toBeAttached()
+  else await world.expect(locator).toHaveCount(0)
+}
 
 // ================
-// Inside a region of the page
+// Elements and text on the page
+//
+// "I should see" is an exact duplicate of "should be on the page", kept because it's so familiar.
+// Neither promises a person could see it: it can be faded out, off-screen or covered.
 
-Then('I should see {string} in the {string} {word}', async function (world:PlaywrightWorld, text, regionIdentifier, regionRole) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), () => world.expectText(world.page, text))
+Then('{string} {should} be on the page', async function (world:PlaywrightWorld, text, should) {
+  await world.expectText(world.page, text, should)
 }, -10)
-Then('I should not/NOT see {string} in the {string} {word}', async function (world:PlaywrightWorld, text, regionIdentifier, regionRole) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), () => world.expectText(world.page, text, false))
+Then('I {should} see {string}', async function (world:PlaywrightWorld, should, text) {
+  await world.expectText(world.page, text, should)
 }, -10)
-Then('I should see a/an/the {string} {word} in the {string} {word}', async function (world:PlaywrightWorld, identifier, role, regionIdentifier, regionRole) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
-    await world.expectElement(await world.getTarget(world.page, identifier, role, null, { wait: false }))
+const onThePage = async function (world:PlaywrightWorld, named:NamedElement, should:boolean) {
+  await world.expectElement(await world.getNamed(named, { wait: waitFor(should), includeHidden: true }), should)
+}
+Then('a/an/the {namedElement} {should} be on the page', onThePage, -10)
+Then('I {should} see a/an/the {namedElement}', async function (world:PlaywrightWorld, should, named:NamedElement) {
+  await onThePage(world, named, should)
+}, -10)
+Then('{string} {should} be in/on a/an/the {namedElement}', async function (world:PlaywrightWorld, text, should, region:NamedElement) {
+  await world.withRegion(...await world.findRegion(region.name, region.word), () => world.expectText(world.page, text, should))
+}, -10)
+Then('a/an/the {namedElement} {should} be in/on a/an/the {namedElement}', async function (world:PlaywrightWorld, named:NamedElement, should, region:NamedElement) {
+  await world.withRegion(...await world.findRegion(region.name, region.word), async () => {
+    await world.expectElement(await world.getNamed(named, { wait: waitFor(should), includeHidden: true }), should)
   })
 }, -10)
-Then('I should not/NOT see a/an/the {string} {word} in the {string} {word}', async function (world:PlaywrightWorld, identifier, role, regionIdentifier, regionRole) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
-    await world.expectElement(await world.getTarget(world.page, identifier, role, null, { wait: false }), false)
-  })
+Then('a/an/the {namedElement} {should} exist', async function (world:PlaywrightWorld, named:NamedElement, should) {
+  await expectExists(world, await world.getNamed(named, { wait: waitFor(should), includeHidden: true }), should)
+}, -10)
+Then('a/an/the hidden {namedElement} {should} exist', async function (world:PlaywrightWorld, named:NamedElement, should) {
+  await world.expectElement(await world.getNamed(named, { wait: waitFor(should), includeHidden: true }), should, false)
+}, -10)
+Then('a/an/the {namedElement} {should} be {elementProperty}', async function (world:PlaywrightWorld, named:NamedElement, should, property) {
+  await world.expectProperty(named, property, should)
+}, -10)
+Then('a/an/the {namedElement} {should} {compareText} {string}', async function (world:PlaywrightWorld, named:NamedElement, should, how, expected) {
+  const locator = await world.getNamed(named, { wait: 'try' })
+  await world.expect(locator.first()).toBeAttached()
+  await world.expectComparison(() => world.readText(locator), how, expected, should, `the "${named.name}" ${named.word}`)
 }, -10)
 
 // ================
-// Elements on page
-Then('I should see a/an/the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expectElement(locator)
+// Count and position
+
+/** "3 "Save" buttons": the word is plural here, unless it already ends in s, like "status". */
+function singular(word:string) {
+  return [word, word.replace(/es$/, '')].find(isElementWord) ?? word.replace(/s$/, '')
+}
+
+Then('{int} {namedElement} {should} exist', async function (world:PlaywrightWorld, count, named:NamedElement, should) {
+  const locator = await world.getNamed({ ...named, word: singular(named.word) }, { wait: 'try', includeHidden: true })
+  if (should) await world.expect(locator).toHaveCount(count)
+  else await world.expect(locator).not.toHaveCount(count)
 }, -10)
-Then('I should not/NOT see a/an/the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expectElement(locator, false)
+Then('the {ordinal} {namedElement} {should} exist', async function (world:PlaywrightWorld, ordinal, named:NamedElement, should) {
+  const locator = world.nth(await world.getNamed(named, { wait: 'try', includeHidden: true }), ordinal)
+  if (should) await world.expect(locator).toBeAttached()
+  else await world.expect(locator).toHaveCount(0)
 }, -10)
-Then('I should see a/an/the {string} (element )with (the )(text ){string}', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expectElement(locator)
+Then('the {ordinal} {namedElement} {should} be {elementProperty}', async function (world:PlaywrightWorld, ordinal, named:NamedElement, should, property) {
+  await world.expectProperty(named, property, should, ordinal)
 }, -10)
-Then('I should not/NOT see a/an/the {string} (element )with (the )(text ){string}', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expectElement(locator, false)
+Then('the {ordinal} {namedElement} {should} {compareText} {string}', async function (world:PlaywrightWorld, ordinal, named:NamedElement, should, how, expected) {
+  const locator = world.nth(await world.getNamed(named, { wait: 'try' }), ordinal)
+  await world.expectComparison(() => world.readText(locator), how, expected, should, `the ${ordinal} "${named.name}" ${named.word}`)
 }, -10)
 
 // ================
-// Element state
-Then('a/an/the {string} {word} should be visible/hidden/invisible', async function (world:PlaywrightWorld, identifier, role) {
-  let state = world.info.step?.match(/(\w+)$/)![0]
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expectElement(locator, true, state === 'visible')
+// Attributes and classes
+
+Then('a/an/the {namedElement} {should} have the {string} attribute', async function (world:PlaywrightWorld, named:NamedElement, should, attribute) {
+  const locator = await world.getNamed(named, { wait: 'try' })
+  if (should) await world.expect(locator).toHaveAttribute(attribute)
+  else await world.expect(locator).not.toHaveAttribute(attribute)
 }, -10)
-Then('a/an/the {string} (element )with (the )(text ){string} should be visible/hidden/invisible', async function (world:PlaywrightWorld, identifier, text) {
-  let state = world.info.step?.match(/(\w+)$/)![0]
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expectElement(locator, true, state === 'visible')
+Then('the {string} attribute of a/an/the {namedElement} {should} {compareText} {string}', async function (world:PlaywrightWorld, attribute, named:NamedElement, should, how, expected) {
+  const locator = await world.getNamed(named, { wait: 'try' })
+  await world.expectComparison(() => locator.getAttribute(attribute), how, expected, should, `the "${attribute}" attribute of the "${named.name}" ${named.word}`)
 }, -10)
-Then('a/an/the {string} {word} should be attached/detatched', async function (world:PlaywrightWorld, identifier, role) {
-  let state = world.info.step?.match(/(\w)$/)![0] as 'attached'|'detached'
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await locator.waitFor({ state })
-}, -10)
-Then('a/an/the {string} (element )with (the )(text ){string} should be attached/detatched', async function (world:PlaywrightWorld, identifier, text) {
-  let state = world.info.step?.match(/(\w)$/)![0] as 'attached'|'detached'
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await locator.waitFor({ state })
+Then('a/an/the {namedElement} {should} have the {string} class', async function (world:PlaywrightWorld, named:NamedElement, should, name) {
+  const locator = await world.getNamed(named, { wait: 'try' })
+  if (should) await world.expect(locator).toContainClass(name)
+  else await world.expect(locator).not.toContainClass(name)
 }, -10)
 
-// disabled / enabled
-Then('a/an/the {string} {word} should be disabled', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expect(locator).toBeDisabled()
-}, -10)
-Then('a/an/the {string} {word} should be enabled', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expect(locator).toBeEnabled()
-}, -10)
-Then('a/an/the {string} (element )with (the )(text ){string} should be disabled', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expect(locator).toBeDisabled()
-}, -10)
-Then('a/an/the {string} (element )with (the )(text ){string} should be enabled', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expect(locator).toBeEnabled()
-}, -10)
+// ================
+// Page and browser
 
-// checked / unchecked
-Then('a/an/the {string} {word} should be checked', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expect(locator).toBeChecked()
+Then('the {pageProperty} {should} {compareText} {string}', async function (world:PlaywrightWorld, property, should, how, expected) {
+  await world.expectComparison(() => property === 'url' ? world.fullPage.url() : world.fullPage.title(), how, expected, should, `the ${property}`)
 }, -10)
-Then('a/an/the {string} {word} should be unchecked', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expect(locator).not.toBeChecked()
+Then('the {browserProperty} {should} {compareText} {string}', async function (world:PlaywrightWorld, property, should, how, expected) {
+  const get = () => property === 'browser' ? world.browser.browserType().name() : world.fullPage.evaluate(() => navigator.userAgent)
+  await world.expectComparison(get, how, expected, should, `the ${property}`)
 }, -10)
-Then('a/an/the {string} (element )with (the )(text ){string} should be checked', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expect(locator).toBeChecked()
-}, -10)
-Then('a/an/the {string} (element )with (the )(text ){string} should be unchecked', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expect(locator).not.toBeChecked()
-}, -10)
-
-// focused / unfocused
-Then('a/an/the {string} {word} should be focused/active', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expect(locator).toBeFocused()
-}, -10)
-Then('a/an/the {string} {word} should be unfocused/blurred', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expect(locator).not.toBeFocused()
-}, -10)
-Then('a/an/the {string} (element )with (the )(text ){string} should be focused/active', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expect(locator).toBeFocused()
-}, -10)
-Then('a/an/the {string} (element )with (the )(text ){string} should be unfocused/blurred', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expect(locator).not.toBeFocused()
-}, -10)
-
-// in viewport / out of viewport
-Then('a/an/the {string} {word} should be in(side) (of )the viewport', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expect(locator).toBeInViewport()
-}, -10)
-Then('a/an/the {string} {word} should be out(side) (of )the viewport', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expect(locator).not.toBeInViewport()
-}, -10)
-Then('a/an/the {string} (element )with (the )(text ){string} should be in(side) (of )the viewport', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expect(locator).toBeInViewport()
-}, -10)
-Then('a/an/the {string} (element )with (the )(text ){string} should be out(side) (of )the viewport', async function (world:PlaywrightWorld, identifier, text) {
-  let locator = await world.getTarget(world.page, identifier, 'element' as any, text, { wait: false })
-  await world.expect(locator).not.toBeInViewport()
-}, -10)
-
-
-// Values
-Then('a/an/the (value of ){string} should contain/include/be/equal {string}', async function (world:PlaywrightWorld, identifier, expected) {
-  let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
-  let locator = await world.getTarget(world.page, identifier, 'input', null, { wait: false })
-  if (exact) await world.expect(locator).toHaveValue(expected)
-  else {
-    let actual = await locator.inputValue()
-    await world.expect(actual).toContain(expected)
-  }
-}, -10)
-Then('a/an/the (value of )(the ){string} {word} should contain/include/be/equal {string}', async function (world:PlaywrightWorld, identifier, role, expected) {
-  let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
-  if (role === 'metatag') await world.expectMetatag(world.fullPage, identifier, expected, exact)
-  else {
-    let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-    if (exact) await world.expect(locator).toHaveValue(expected)
-    else {
-      let actual = await locator.inputValue()
-      await world.expect(actual).toContain(expected)
-    }
-  }
-}, -10)
-
-Then('a/an/the (value of )(the ){string} should not/NOT contain/include/be/equal {string}', async function (world:PlaywrightWorld, identifier, expected) {
-  let exact = world.info.step?.match(/ should (?:not|NOT) (?:be|equal) ['"]/) ? true : false
-  let locator = await world.getTarget(world.page, identifier, 'input', null, { wait: false })
-  if (exact) await world.expect(locator).not.toHaveValue(expected)
-  else {
-    let actual = await locator.inputValue()
-    await world.expect(actual).not.toContain(expected)
-  }
-}, -10)
-Then('a/an/the (value of )(the ){string} {word} should not/NOT contain/include/be/equal {string}', async function (world:PlaywrightWorld, identifier, role, expected) {
-  let exact = world.info.step?.match(/ should (?:not|NOT) (?:be|equal) ['"]/) ? true : false
-  if (role === 'metatag') await world.expectMetatag(world.fullPage, identifier, expected, exact, false)
-  else {
-    let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-    if (exact) await world.expect(locator).not.toHaveValue(expected)
-    else {
-      let actual = await locator.inputValue()
-      await world.expect(actual).not.toContain(expected)
-    }
-  }
-}, -10)
-
-// Metatags
-Then('the meta( )tag {string} should contain/include/be/equal {string}', async function (world:PlaywrightWorld, name, expected) {
-  let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
-  await world.expectMetatag(world.fullPage, name, expected, exact)
+// This outranks the step for comparing any {namedElement}, which also matches it.
+Then('the {string} metatag {should} {compareText} {string}', async function (world:PlaywrightWorld, name, should, how, expected) {
+  const quoted = JSON.stringify(name)
+  const locator = world.fullPage.locator(`meta[name=${quoted}],meta[property=${quoted}]`)
+  await world.expect(locator).toHaveCount(1)
+  await world.expectComparison(() => locator.getAttribute('content'), how, expected, should, `the "${name}" metatag`)
 }, -9)
-Then('the meta( )tag {string} should not/NOT contain/include/be/equal {string}', async function (world:PlaywrightWorld, name, expected) {
-  let exact = world.info.step?.match(/ should (?:not|NOT) (?:be|equal) ['"]/) ? true : false
-  await world.expectMetatag(world.fullPage, name, expected, exact, false)
-}, -9)
-Then('the {string} meta( )tag should contain/include/be/equal {string}', async function (world:PlaywrightWorld, name, expected) {
-  let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
-  await world.expectMetatag(world.fullPage, name, expected, exact)
-}, -9)
-Then('the {string} meta( )tag should not/NOT contain/include/be/equal {string}', async function (world:PlaywrightWorld, name, expected) {
-  let exact = world.info.step?.match(/ should (?:not|NOT) (?:be|equal) ['"]/) ? true : false
-  await world.expectMetatag(world.fullPage, name, expected, exact, false)
-}, -9)
-
-// Visual regression testing
-Then('(the )screenshot should match', async function (world:PlaywrightWorld) {
-  await world.expectScreenshotMatch(world.page, world.screenshotPath, { fullPage:true })
-}, -10)
-Then('(the )screenshot {string} should match', async function (world:PlaywrightWorld, name:string) {
-  let explodedTags = world.info.explodedIdx ? `_(${world.info.tags.join(',')})` : ''
-  await world.expectScreenshotMatch(world.page, `${world.screenshotDir}/${name}${explodedTags}.png`, { fullPage:true })
-}, -10)
-Then('(the )screenshot of the {string} {word} should match', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  await world.expectScreenshotMatch(locator, world.screenshotPath)
-}, -10)
-Then('(the )screenshot {string} of the {string} {word} should match', async function (world:PlaywrightWorld, name, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
-  let explodedTags = world.info.explodedIdx ? `_(${world.info.tags.join(',')})` : ''
-  await world.expectScreenshotMatch(locator, `${world.screenshotDir}/${name}${explodedTags}.png`)
-}, -10)
-
-// Browser context
-/** @deprecated this checks the browser type, not the user agent; use "the browser should be" instead */
-Then('the user agent should contain/be {string}', async function (world:PlaywrightWorld, ua) {
-  console.warn(`Deprecated step: "${world.info.step}". It checks the browser type (chromium, firefox or webkit), not the user agent. Use 'the browser should be "${ua}"' instead, or 'the user agent string should contain {string}' to check navigator.userAgent.`)
-  let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
-  if (exact) await world.expect(world.browser.browserType().name()).toBe(ua)
-  else await world.expect(world.browser.browserType().name()).toContain(ua)
-}, -10)
-Then('the browser should be {string}', async function (world:PlaywrightWorld, browserName) {
-  await world.expect(world.browser.browserType().name()).toBe(browserName)
-}, -10)
-Then('the user agent string should (not )contain {string}', async function (world:PlaywrightWorld, expected) {
-  let userAgent = await world.page.evaluate(() => navigator.userAgent)
-  if (world.info.step?.match(/ should not contain /)) await world.expect(userAgent).not.toContain(expected)
-  else await world.expect(userAgent).toContain(expected)
-}, -10)
-Then('the clipboard should contain {string}', async function (world:PlaywrightWorld, expected) {
-  let clipboard = await world.clipboard()
-  await world.expect.poll(() => clipboard.read()).toContain(expected)
-}, -10)
-// Network requests
-Then('a request to {string} should have been made', async function (world:PlaywrightWorld, url) {
-  await world.waitForRequest(url)
-}, -10)
-Then('a GET/POST/PUT/PATCH/DELETE request to {string} should have been made', async function (world:PlaywrightWorld, url) {
-  let method = world.info.step!.match(/ (GET|POST|PUT|PATCH|DELETE) request /)![1]
-  await world.waitForRequest(url, { method })
-}, -10)
-Then('a request to {string} should have returned (status ){int}', async function (world:PlaywrightWorld, url, status) {
-  await world.waitForRequest(url, { status })
-}, -10)
-Then('the url should contain/include/be/equal {string}', async function (world:PlaywrightWorld, url) {
-  let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false
-  if (exact) await world.expect(world.page.url()).toBe(url)
-  else await world.expect(world.page.url()).toContain(url)
-}, -10)
-
-// Accessibility testing
 Then('all accessibility tests should pass', async function (world:PlaywrightWorld) {
   let axeBuilder = new AxeBuilder({ page: world.fullPage })
   if (world.worldConfig.accessibilityExcludes) {
@@ -296,4 +139,87 @@ Then('all accessibility tests should pass', async function (world:PlaywrightWorl
       else return `  - ${n.html}`;
     }).join('\n')}`).join('\n'));
   }
+}, -10)
+
+// ================
+// Clipboard
+
+Then('the clipboard {should} {compareText} {string}', async function (world:PlaywrightWorld, should, how, expected) {
+  const clipboard = await world.clipboard()
+  await world.expectComparison(() => clipboard.read(), how, expected, should, 'the clipboard')
+}, -10)
+
+// ================
+// Network requests
+
+const expectRequest = async (world:PlaywrightWorld, url:string, should:boolean, options:{ method?:string, status?:number }) => {
+  if (should) await world.waitForRequest(url, options)
+  else await world.expectNoRequest(url, options)
+}
+Then('a request to {string} {should} have been made', async function (world:PlaywrightWorld, url, should) {
+  await expectRequest(world, url, should, {})
+}, -10)
+Then('a {requestMethod} request to {string} {should} have been made', async function (world:PlaywrightWorld, method, url, should) {
+  await expectRequest(world, url, should, { method })
+}, -10)
+Then('a request to {string} {should} have returned {int}', async function (world:PlaywrightWorld, url, should, status) {
+  await expectRequest(world, url, should, { status })
+}, -10)
+Then('a {requestMethod} request to {string} {should} have returned {int}', async function (world:PlaywrightWorld, method, url, should, status) {
+  await expectRequest(world, url, should, { method, status })
+}, -10)
+
+// ================
+// Browser dialogs
+
+Then('the browser {browserDialog} {should} be open', async function (world:PlaywrightWorld, kind, should) {
+  const open = await world.waitForDialog(kind).catch(() => undefined)
+  if (should && !open) throw new Error(`The browser ${kind} is not open.`)
+  if (!should && open) throw new Error(`The browser ${kind} is open ("${open.message()}").`)
+}, -10)
+Then('the browser {browserDialog} {should} {compareText} {string}', async function (world:PlaywrightWorld, kind, should, how, expected) {
+  const message = (await world.waitForDialog(kind)).message()
+  await world.expectComparison(() => message, how, expected, should, `the browser ${kind}`)
+}, -10)
+
+// ================
+// Browser tabs
+
+Then('{int} browser tab(s) {should} be open', async function (world:PlaywrightWorld, count, should) {
+  const tabs = world.expect.poll(() => world.tabs.length)
+  if (should) await tabs.toBe(count)
+  else await tabs.not.toBe(count)
+}, -10)
+
+// ================
+// Downloads
+
+Then('the {string} file {should} have been downloaded', async function (world:PlaywrightWorld, name, should) {
+  if (should) await world.waitForDownload(name)
+  else await world.expectNoDownload(name)
+}, -10)
+Then('the downloaded {string} file {should} {compareText} {string}', async function (world:PlaywrightWorld, name, should, how, expected) {
+  const text = await fs.readFile(await (await world.waitForDownload(name)).path(), 'utf8')
+  await world.expectComparison(() => text, how, expected, should, `the downloaded "${name}" file`)
+}, -10)
+
+// ================
+// Visual regression testing
+
+const screenshotPath = (world:PlaywrightWorld, name:string) => {
+  const explodedTags = world.info.explodedIdx ? `_(${world.info.tags.join(',')})` : ''
+  return `${world.screenshotDir}/${name}${explodedTags}.png`
+}
+Then('the {string} screenshot should match', async function (world:PlaywrightWorld, name:string) {
+  await world.expectScreenshotMatch(world.page, screenshotPath(world, name), { fullPage:true })
+}, -10)
+Then('the {string} screenshot of a/an/the {namedElement} should match', async function (world:PlaywrightWorld, name:string, named:NamedElement) {
+  await world.expectScreenshotMatch(await world.getNamed(named, { wait: false }), screenshotPath(world, name))
+}, -10)
+// These two aren't part of the web-spec grammar yet, because they can only be tested across two runs.
+Then('the screenshot should match', async function (world:PlaywrightWorld) {
+  await world.expectScreenshotMatch(world.page, world.screenshotPath, { fullPage:true })
+}, -10)
+Then('the screenshot of a/an/the {namedElement} should match', async function (world:PlaywrightWorld, named:NamedElement) {
+  await world.expectScreenshotMatch(await world.getNamed(named, { wait: false }), world.screenshotPath)
 }, -10)

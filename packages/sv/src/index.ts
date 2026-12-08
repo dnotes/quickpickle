@@ -112,13 +112,13 @@ export default defineAddon({
 			
 						@js${isKit ? ' @nojs' : ''}
 						Scenario: Viewing the front page
-							Given I visit "/"
+							Given I go to "/"
 							Then I should see a "Svelte" heading
 							And the tests should work
 			
 						@dark @light @todo
 						Scenario: Front page accessibility
-							Given I visit "/"
+							Given I go to "/"
 							Then all accessibility tests should pass
 				`;
 			})

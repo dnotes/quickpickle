@@ -7,14 +7,14 @@ Feature: Multiple browsers with identities
 
   @soft
   Scenario: IndexedDB steps fail properly
-    Given I am on the front page
+    Given I go to the home page
     And a db record for "test" with value "does it work?"
     Then the db record for "test" should be "well does it?"
     Then error 1 should contain '"value": "does it work?"'
     And clear 1 error
 
   Scenario: IndexedDB is separate for each identity
-    Given I am on the front page
+    Given I go to the home page
     Given I am a user "user1"
     And there is a db record for "test" with value "user1"
     Then I am the user "user2"
@@ -23,7 +23,7 @@ Feature: Multiple browsers with identities
     Then the db record for "test" should be "user1"
 
   Scenario: Creating vs switching identities
-    Given I load the file "tests/examples/simple.html"
+    Given I load the "tests/examples/simple.html" file
     # steps that only create a new identity
     Given an "admin"
     And a user "bob"
@@ -47,14 +47,14 @@ Feature: Multiple browsers with identities
 
   @mobile @tablet @desktop @skip-ci
   Scenario: Browser sizes are set for new identities
-    Given I load the file "tests/examples/simple.html"
-    Then the screenshot "identity-browser-size" should match
+    Given I load the "tests/examples/simple.html" file
+    Then the "identity-browser-size" screenshot should match
     When I am a user "bob"
-    Then the screenshot "identity-browser-size" should match
+    Then the "identity-browser-size" screenshot should match
     Given a user "alice"
-    When the browser size is set to 100x100
+    When the browser size is 100x100
     But as "alice"
-    Then the screenshot "identity-browser-size" should match
+    Then the "identity-browser-size" screenshot should match
 
   Rule: One identity may use another identity's browser
     
@@ -88,13 +88,13 @@ Feature: Multiple browsers with identities
 
     Scenario: Screen size and URL persist across an identity switch
       Given I am a user "Alice"
-      And the browser size is set to 800 x 800
-      And I load the file "tests/examples/example.html"
+      And the browser size is 800 x 800
+      And I load the "tests/examples/example.html" file
       Then the url should contain "example.html"
       And the browser size should be 800 x 800
       When I am using Bob's browser
-      And the browser size is set to 400 x 600
-      And I load the file "tests/examples/simple.html"
+      And the browser size is 400 x 600
+      And I load the "tests/examples/simple.html" file
       Then the url should contain "simple.html"
       And the browser size should be 400 x 600
       When I am "Bob"
@@ -109,6 +109,6 @@ Feature: Multiple browsers with identities
       # this can only happen if someone sets things manually instead of using the API
       Given I am "Alice"
       When I am using a nonexistent browser
-      When I load the file "tests/examples/simple.html"
+      When I load the "tests/examples/simple.html" file
       Then error 1 should contain "There is no page for identity"
       And clear error 1

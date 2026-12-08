@@ -71,7 +71,7 @@ The same page answers at every path, so that links and history can be tested. A 
 failure. A lowest-priority step that matches anything can take care of it. See
 [`packages/playwright/tests/spec-adapter.steps.ts`](../playwright/tests/spec-adapter.steps.ts).
 
-`@quickpickle/playwright` runs the spec with `pnpm test:spec`. It doesn't conform yet, so this isn't part of `pnpm test`.
+`@quickpickle/playwright` runs the spec as part of `pnpm test`, or alone with `pnpm test:spec`.
 
 ## How completeness is checked
 

@@ -1,12 +1,11 @@
 import { defineConfig } from 'vite';
 import { quickpickle } from 'quickpickle';
 
-// Runs @quickpickle/web-spec against this package's steps. The package doesn't conform yet, so this
-// isn't part of `pnpm test`. Use `pnpm test:spec`.
+// Runs @quickpickle/web-spec against this package's steps. Use `pnpm test:spec`.
 export default defineConfig({
   plugins: [
     // @ts-ignore
-    quickpickle({ worldConfig: { screenshotDir: 'tmp/spec-screenshots' } }),
+    quickpickle({ worldConfig: { host: 'https://spec.test', screenshotDir: 'tmp/spec-screenshots' } }),
   ],
   test: {
     testTimeout: 10000,

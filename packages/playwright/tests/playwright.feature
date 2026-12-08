@@ -6,14 +6,14 @@ Feature: Basic tests of Playwright browser and steps
     Then I should see "Software Testing Day"
 
   Scenario: Getting a local page
-    Given I load the file "tests/examples/example.html"
-    Then I should see an "h1" element with text "HTML Test Page"
+    Given I load the "tests/examples/example.html" file
+    Then "HTML Test Page" should be in an "h1" element
 
   Scenario: Clicking on links
-    Given I load the file "tests/examples/example.html"
-    When I click on the "Form" link
+    Given I load the "tests/examples/example.html" file
+    When I click the "Form" link
     Then the url should contain "#form"
-    When I click on "Message:"
+    When I click "Message:"
     Then the "textarea" element should be focused
 
   @concurrent
@@ -33,48 +33,42 @@ Feature: Basic tests of Playwright browser and steps
 
     @chromium
     Example: Checking the real user agent string
-      Given I load the file "tests/examples/example.html"
-      Then the user agent string should contain "Chrome"
-      And the user agent string should not contain "Firefox"
-
-    @chromium @sequential
-    Example: The old "user agent" step still works, but is deprecated
-      Given console warnings are captured
-      Then the user agent should be "chromium"
-      And a console warning should contain 'Use \'the browser should be "chromium"\' instead'
+      Given I load the "tests/examples/example.html" file
+      Then the user agent should contain "Chrome"
+      And the user agent should not contain "Firefox"
 
   Rule: It should be possible to set a tag and see the browser with slowMo
 
     @browser @slowmo @skip-ci
     Example: Opening a page
-      When I load the file "tests/examples/example.html"
-      Then I should see an "h1" element with text "HTML Test Page"
+      When I load the "tests/examples/example.html" file
+      Then "HTML Test Page" should be in an "h1" element
 
   @sequential @skip-ci @artifacts-todo
   Rule: Visual regression testing must be supported
     
     Example: Passing visual regression test
-      When I load the file "tests/examples/simple.html"
+      When I load the "tests/examples/simple.html" file
       Then the screenshot should match
 
     Example: Passing named visual regression test
-      When I load the file "tests/examples/simple.html"
-      Then the screenshot "visual-regression-simple-page" should match
+      When I load the "tests/examples/simple.html" file
+      Then the "visual-regression-simple-page" screenshot should match
 
     Example: Passing visual regression test of an element
-      When I load the file "tests/examples/example.html"
+      When I load the "tests/examples/example.html" file
       Then the screenshot of the "XKCD Comic" img should match
 
     Example: Passing named visual regression test of an element
-      When I load the file "tests/examples/example.html"
-      Then the screenshot "visual-regression-faq-section" of the "#faq" element should match
+      When I load the "tests/examples/example.html" file
+      Then the "visual-regression-faq-section" screenshot of the "#faq" element should match
 
     @soft
     Example: Failing visual regression test
-      When I load the file "tests/examples/example.html"
+      When I load the "tests/examples/example.html" file
       Then the screenshot "visual-regression-simple-page.png.diff.png" should not exist
       And the screenshot "visual-regression-simple-page.png.actual.png" should not exist
-      And the screenshot "visual-regression-simple-page" should match
+      And the "visual-regression-simple-page" screenshot should match
       Then error 1 should contain "expected: w:"
       And clear error 1
 
@@ -87,11 +81,11 @@ Feature: Basic tests of Playwright browser and steps
   Rule: Visual regression testing with different sized images should be supported
     
     Background:
-      Given I load the file "tests/examples/simple.html"
+      Given I load the "tests/examples/simple.html" file
 
     Example: Setting a baseline image
       Given the browser size is 200 x 800
-      Then I take a screenshot named "visual-regression-different-sizes"
+      Then I take a "visual-regression-different-sizes" screenshot
 
     Example: Comparing images with different dimensions can pass if maxDiffPercentage is set
       Given the following world config:
@@ -101,7 +95,7 @@ Feature: Basic tests of Playwright browser and steps
           resizeEnabled: true
         ```
       And the browser size is 200 x 805
-      Then the screenshot "visual-regression-different-sizes" should match
+      Then the "visual-regression-different-sizes" screenshot should match
     
     Example: Comparing images with different dimensions can pass if maxDiffPixels is set
       Given the following world config:
@@ -111,7 +105,7 @@ Feature: Basic tests of Playwright browser and steps
           resizeEnabled: true
         ```
       And the browser size is 200 x 805
-      Then the screenshot "visual-regression-different-sizes" should match
+      Then the "visual-regression-different-sizes" screenshot should match
 
     Example: Comparing images with different dimensions still fails, but with a diff 
       Given the following world config:
@@ -120,7 +114,7 @@ Feature: Basic tests of Playwright browser and steps
             resizeEnabled: true
         ```
       Given the browser size is 200 x 805
-      When the screenshot "visual-regression-different-sizes" should match
+      When the "visual-regression-different-sizes" screenshot should match
       Then error 1 should NOT contain "expected: w:"
       And error 1 should contain "Images were too different"
       And clear error 1
@@ -135,13 +129,13 @@ Feature: Basic tests of Playwright browser and steps
             resizeIgnored: true
         ```
       Given the browser size is 200 x 805
-      When the screenshot "visual-regression-different-sizes" should match
+      When the "visual-regression-different-sizes" screenshot should match
 
   @skip-ci @artifacts-todo
   Rule: Setting screenshot options must be supported
 
     Scenario: Setting a screenshot mask
-      Given I load the file "tests/examples/example.html"
+      Given I load the "tests/examples/example.html" file
       And the following world config:
         ```yaml
         screenshotOptions:
@@ -151,7 +145,7 @@ Feature: Basic tests of Playwright browser and steps
       Then the screenshot should match
 
     Scenario: Setting a clip area
-      Given I load the file "tests/examples/example.html"
+      Given I load the "tests/examples/example.html" file
       And the following world config:
         ```yaml
           screenshotOptions:
@@ -164,15 +158,15 @@ Feature: Basic tests of Playwright browser and steps
       Then the screenshot should match
 
     Scenario: Two screenshots with a mask
-      Given I load the file "tests/examples/example.html"
+      Given I load the "tests/examples/example.html" file
       And the following world config:
         ```yaml
         screenshotOptions:
           mask:
             - form
         ```
-      When I take a screenshot named "mask"
-      And I take a screenshot named "mask"
+      When I take a "mask" screenshot
+      And I take a "mask" screenshot
       Then the screenshot "mask.png" should exist--delete it
 
 
@@ -183,17 +177,17 @@ Feature: Basic tests of Playwright browser and steps
       Then the screenshot "Feature Basic tests of Playwright browser and steps_Taking a screenshot_01.png" should exist--delete it
 
     Scenario: Taking a named screenshot
-      When I take a screenshot named "test"
+      When I take a "test" screenshot
       Then the screenshot "test.png" should exist--delete it
 
     Scenario: Taking a screenshot of an element
-      Given I load the file "tests/examples/example.html"
+      Given I load the "tests/examples/example.html" file
       When I take a screenshot of the "Image" link
       Then the screenshot "Feature Basic tests of Playwright browser and steps_Taking a screenshot of an element_02.png" should exist--delete it
 
     Scenario: Taking a named screenshot of an element
-      Given I load the file "tests/examples/example.html"
-      When I take a screenshot of the "XKCD Comic" img named "test2"
+      Given I load the "tests/examples/example.html" file
+      When I take a "test2" screenshot of the "XKCD Comic" img
       Then the screenshot "test2.png" should exist--delete it
 
     Scenario: Scenario with / slash in the name does not create a directory
@@ -205,11 +199,11 @@ Feature: Basic tests of Playwright browser and steps
       Then the screenshot "Feature Basic tests of Playwright browser and steps_Scenario with  .. .. ..  traversal in the name does not escape the directory_01.png" should exist--delete it
 
     Scenario: Named screenshot with / slash in the name creates a directory
-      Given I take a screenshot named "test/slash"
+      Given I take a "test/slash" screenshot
       Then the screenshot "test/slash.png" should exist--delete it
 
     Scenario: Named screenshot with /../../../ traversal in the name does not escape the screenshot directory
-      Given I take a screenshot named "test/../../../traversal"
+      Given I take a "test/../../../traversal" screenshot
       Then the screenshot "traversal.png" should exist--delete it
 
   Rule: Playwright timeouts must be supported
@@ -222,18 +216,18 @@ Feature: Basic tests of Playwright browser and steps
           navigationTimeout: 3000
         ```
       Given I am a user "new"
-      When I load the file "tests/examples/example.html"
+      When I load the "tests/examples/example.html" file
 
     @soft
     Scenario: Action takes too long
-      When I click on the "Not a link!" link
+      When I click the "Not a link!" link
       Then error 1 should contain "2000ms"
       And clear error 1
 
     @soft @chromium
     Scenario: Navigation takes too long
       Given the network latency is 4000ms
-      When I visit "https://xkcd.com/2928/"
+      When I go to "https://xkcd.com/2928/"
       Then error 1 should contain "3000ms"
       And clear error 1
 
@@ -246,7 +240,7 @@ Feature: Basic tests of Playwright browser and steps
           launchOptions:
             args: ["--user-agent=QPLaunchTest"]
         ```
-      When I load the file "tests/examples/example.html"
+      When I load the "tests/examples/example.html" file
       Then navigator.userAgent should contain "QPLaunchTest"
 
     @chromium
@@ -260,14 +254,14 @@ Feature: Basic tests of Playwright browser and steps
             firefox:
               args: ["--user-agent=QPFirefoxOnly"]
         ```
-      When I load the file "tests/examples/example.html"
+      When I load the "tests/examples/example.html" file
       Then navigator.userAgent should contain "QPChromiumOnly"
       And navigator.userAgent should not contain "QPFirefoxOnly"
 
     @chromium
     Scenario: executablePath can be set
       Given the browser is launched with Playwright's chromium executablePath
-      When I load the file "tests/examples/example.html"
+      When I load the "tests/examples/example.html" file
       Then the browser should be connected
 
     Scenario: contextOptions are passed to every identity's context
@@ -276,7 +270,7 @@ Feature: Basic tests of Playwright browser and steps
           contextOptions:
             userAgent: QPContextTest
         ```
-      When I load the file "tests/examples/example.html"
+      When I load the "tests/examples/example.html" file
       Then navigator.userAgent should contain "QPContextTest"
       Given I am a user "second"
       Then navigator.userAgent should contain "QPContextTest"
@@ -288,7 +282,7 @@ Feature: Basic tests of Playwright browser and steps
           contextOptions:
             permissions: ["microphone"]
         ```
-      When I load the file "tests/examples/example.html"
+      When I load the "tests/examples/example.html" file
       Then the "microphone" permission should be "granted"
 
     @nojs
@@ -314,7 +308,7 @@ Feature: Basic tests of Playwright browser and steps
 
     @nobrowser @soft
     Scenario: Using the page without a browser gives a clear error
-      When I load the file "tests/examples/example.html"
+      When I load the "tests/examples/example.html" file
       Then error 1 should contain "This scenario has no browser, because it is tagged @nobrowser"
       And clear error 1
 
@@ -337,5 +331,5 @@ Feature: Basic tests of Playwright browser and steps
               width: 10
               height: 10
         ```
-      Given I load the file "tests/examples/simple.html"
+      Given I load the "tests/examples/simple.html" file
       Then the screenshot should match
