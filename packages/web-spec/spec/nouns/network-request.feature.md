@@ -263,3 +263,35 @@ A **network request** is a page asking a server for something. Steps can check w
   ```
 
 * When I wait for a request to "/api/items"
+
+### Example: a request can be made without finishing
+
+* Given the page contains:
+
+  ```html
+  <script>fetch('/never')</script>
+  ```
+
+* Then a request to "/never" should have been made
+
+`@fails`
+### Example: waiting means waiting for it to finish
+
+* Given the page contains:
+
+  ```html
+  <script>fetch('/never')</script>
+  ```
+
+* When I wait for a request to "/never"
+
+`@fails`
+### Example: with a method, it means the same
+
+* Given the page contains:
+
+  ```html
+  <script>fetch('/never')</script>
+  ```
+
+* When I wait for a GET request to "/never"

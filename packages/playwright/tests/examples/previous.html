@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Previous steps</title>
+  <meta name="viewport" content="width=device-width">
+</head>
+<body>
+  <h1>Heading</h1>
+  <p>Some text</p>
+  <a href="#here">Link</a>
+  <section aria-label="Billing">
+    <p>Address</p>
+    <a href="#home">Home</a>
+    <button onclick="log.textContent = 'billing saved'">Save</button>
+    <label>Street <input></label>
+  </section>
+  <section aria-label="Other"><p>Elsewhere</p></section>
+  <form>
+    <label>Name <input></label>
+    <label>Bio <textarea></textarea></label>
+    <label>Agree <input type="checkbox"></label>
+    <label>Color <select><option>Red</option><option>Blue</option></select></label>
+  </form>
+  <button disabled>Off</button>
+  <button onclick="log.textContent = 'clicked'; later.hidden = false">On</button>
+  <p id="log"></p>
+  <p id="later" hidden>Later</p>
+  <div role="checkbox" aria-checked="true" tabindex="0">Yes</div>
+  <div role="checkbox" aria-checked="false" tabindex="0">No</div>
+  <p style="margin-top: 5000px"><a href="#far">Far</a></p>
+</body>
+</html>

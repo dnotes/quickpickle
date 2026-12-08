@@ -40,7 +40,7 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Meter](spec/nouns/meter.feature.md) | A **meter** shows a measurement within a known range, like disk space used. | 5 |
 | [Navigation](spec/nouns/navigation.feature.md) | A **navigation** is a set of links for moving around a site or page. | 8 |
 | [Network](spec/nouns/network.feature.md) | The **network** can be online, offline or slow. It belongs to the browser, so it's set from outside the page. `slow` adds at least half a second to every request. | 12 |
-| [Network Request](spec/nouns/network-request.feature.md) | A **network request** is a page asking a server for something. Steps can check which requests were made and how they were answered. A URL can be a glob or any part of the address. | 24 |
+| [Network Request](spec/nouns/network-request.feature.md) | A **network request** is a page asking a server for something. Steps can check which requests were made and how they were answered. A URL can be a glob or any part of the address. | 27 |
 | [Page](spec/nouns/page.feature.md) | The **page** is the document being shown. Its address, its title and its meta tags aren't elements a user can point to, so they have their own steps. | 19 |
 | [Paragraph](spec/nouns/paragraph.feature.md) | A **paragraph** is a block of text. | 3 |
 | [Progressbar](spec/nouns/progressbar.feature.md) | A **progressbar** shows how far along a task is. | 5 |

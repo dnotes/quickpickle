@@ -8,6 +8,7 @@ export default defineConfig({
     quickpickle({ worldConfig: { host: 'https://spec.test', screenshotDir: 'tmp/spec-screenshots' } }),
   ],
   test: {
+    name: 'spec',
     testTimeout: 10000,
     include: [
       'node_modules/@quickpickle/web-spec/spec/**/*.feature.md',

@@ -66,6 +66,7 @@ The same page answers at every path, so that links and history can be tested. A 
 | `/short.wav` | A silent WAV file, 0.3 seconds long |
 | `/long.wav` | A silent WAV file, 30 seconds long |
 | `/status/<code>` | An empty response with that status, such as `/status/404` |
+| `/never` | Nothing: the request never finishes |
 
 **3. Report steps it doesn't have as failures.** `@fails` passes on any error, so without this, a missing step would count as the correct
 failure. A lowest-priority step that matches anything can take care of it. See

@@ -1070,7 +1070,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   /**
-    * A helper function for getting a metatag from a page.
+    * A helper function for getting a metatag from a page, for the steps from before 2.0.
+    * @deprecated Use `expectComparison`, which also has "start with" and "end with", and retries.
     * @example expectMetatag(page, 'title', 'Example') // expect that the page title CONTAINS "Example"
     * @example expectMetatag(page, 'title', 'Example', true) // expect that the page title EQUALS "Example"
     * @example expectMetatag(page, 'title', 'Example', true, false) // expect that the page title DOES NOT EQUAL "Example"

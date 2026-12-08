@@ -442,6 +442,9 @@ I wait {int}ms
 Waiting takes the whole of `{elementProperty}`, so `I wait for the "Save" button to be enabled` works. Only
 the visibility and existence ones were measured.
 
+**Decided:** `I wait for a request` waits for it to finish, because that's what the wording implies. `a request to "/x" should have been made` only needs it
+to have been sent. If a step ever needs to wait for a request to be sent, it's the one that needs extra words.
+
 ### Network requests
 
 ```gherkin

@@ -360,11 +360,29 @@ that has gone is reported as undefined, along with its location.
 | `a request to "x" should have returned status 200` | `a request to "x" should have returned 200` |
 | `I wait for the request to "x" to finish` | `I wait for a request to "x"` |
 | `I wait for 100ms`, `I wait 1 second` | `I wait 100ms`, `I wait 1000ms` |
+| `the "x" link should be attached`, which always failed | `the "x" link should exist` |
 | `I select all the text in the "x" textbox` | `I select all in the "x" textbox` |
 | `I copy`, `I paste` | `I copy the selection`, `I paste from the clipboard` |
 | `the browser size is set to 200 x 800` | `the browser size is 200 x 800` |
 
-Some things behave differently:
+### Keeping the old steps for now
+
+To move a project across a little at a time, also import the old steps:
+
+```ts
+// tests/tests.steps.ts
+import '@quickpickle/playwright/actions'
+import '@quickpickle/playwright/outcomes'
+import '@quickpickle/playwright/actions.previous'
+import '@quickpickle/playwright/outcomes.previous'
+```
+
+The first time each one runs, it warns with what to use instead. They're at priority -20, below the standard steps at -10, so any sentence that has a
+standard step runs that one, with the behaviour described below. They will be removed in a later major version.
+
+### What behaves differently
+
+These apply whether or not you use the old steps:
 
 - **Browser dialogs stay open** until a step answers them, with `I accept the browser confirm` or similar, where before
   Playwright dismissed them by itself. Any other step fails while one is open, and so does a scenario that ends with one still open.
@@ -376,3 +394,5 @@ Some things behave differently:
 - **`I go to` can go from the current page.** An address like `#faq` or `next` goes from the page you're on, while `/x` still goes from `host`.
 - **The word has to be one the library knows,** which now also includes `image`, `iframe`, `video`, `audio`, and ARIA 1.2 roles like `paragraph` and `meter`.
 - **`world.recordNetwork`** records every tab, and `world.network` covers them all.
+- **`the user agent should be "x"`** checks the real user agent. It used to check the browser type, which is now `the browser should be "x"`.
+- **`I wait for a request`** waits for it to finish, while `a request should have been made` only needs it to have been sent.

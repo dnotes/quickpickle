@@ -54,6 +54,16 @@
       "types": "./dist/outcomes.steps.d.ts",
       "require": "./dist/outcomes.steps.cjs",
       "import": "./dist/outcomes.steps.mjs"
+    },
+    "./actions.previous": {
+      "types": "./dist/actions.previous.d.ts",
+      "require": "./dist/actions.previous.cjs",
+      "import": "./dist/actions.previous.mjs"
+    },
+    "./outcomes.previous": {
+      "types": "./dist/outcomes.previous.d.ts",
+      "require": "./dist/outcomes.previous.cjs",
+      "import": "./dist/outcomes.previous.mjs"
     }
   },
   "files": [
@@ -65,7 +75,7 @@
     "type-check": "tsc --noEmit",
     "test:types": "tsc -p tests/types",
     "test:watch": "vitest",
-    "test": "vitest --run && vitest --run --config vite.spec.config.ts",
+    "test": "vitest --run",
     "test:spec": "vitest --run --config vite.spec.config.ts"
   },
   "dependencies": {

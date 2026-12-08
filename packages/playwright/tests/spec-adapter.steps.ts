@@ -20,6 +20,7 @@ Given('the page contains:', async function (world:PlaywrightWorld, html) {
     const path = new URL(route.request().url()).pathname
     if (path === '/short.wav') return route.fulfill({ contentType: 'audio/wav', body: sound(0.3) })
     if (path === '/long.wav') return route.fulfill({ contentType: 'audio/wav', body: sound(30) })
+    if (path === '/never') return // never answers, so the request never finishes
     const status = path.match(/^\/status\/(\d+)$/)
     if (status) return route.fulfill({ status: Number(status[1]), body: '' })
     return route.fulfill({ contentType: 'text/html', body: html.toString() })

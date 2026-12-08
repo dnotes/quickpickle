@@ -331,3 +331,6 @@ AfterAll(async () => {
 After('@screenshot', async (world:PlaywrightWorld) => {
   await world.screenshot()
 })
+Then('there should be no console warnings', async (world:PlaywrightWorld) => {
+  expect(world.data.warnings).toEqual([])
+})
