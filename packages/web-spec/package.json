@@ -30,6 +30,7 @@
     "@cucumber/cucumber-expressions": "^18.0.1",
     "@cucumber/gherkin": "^32.1.0",
     "@cucumber/messages": "^27.2.0",
+    "quickpickle": "workspace:*",
     "vitest": "^3.2.4"
   }
 }
