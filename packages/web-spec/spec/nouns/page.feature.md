@@ -124,6 +124,67 @@ The **page** is the document being shown. Its address, its title and its meta ta
 
 * Then the url should contain "/docs"
 
+### Example: an address from the path, the same way as going there
+
+* Given the page contains:
+
+  ```html
+  <p>Hello</p>
+  ```
+
+* When I go to "/docs/intro?a=1#top"
+* Then the url should be "/docs/intro?a=1#top"
+* And the url should start with "/docs"
+* And the url should not be "/docs"
+
+### Example: the whole address works too
+
+* Given the page contains:
+
+  ```html
+  <p>Hello</p>
+  ```
+
+* When I go to "/docs"
+* Then the url should start with "https://"
+* And the url should end with "/docs"
+
+`@fails`
+### Example: a different path fails
+
+* Given the page contains:
+
+  ```html
+  <p>Hello</p>
+  ```
+
+* When I go to "/docs"
+* Then the url should be "/blog"
+
+`@fails`
+### Example: part of the path isn't the path
+
+* Given the page contains:
+
+  ```html
+  <p>Hello</p>
+  ```
+
+* When I go to "/docs/intro"
+* Then the url should be "/docs"
+
+`@fails`
+### Example: a path starts from the beginning
+
+* Given the page contains:
+
+  ```html
+  <p>Hello</p>
+  ```
+
+* When I go to "/docs/intro"
+* Then the url should start with "/intro"
+
 ## Rule: Meta tags can be compared
 
 ### Example: by name

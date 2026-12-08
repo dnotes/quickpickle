@@ -342,7 +342,7 @@ Feature: Actions step definitions on a static page
       And I look at the "Shipping" region
       And I look at the full page
       When I click the "Save" button
-      Then error 1 should contain "strict mode violation"
+      Then error 1 should contain '2 "Save" buttons match'
       And clear error 1
 
     @soft

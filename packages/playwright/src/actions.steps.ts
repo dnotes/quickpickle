@@ -57,26 +57,28 @@ Given('I am (using ){browser}', async function (world:PlaywrightWorld, name:stri
 
 Action('{click} {string}', async function (world:PlaywrightWorld, options, text) {
   const locator = await world.getTextTarget(world.page, text)
-  await world.action(() => locator.click(options))
+  await world.expectOneWithText(locator, text)
+  await world.action(() => locator.click(options), locator)
 }, -10)
 Action('{click} {string} in/on a/an/the {namedElement}', async function (world:PlaywrightWorld, options, text, region:NamedElement) {
   await world.withRegion(...await world.findRegion(region.name, region.word), async () => {
     const locator = await world.getTextTarget(world.page, text)
-    await world.action(() => locator.click(options))
+    await world.expectOneWithText(locator, text)
+    await world.action(() => locator.click(options), locator)
   })
 }, -10)
 Action('{click} a/an/the {namedElement}', async function (world:PlaywrightWorld, options, named:NamedElement) {
   const locator = await world.getNamed(named)
-  await world.action(() => locator.click(options))
+  await world.action(() => locator.click(options), locator)
 }, -10)
 Action('{click} the {ordinal} {namedElement}', async function (world:PlaywrightWorld, options, ordinal, named:NamedElement) {
-  const locator = world.nth(await world.getNamed(named), ordinal)
-  await world.action(() => locator.click(options))
+  const locator = world.nth(await world.getNamed(named, { several: true }), ordinal)
+  await world.action(() => locator.click(options), locator)
 }, -10)
 Action('{click} a/an/the {namedElement} in/on a/an/the {namedElement}', async function (world:PlaywrightWorld, options, named:NamedElement, region:NamedElement) {
   await world.withRegion(...await world.findRegion(region.name, region.word), async () => {
     const locator = await world.getNamed(named)
-    await world.action(() => locator.click(options))
+    await world.action(() => locator.click(options), locator)
   })
 }, -10)
 Action('hover(s) over a/an/the {namedElement}', async function (world:PlaywrightWorld, named:NamedElement) {
@@ -154,14 +156,14 @@ Action('drop(s) it', async function (world:PlaywrightWorld) {
 // Forms
 
 async function enter(world:PlaywrightWorld, locator:Locator, value:string) {
-  await world.action(() => world.setValue(locator, value))
+  await world.action(() => world.setValue(locator, value), locator)
 }
 
 Action('enter/enters/select/selects/choose/chooses {string} in/for/from a/an/the {namedElement}', async function (world:PlaywrightWorld, value, named:NamedElement) {
   await enter(world, await world.getNamed(named), value)
 }, -10)
 Action('enter/enters/select/selects/choose/chooses {string} in/for/from the {ordinal} {namedElement}', async function (world:PlaywrightWorld, value, ordinal, named:NamedElement) {
-  await enter(world, world.nth(await world.getNamed(named), ordinal), value)
+  await enter(world, world.nth(await world.getNamed(named, { several: true }), ordinal), value)
 }, -10)
 Action('enter/enters/select/selects/choose/chooses {string} in/for/from a/an/the {namedElement} in/on a/an/the {namedElement}', async function (world:PlaywrightWorld, value, named:NamedElement, region:NamedElement) {
   await world.withRegion(...await world.findRegion(region.name, region.word), async () => {
@@ -176,11 +178,11 @@ Action('enter(s) the following:', async function (world:PlaywrightWorld, table:D
 }, -10)
 Action('check(s) a/an/the {namedElement}', async function (world:PlaywrightWorld, named:NamedElement) {
   const locator = await world.getNamed(named)
-  await world.action(() => locator.check())
+  await world.action(() => locator.check(), locator)
 }, -10)
 Action('uncheck(s) a/an/the {namedElement}', async function (world:PlaywrightWorld, named:NamedElement) {
   const locator = await world.getNamed(named)
-  await world.action(() => locator.uncheck())
+  await world.action(() => locator.uncheck(), locator)
 }, -10)
 Action('clear(s) a/an/the {namedElement}', async function (world:PlaywrightWorld, named:NamedElement) {
   await (await world.getNamed(named)).clear()
@@ -269,7 +271,7 @@ Action('look(s) at a/an/the {namedElement}', async function (world:PlaywrightWor
   world.setRegion(...await world.findRegion(named.name, named.word))
 }, -10)
 Action('look(s) at the {ordinal} {namedElement}', async function (world:PlaywrightWorld, ordinal, named:NamedElement) {
-  const locator = world.nth(await world.getNamed(named), ordinal)
+  const locator = world.nth(await world.getNamed(named, { several: true }), ordinal)
   await locator.waitFor({ state: 'attached' })
   world.setRegion(locator, `the ${ordinal} "${named.name}" ${named.word}`)
 }, -10)
@@ -284,10 +286,10 @@ Action('wait(s) for a/an/the {namedElement} to be {elementProperty}', async func
   await world.expectProperty(named, property)
 }, -10)
 Action('wait(s) for a/an/the {namedElement} to exist', async function (world:PlaywrightWorld, named:NamedElement) {
-  await world.expect((await world.getNamed(named, { wait: 'try', includeHidden: true })).first()).toBeAttached()
+  await world.expect((await world.getNamed(named, { wait: 'try', includeHidden: true, several: true })).first()).toBeAttached()
 }, -10)
 Action('wait(s) for a/an/the {namedElement} to not exist', async function (world:PlaywrightWorld, named:NamedElement) {
-  await world.expect(await world.getNamed(named, { wait: false, includeHidden: true })).toHaveCount(0)
+  await world.expect(await world.getNamed(named, { wait: false, includeHidden: true, several: true })).toHaveCount(0)
 }, -10)
 Action('wait(s) for {string} to be visible/hidden', async function (world:PlaywrightWorld, text) {
   await world.expectText(world.page, text, !world.info.step?.endsWith('hidden'))

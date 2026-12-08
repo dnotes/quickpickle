@@ -608,13 +608,22 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   /**
    * Runs an action that might open one of the browser's own dialogs. While one is open the page is
    * frozen and the action can't finish, so this returns as soon as a dialog opens.
+   * @param locator What the action is on, so that an error can say why it couldn't be done
    */
-  async action<T>(fn:() => Promise<T>):Promise<void> {
+  async action<T>(fn:() => Promise<T>, locator?:Locator):Promise<void> {
     const state = this.identityState
     const done = fn()
     const dialog = new Promise<void>(resolve => { state.onDialog = resolve })
     done.catch(() => {}) // if a dialog opens first, nothing is left waiting for this
     try { await Promise.race([done, dialog]) }
+    catch(e:any) {
+      const reason = locator && /Timeout/.test(e?.message) ? await locator.evaluate((el:any) => {
+        if (el.disabled || el.getAttribute('aria-disabled') === 'true') return 'disabled'
+        if (el.readOnly || el.getAttribute('aria-readonly') === 'true') return 'read-only'
+      }, undefined, { timeout: 200 }).catch(() => undefined) : undefined
+      if (reason) throw playwrightError(`This can't be done, because it's ${reason}.`, e)
+      throw e
+    }
     finally { delete state.onDialog }
   }
 
@@ -890,9 +899,28 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     return (await exact.count()) > 0 ? exact : partial
   }
 
-  /** Gets a locator for a {namedElement}. See `getTarget`. */
-  getNamed(named:NamedElement, options:{ wait?:boolean|'try', includeHidden?:boolean } = {}):Promise<Locator> {
-    return this.getTarget(this.page, named.name, named.word, null, options)
+  /**
+   * Gets a locator for a {namedElement}. See `getTarget`.
+   * What happens when several match depends on what the step is for: see "Several elements" in the web-spec grammar.
+   * Most steps are about one thing, so several matches are an error here.
+   * @param several Allow several matches, for a step that asks whether there are any, or says which or how many
+   */
+  async getNamed(named:NamedElement, { several = false, ...options }:{ wait?:boolean|'try', includeHidden?:boolean, several?:boolean } = {}):Promise<Locator> {
+    const locator = await this.getTarget(this.page, named.name, named.word, null, options)
+    if (!several) {
+      const count = await locator.count()
+      if (count > 1) {
+        const plural = /(?:x|s)$/.test(named.word) ? `${named.word}es` : `${named.word}s`
+        throw new Error(`${count} "${named.name}" ${plural} match${this.inRegion}. Say which: the 2nd "${named.name}" ${named.word}, or look at one part of the page first.`)
+      }
+    }
+    return locator
+  }
+
+  /** Fails if several elements match some text, for a step that's about one thing. */
+  async expectOneWithText(locator:Locator, text:string) {
+    const count = await locator.count()
+    if (count > 1) throw new Error(`${count} elements match the text "${text}"${this.inRegion}. Say which: use its name and a word, like the 2nd "${text}" button, or look at one part of the page first.`)
   }
 
   /** Picks from a locator's matches by an {ordinal}: "first", "last", "2nd". */
@@ -907,7 +935,9 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * @param ordinal Which of the matches to check, such as "2nd"
    */
   async expectProperty(named:NamedElement, property:string, should:boolean = true, ordinal?:string) {
-    let locator = await this.getNamed(named, { wait: 'try', includeHidden: propertyIncludesHidden(property) })
+    // Whether any is visible is a question about all of them, and a position already says which one.
+    const several = !!ordinal || property === 'visible' || property === 'hidden'
+    let locator = await this.getNamed(named, { wait: 'try', includeHidden: propertyIncludesHidden(property), several })
     if (ordinal) locator = this.nth(locator, ordinal)
     await expectProperty(this, locator, property, should)
   }
@@ -935,9 +965,15 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     }
   }
 
-  /** What an element's text is for comparing: the value of a form control, and the text of anything else. */
+  /**
+   * What an element's text is for comparing: the value of a form control, and the text of anything else.
+   * A select with several chosen gives all of them, separated by commas.
+   */
   readText(locator:Locator):Promise<string> {
-    return locator.evaluate((el:any) => String(['INPUT', 'TEXTAREA', 'SELECT', 'PROGRESS', 'METER'].includes(el.tagName) ? el.value : el.getAttribute('aria-valuenow') ?? el.textContent).trim())
+    return locator.evaluate((el:any) => {
+      if (el.tagName === 'SELECT' && el.multiple) return [...el.selectedOptions].map((option:any) => option.value).join(',')
+      return String(['INPUT', 'TEXTAREA', 'SELECT', 'PROGRESS', 'METER'].includes(el.tagName) ? el.value : el.getAttribute('aria-valuenow') ?? el.textContent).trim()
+    })
   }
 
   /**

@@ -4,7 +4,7 @@ Measured against `@quickpickle/playwright` 2.0 in Chromium on 2026-12-08, with t
 
 ## Summary
 
-The steps already fall into three meanings, with one exception that looks like a bug. Nothing here has been changed yet.
+The steps already fall into three meanings, with one exception that looked like a bug. **Done 2026-12-08:** the exception is fixed, the error is clearer, and the meanings are in `GRAMMAR.md` and tested in `spec/verbs/several-elements.feature.md`.
 
 | Meaning | Question it answers | Passes when | `should not` passes when |
 |---|---|---|---|

@@ -42,7 +42,7 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Navigation](spec/nouns/navigation.feature.md) | A **navigation** is a set of links for moving around a site or page. | 8 |
 | [Network](spec/nouns/network.feature.md) | The **network** can be online, offline or slow. It belongs to the browser, so it's set from outside the page. `slow` adds at least half a second to every request. | 12 |
 | [Network Request](spec/nouns/network-request.feature.md) | A **network request** is a page asking a server for something. Steps can check which requests were made and how they were answered. A URL can be a glob or any part of the address. | 28 |
-| [Page](spec/nouns/page.feature.md) | The **page** is the document being shown. Its address, its title and its meta tags aren't elements a user can point to, so they have their own steps. | 19 |
+| [Page](spec/nouns/page.feature.md) | The **page** is the document being shown. Its address, its title and its meta tags aren't elements a user can point to, so they have their own steps. | 24 |
 | [Paragraph](spec/nouns/paragraph.feature.md) | A **paragraph** is a block of text. | 3 |
 | [Progressbar](spec/nouns/progressbar.feature.md) | A **progressbar** shows how far along a task is. | 5 |
 | [Radio](spec/nouns/radio.feature.md) | A **radio** is one choice in a set where only one can be chosen at a time. A set of them is a **radiogroup**. | 10 |
@@ -69,7 +69,7 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Check](spec/verbs/check.feature.md) | To **check** a control is to turn it on, and to **uncheck** it is to turn it off. Doing either to a control that's already that way changes nothing. | 9 |
 | [Clear](spec/verbs/clear.feature.md) | To **clear** a field is to remove everything in it. | 7 |
 | [Click](spec/verbs/click.feature.md) | To **click** is to press and release a pointer button on an element. | 16 |
-| [Compare](spec/verbs/compare.feature.md) | Comparing checks an element's value or text: `be` means all of it, and `contain`, `start with` and `end with` mean part of it. Form controls compare their value, and everything else its text. | 52 |
+| [Compare](spec/verbs/compare.feature.md) | Comparing checks an element's value or text: `be` means all of it, and `contain`, `start with` and `end with` mean part of it. Form controls compare their value, and everything else its text. | 54 |
 | [Copy](spec/verbs/copy.feature.md) | To **copy**, **cut** or **paste** is to move text through the clipboard, as a user would with the keyboard. | 13 |
 | [Drag](spec/verbs/drag.feature.md) | To **drag** something is to pick it up and move it, still holding it. To **drop** it is to do the same and let go. To drop something, you have to actually drop it. | 28 |
 | [Enter](spec/verbs/enter.feature.md) | To **enter** a value is to give a form control that value, whatever kind of control it is. `select` and `choose` are the same step, because the intended action is clear either way. | 29 |
@@ -82,6 +82,7 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Screenshot](spec/verbs/screenshot.feature.md) | To **take a screenshot** is to save a picture of the page or an element. Comparing one with an earlier one finds visual changes. Where screenshots are saved is up to the library. | 9 |
 | [Scroll](spec/verbs/scroll.feature.md) | To **scroll** is to move the page with the mouse wheel, by a distance or to an element. | 15 |
 | [See](spec/verbs/see.feature.md) | To **see** something is to find it displayed on the page. `I should see "x"` is an exact duplicate of `"x" should be on the page`, kept because it's so familiar. | 21 |
+| [Several Elements](spec/verbs/several-elements.feature.md) | A sentence can match **several elements**. What happens depends on what it's for: asking whether there are any, asking about or doing something to one of them, or saying where to look. `a`, `an` and `the` make no difference. | 51 |
 | [Should](spec/verbs/should.feature.md) | `should` and `should not` are exact opposites, whatever follows them, so a step that always passed for one of them wouldn't be doing half its job. The examples here each show one sentence working and its opposite failing. | 152 |
 | [Type](spec/verbs/type.feature.md) | To **type** is to send keystrokes one at a time, as a person would. Use it to test what happens on each key. To just give a field a value, use `I enter`. | 9 |
 | [Upload](spec/verbs/upload.feature.md) | To **upload** is to choose a file for a file input. The path is relative to where the tests run. | 4 |
@@ -92,7 +93,7 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | Term | Meaning | Examples |
 |---|---|---|
 | [Busy](spec/properties/busy.feature.md) | **Busy** means an element is still updating, so what it shows may not be final. | 5 |
-| [Checked](spec/properties/checked.feature.md) | **Checked** means ticked or switched on, and **unchecked** means off. **Indeterminate** means neither, like a "select all" box when only some are selected. | 13 |
+| [Checked](spec/properties/checked.feature.md) | **Checked** means ticked or switched on, and **unchecked** means off. **Indeterminate** means neither, like a "select all" box when only some are selected. | 17 |
 | [Clickable](spec/properties/clickable.feature.md) | **Clickable** means a user could click it right now: it's visible, enabled and not covered by anything else. | 7 |
 | [Current](spec/properties/current.feature.md) | **Current** means this is the current item in a set, like the nav link for the page you're on. | 6 |
 | [Disabled](spec/properties/disabled.feature.md) | **Disabled** means an element is shown, but can't be used. Its opposite is *enabled*. | 11 |

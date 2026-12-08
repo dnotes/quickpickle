@@ -146,3 +146,51 @@
   ```
 
 * Then the "A" checkbox should be unchecked
+
+## Rule: Indeterminate is neither checked nor unchecked
+
+### Example: with a role
+
+* Given the page contains:
+
+  ```html
+  <div role="checkbox" aria-checked="mixed" aria-label="All" tabindex="0"></div>
+  ```
+
+* Then the "All" checkbox should be indeterminate
+* And the "All" checkbox should not be checked
+* And the "All" checkbox should not be unchecked
+
+### Example: a real checkbox
+
+* Given the page contains:
+
+  ```html
+  <label>All <input type="checkbox" id="c"></label><script>c.indeterminate = true</script>
+  ```
+
+* Then the "All" checkbox should be indeterminate
+* And the "All" checkbox should not be checked
+* And the "All" checkbox should not be unchecked
+
+`@fails`
+### Example: with a role, it isn't unchecked
+
+* Given the page contains:
+
+  ```html
+  <div role="checkbox" aria-checked="mixed" aria-label="All" tabindex="0"></div>
+  ```
+
+* Then the "All" checkbox should be unchecked
+
+`@fails`
+### Example: a real checkbox, it isn't unchecked
+
+* Given the page contains:
+
+  ```html
+  <label>All <input type="checkbox" id="c"></label><script>c.indeterminate = true</script>
+  ```
+
+* Then the "All" checkbox should be unchecked

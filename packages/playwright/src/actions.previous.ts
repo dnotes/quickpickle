@@ -244,7 +244,7 @@ previous('I am looking at a/an/the {namedElement}', 'I look at the "x" region', 
   world.setRegion(...await world.findRegion(named.name, named.word))
 })
 previous('I am looking at the {ordinal} {namedElement}', 'I look at the 2nd "x" region', async function (world:PlaywrightWorld, ordinal, named:any) {
-  const locator = world.nth(await world.getNamed(named), ordinal)
+  const locator = world.nth(await world.getNamed(named, { several: true }), ordinal)
   await locator.waitFor({ state: 'attached' })
   world.setRegion(locator, `the ${ordinal} "${named.name}" ${named.word}`)
 })

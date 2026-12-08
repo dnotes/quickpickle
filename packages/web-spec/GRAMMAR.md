@@ -55,7 +55,7 @@ The same as today's library:
 
 - A name matches partially and ignores case, so `the "save" button` finds "Save draft".
 - If several elements match, an exact match wins, so `the "Save" button` is "Save" when "Save draft" also exists.
-- If several still match, actions fail. Assertions vary by step, as they do today.
+- If several still match, see [Several elements](#several-elements).
 
 **Decided: names also match visible text.** Some roles can't be named by their content, so without this `the "Saved" alert` and
 `the "One" listitem` would find nothing, even though that's how people would say it and what they'd mean. It applies to every
@@ -236,7 +236,7 @@ would understand it.** An element can pass while faded out, off-screen or covere
 `{string} {should} be in/on ...` also merges several old forms: `"First item" should be in an "li" element` replaces
 `I should see an "li" with the text "First item"`.
 
-`{compareText}` uses a form control's value, and the text of anything else.
+`{compareText}` uses a form control's value, and the text of anything else. A select with several chosen has all of them, separated by commas: `"Red,Blue"`.
 
 ### Count and position
 
@@ -294,6 +294,8 @@ the {browserProperty} {should} {compareText} {string}
 the {string} metatag {should} {compareText} {string}
 all accessibility tests should pass
 ```
+
+A url starting with `/` means the same as in `I go to "/x"`: with `be` and `start with`, it's compared from the path. Otherwise it's the whole address.
 
 The `metatag` pattern outranks `a/an/the {namedElement} {should} {compareText} {string}`, which also
 matches it.
@@ -644,6 +646,43 @@ a browser for {browser}
 the following browsers:
 I am (using ){browser}
 ```
+
+## Several elements
+
+**Decided.** After exact matches have won, what happens when several elements still match depends on what the sentence is for. There are three meanings, and `a`, `an` and `the` make no difference.
+
+| Meaning | Sentences | Passes when | `should not` passes when |
+|---|---|---|---|
+| **Is there one?** | `should exist`, `should be visible`, `should be hidden`, `should be on the page`, `I should see`, `should be in/on`, and waiting for these | At least one matches | None match |
+| **That one** | Every other property, comparing, attributes, classes and every action | Exactly one matches, and it's so | Exactly one matches, and it's not so |
+| **Where to look** | `I look at`, and `in/on` at the end of a sentence | Looks inside all of them | |
+
+- **Several matches fail `That one` both ways,** with `should` and `should not`, because the sentence doesn't say which it means.
+- **`should be hidden` is the exact opposite of `should be visible`,** so it passes only if none are visible.
+- **Hidden elements don't count for actions,** so a hidden "Save" and a visible "Save" are one match for `I click`.
+- **Saying which or how many is always fine:** `the 2nd "Save" button`, `the last "Save" button`, `3 "Save" buttons should exist`.
+
+A library should say what went wrong when several match, and how to say which.
+
+## What the words don't promise
+
+Some of these will surprise people, but they're decisions and not mistakes.
+
+| Sentence | What it does | Why |
+|---|---|---|
+| `"x" should be on the page`, `I should see "x"` | Passes for text that's faded out, off-screen, covered, the same color as its background, or far down the page | It's on the page. Whether a person could see it is a harder question |
+| The same | Fails for text that's `visibility: hidden`, zero height, or in a closed `<details>` | It isn't displayed |
+| The same | Fails for a field's value or placeholder, an image's `alt`, and text in an iframe | Use `the "x" input should be "y"`, or `I look at the "x" iframe` |
+| `the "x" heading should be enabled` | Passes | Anything that isn't disabled is enabled |
+| `the "x" button should be out of the viewport` | Passes if there's no such button | It's the opposite of `in the viewport`, in the same way that `hidden` is of `visible` |
+| `in the viewport` | Passes with only part of it showing | "In" means at least partly in |
+| A button inside `aria-hidden="true"` | `visible` and `exist` pass, and `I click` can't find it | Actions don't count hidden elements. Use the `element` word |
+| `I should see "save"`, on a page saying "Unsaved changes" | Passes | Finding matches part of the text, and ignores case |
+| `the "Save" button should not exist`, with only "Save draft" | Fails | The same: it would find that one |
+| `should contain "ann"`, for "Ann" | Fails | Comparing respects case, though finding doesn't |
+| `I type` into a date field | Produces a wrong date | `I type` is raw keystrokes. Use `I enter` |
+| `I scroll down`, with the pointer over a scrolling box | Scrolls the box | It's what a mouse wheel does |
+| Password, date and color fields as `textbox`, file as `button` | Found that way | The browser tool's roles. The `input` word finds all of them |
 
 ## Hidden and visible
 

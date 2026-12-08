@@ -31,7 +31,7 @@ Then('{browser} {should} see {string}', async function (world:PlaywrightWorld, n
   await world.withIdentity(name, () => world.expectText(world.page, text, should))
 }, -10)
 const onThePage = async function (world:PlaywrightWorld, named:NamedElement, should:boolean) {
-  await world.expectElement(await world.getNamed(named, { wait: waitFor(should), includeHidden: true }), should)
+  await world.expectElement(await world.getNamed(named, { wait: waitFor(should), includeHidden: true, several: true }), should)
 }
 Then('a/an/the {namedElement} {should} be on the page', onThePage, -10)
 Then('{browser} {should} see a/an/the {namedElement}', async function (world:PlaywrightWorld, name, should, named:NamedElement) {
@@ -42,14 +42,14 @@ Then('{string} {should} be in/on a/an/the {namedElement}', async function (world
 }, -10)
 Then('a/an/the {namedElement} {should} be in/on a/an/the {namedElement}', async function (world:PlaywrightWorld, named:NamedElement, should, region:NamedElement) {
   await world.withRegion(...await world.findRegion(region.name, region.word), async () => {
-    await world.expectElement(await world.getNamed(named, { wait: waitFor(should), includeHidden: true }), should)
+    await world.expectElement(await world.getNamed(named, { wait: waitFor(should), includeHidden: true, several: true }), should)
   })
 }, -10)
 Then('a/an/the {namedElement} {should} exist', async function (world:PlaywrightWorld, named:NamedElement, should) {
-  await expectExists(world, await world.getNamed(named, { wait: waitFor(should), includeHidden: true }), should)
+  await expectExists(world, await world.getNamed(named, { wait: waitFor(should), includeHidden: true, several: true }), should)
 }, -10)
 Then('a/an/the hidden {namedElement} {should} exist', async function (world:PlaywrightWorld, named:NamedElement, should) {
-  await world.expectElement(await world.getNamed(named, { wait: waitFor(should), includeHidden: true }), should, false)
+  await world.expectElement(await world.getNamed(named, { wait: waitFor(should), includeHidden: true, several: true }), should, false)
 }, -10)
 Then('a/an/the {namedElement} {should} be {elementProperty}', async function (world:PlaywrightWorld, named:NamedElement, should, property) {
   await world.expectProperty(named, property, should)
@@ -69,12 +69,12 @@ function singular(word:string) {
 }
 
 Then('{int} {namedElement} {should} exist', async function (world:PlaywrightWorld, count, named:NamedElement, should) {
-  const locator = await world.getNamed({ ...named, word: singular(named.word) }, { wait: 'try', includeHidden: true })
+  const locator = await world.getNamed({ ...named, word: singular(named.word) }, { wait: 'try', includeHidden: true, several: true })
   if (should) await world.expect(locator).toHaveCount(count)
   else await world.expect(locator).not.toHaveCount(count)
 }, -10)
 Then('the {ordinal} {namedElement} {should} exist', async function (world:PlaywrightWorld, ordinal, named:NamedElement, should) {
-  const locator = world.nth(await world.getNamed(named, { wait: 'try', includeHidden: true }), ordinal)
+  const locator = world.nth(await world.getNamed(named, { wait: 'try', includeHidden: true, several: true }), ordinal)
   if (should) await world.expect(locator).toBeAttached()
   else await world.expect(locator).toHaveCount(0)
 }, -10)
@@ -82,7 +82,7 @@ Then('the {ordinal} {namedElement} {should} be {elementProperty}', async functio
   await world.expectProperty(named, property, should, ordinal)
 }, -10)
 Then('the {ordinal} {namedElement} {should} {compareText} {string}', async function (world:PlaywrightWorld, ordinal, named:NamedElement, should, how, expected) {
-  const locator = world.nth(await world.getNamed(named, { wait: 'try' }), ordinal)
+  const locator = world.nth(await world.getNamed(named, { wait: 'try', several: true }), ordinal)
   await world.expectComparison(() => world.readText(locator), how, expected, should, `the ${ordinal} "${named.name}" ${named.word}`)
 }, -10)
 
@@ -108,7 +108,13 @@ Then('a/an/the {namedElement} {should} have the {string} class', async function 
 // Page and browser
 
 Then('the {pageProperty} {should} {compareText} {string}', async function (world:PlaywrightWorld, property, should, how, expected) {
-  await world.expectComparison(() => property === 'url' ? world.fullPage.url() : world.fullPage.title(), how, expected, should, `the ${property}`)
+  // A url starting with "/" means the same as it does in `I go to "/x"`, so it's compared from the path.
+  const fromPath = expected.startsWith('/') && (how === 'be' || how === 'start with')
+  const url = () => {
+    const { pathname, search, hash } = new URL(world.fullPage.url())
+    return fromPath ? pathname + search + hash : world.fullPage.url()
+  }
+  await world.expectComparison(() => property === 'url' ? url() : world.fullPage.title(), how, expected, should, `the ${property}`)
 }, -10)
 Then('the {browserProperty} {should} {compareText} {string}', async function (world:PlaywrightWorld, property, should, how, expected) {
   const get = () => property === 'browser' ? world.browser.browserType().name() : world.fullPage.evaluate(() => navigator.userAgent)

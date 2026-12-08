@@ -630,3 +630,27 @@ Comparing checks an element's value or text: `be` means all of it, and `contain`
   ```
 
 * Then the browser should contain "Mozilla"
+
+## Rule: A select with several chosen has all of them
+
+### Example: all of them
+
+* Given the page contains:
+
+  ```html
+  <label>Color <select multiple><option selected>Red</option><option>Green</option><option selected>Blue</option></select></label>
+  ```
+
+* Then the "Color" listbox should be "Red,Blue"
+* And the "Color" listbox should contain "Blue"
+
+`@fails`
+### Example: just the first isn't all of them
+
+* Given the page contains:
+
+  ```html
+  <label>Color <select multiple><option selected>Red</option><option>Green</option><option selected>Blue</option></select></label>
+  ```
+
+* Then the "Color" listbox should be "Red"

@@ -1,6 +1,6 @@
 # web-spec: where meaning and behaviour differ
 
-Re-measured against `@quickpickle/playwright` 2.0 on 2026-12-08, in Chromium, with the spec's own test pages. Each entry has a recommendation, and none has been acted on yet. "(code)" means read from the source, not measured.
+Re-measured against `@quickpickle/playwright` 2.0 on 2026-12-08, in Chromium, with the spec's own test pages. Each entry has a recommendation. **Done 2026-12-08:** the first two tables are implemented, and "Keep, and document" is in "What the words don't promise" in `GRAMMAR.md`. "(code)" means read from the source, not measured.
 
 ## Worth changing before publishing
 

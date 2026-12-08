@@ -39,7 +39,15 @@ const CHECKS:Record<string,Check> = {
   valid: flag((el) => !(el.matches(':invalid') || el.getAttribute('aria-invalid') === 'true')),
   empty: (w, l, n) => n ? w.expect(l).not.toBeEmpty() : w.expect(l).toBeEmpty(),
   checked: (w, l, n) => n ? w.expect(l).not.toBeChecked() : w.expect(l).toBeChecked(),
-  unchecked: (w, l, n) => w.expect(l).toBeChecked({ checked: n }),
+  // Indeterminate is a third state, so it isn't unchecked. Playwright counts it as not checked.
+  unchecked: async (w, l, n) => {
+    if (n) {
+      await w.expect.poll(() => l.evaluate((el:any) => el.checked === true || el.indeterminate === true || ['true', 'mixed'].includes(el.getAttribute('aria-checked')))).toBe(true)
+      return
+    }
+    await w.expect(l).toBeChecked({ checked: false })
+    await w.expect(l).not.toBeChecked({ indeterminate: true })
+  },
   indeterminate: (w, l, n) => n ? w.expect(l).not.toBeChecked({ indeterminate: true }) : w.expect(l).toBeChecked({ indeterminate: true }),
   selected: flag((el) => el.selected === true || el.getAttribute('aria-selected') === 'true'),
   unselected: flag((el) => !(el.selected === true || el.getAttribute('aria-selected') === 'true')),

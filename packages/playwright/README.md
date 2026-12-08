@@ -307,6 +307,10 @@ is exact and `should contain` is partial.
 
 Custom steps can use the same rule with `await world.getTarget(world.page, 'Save', 'button')`.
 
+When several elements match, what happens depends on what the sentence is for: `should exist` needs at least one, while `I click` needs exactly one, and an error says how to pick. See "Several elements" and "What the words don't promise" in the [grammar](../web-spec/GRAMMAR.md).
+
+In your own steps, `world.getNamed()` fails on several matches unless you pass `{ several: true }`.
+
 ### Assertions in custom steps
 
 Use `world.expect` instead of importing `expect` from Playwright, so that your assertions
@@ -445,6 +449,10 @@ These apply whether or not you use the old steps:
 - **`the network is` and `the browser size is` apply to every browser,** and any opened later.
 - **Timeouts are longer:** `defaultTimeout` is 2000ms instead of 1000ms, and `navigationTimeout` is 4000ms instead of 3000ms, so that a slow page gets a clear error. QuickPickle's `stepTimeout` is 5000ms instead of 3000ms. A step still finishes as soon as it succeeds, so only failures take longer.
 - **`I enter "banana"` on a checkbox is an error.** It used to check the box.
+- **Several matching elements:** each step now follows one of three meanings. See "Several elements" in the [grammar](../web-spec/GRAMMAR.md). `should be clickable` used to look at just the first.
+- **`the url should be "/x"`** compares from the path, the same way `I go to "/x"` works. It used to compare the whole address.
+- **An indeterminate checkbox isn't `unchecked`.** It used to be.
+- **A select with several chosen** compares all of them: `should be "Red,Blue"`. It used to compare the first.
 - **`I go to` can go from the current page.** An address like `#faq` or `next` goes from the page you're on, while `/x` still goes from `host`.
 - **The word has to be one the library knows,** which now also includes `image`, `iframe`, `video`, `audio`, and ARIA 1.2 roles like `paragraph` and `meter`.
 - **`world.recordNetwork`** records every tab, and `world.network` covers them all.
