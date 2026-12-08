@@ -10,27 +10,28 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Alert](spec/nouns/alert.feature.md) | An **alert** is an important message that appears without moving focus, like a toast. An **alertdialog** is one that needs an answer. The browser's own `alert()` is a different thing: see Browser Dialog. | 6 |
 | [Article](spec/nouns/article.feature.md) | An **article** is a self-contained piece of a page, like a blog post or a comment. | 8 |
 | [Banner](spec/nouns/banner.feature.md) | A **banner** is the header across the top of a page, usually with the logo and main links. | 9 |
-| [Browser](spec/nouns/browser.feature.md) | The **browser** is what shows the page. It can be asked what it is, and how big its window should be. | 6 |
+| [Browser](spec/nouns/browser.feature.md) | The **browser** is what shows the page. It can be asked what it is, and how big its window should be. | 8 |
 | [Browser Dialog](spec/nouns/browser-dialog.feature.md) | A **browser dialog** is a window the browser draws itself, which stops the page until a user answers it. A dialog built into the page is an ordinary element: see Dialog. | 24 |
 | [Browser Tab](spec/nouns/browser-tab.feature.md) | A **browser tab** is one of the pages a browser has open. A pop-up counts as one. A tab inside a page is an ordinary element: see Tab. | 16 |
-| [Button](spec/nouns/button.feature.md) | A **button** is an element a user activates to perform an action, as opposed to a link, which takes them somewhere. | 14 |
+| [Button](spec/nouns/button.feature.md) | A **button** is an element a user activates to perform an action, as opposed to a link, which takes them somewhere. | 21 |
 | [Cell](spec/nouns/cell.feature.md) | A **cell** is one box in a table. A **columnheader** or **rowheader** is one that labels its column or row, and a **gridcell** is one in an interactive grid. | 6 |
 | [Checkbox](spec/nouns/checkbox.feature.md) | A **checkbox** is a control a user can turn on and off, independently of any others. | 19 |
 | [Combobox](spec/nouns/combobox.feature.md) | A **combobox** is a control that shows one value and lets a user pick another from a list, which most people call a dropdown. | 13 |
 | [Complementary](spec/nouns/complementary.feature.md) | **Complementary** content supports the main content but stands alone, like a sidebar. | 8 |
 | [Contentinfo](spec/nouns/contentinfo.feature.md) | **Contentinfo** is the footer across the bottom of a page, with things like copyright and contact details. | 9 |
 | [Dialog](spec/nouns/dialog.feature.md) | A **dialog** is a window inside a page that asks for a user's attention, as opposed to a browser dialog, which the browser draws. | 16 |
+| [Download](spec/nouns/download.feature.md) | A **download** is a file the browser saves instead of showing. Steps can check that one happened and what it contains, by the name the file was saved under. | 9 |
 | [Element](spec/nouns/element.feature.md) | The word **element** means that the string is a CSS selector, for the cases that absolutely require one, because sites aren't always built to the standards testers would wish. | 14 |
 | [Feed](spec/nouns/feed.feature.md) | A **feed** is a list of articles that loads more as a user scrolls. | 2 |
 | [Figure](spec/nouns/figure.feature.md) | A **figure** is an image, diagram or similar, usually with a caption. | 3 |
 | [Form](spec/nouns/form.feature.md) | A **form** is a set of controls a user fills in and submits. | 10 |
 | [Grid](spec/nouns/grid.feature.md) | A **grid** is a table a user can move around with the keyboard, like a spreadsheet. | 3 |
 | [Group](spec/nouns/group.feature.md) | A **group** is a set of related controls, usually drawn with a border and a caption. | 4 |
-| [Heading](spec/nouns/heading.feature.md) | A **heading** is the title of a section of a page. | 14 |
+| [Heading](spec/nouns/heading.feature.md) | A **heading** is the title of a section of a page. | 15 |
 | [Iframe](spec/nouns/iframe.feature.md) | An **iframe** is another page embedded inside a page. The word has no ARIA role, so it finds a frame by its title, and steps then look inside by treating it as a region. | 12 |
 | [Image](spec/nouns/image.feature.md) | An **image** is a picture on a page. ARIA calls this `img`, and both words work. | 5 |
 | [Input](spec/nouns/input.feature.md) | The word **input** means any form control, found by its label or placeholder, so nobody has to know what ARIA calls it. | 12 |
-| [Link](spec/nouns/link.feature.md) | A **link** is an element that takes a user somewhere, as opposed to a button, which performs an action. | 16 |
+| [Link](spec/nouns/link.feature.md) | A **link** is an element that takes a user somewhere, as opposed to a button, which performs an action. | 19 |
 | [List](spec/nouns/list.feature.md) | A **list** is a set of related items, and each one is a **listitem**. | 9 |
 | [Listbox](spec/nouns/listbox.feature.md) | A **listbox** is a list that stays on the page, showing its options, as opposed to a combobox, which opens a list. Each entry in it is an **option**. | 12 |
 | [Main](spec/nouns/main.feature.md) | The **main** landmark holds a page's main content. | 8 |
@@ -39,8 +40,8 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Meter](spec/nouns/meter.feature.md) | A **meter** shows a measurement within a known range, like disk space used. | 5 |
 | [Navigation](spec/nouns/navigation.feature.md) | A **navigation** is a set of links for moving around a site or page. | 8 |
 | [Network](spec/nouns/network.feature.md) | The **network** can be online, offline or slow. It belongs to the browser, so it's set from outside the page. `slow` adds at least half a second to every request. | 12 |
-| [Network Request](spec/nouns/network-request.feature.md) | A **network request** is a page asking a server for something. Steps can check which requests were made and how they were answered. A URL can be a glob or any part of the address. | 22 |
-| [Page](spec/nouns/page.feature.md) | The **page** is the document being shown. Its address, its title and its meta tags aren't elements a user can point to, so they have their own steps. | 16 |
+| [Network Request](spec/nouns/network-request.feature.md) | A **network request** is a page asking a server for something. Steps can check which requests were made and how they were answered. A URL can be a glob or any part of the address. | 24 |
+| [Page](spec/nouns/page.feature.md) | The **page** is the document being shown. Its address, its title and its meta tags aren't elements a user can point to, so they have their own steps. | 19 |
 | [Paragraph](spec/nouns/paragraph.feature.md) | A **paragraph** is a block of text. | 3 |
 | [Progressbar](spec/nouns/progressbar.feature.md) | A **progressbar** shows how far along a task is. | 5 |
 | [Radio](spec/nouns/radio.feature.md) | A **radio** is one choice in a set where only one can be chosen at a time. A set of them is a **radiogroup**. | 10 |
@@ -66,7 +67,7 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 |---|---|---|
 | [Check](spec/verbs/check.feature.md) | To **check** a control is to turn it on, and to **uncheck** it is to turn it off. Doing either to a control that's already that way changes nothing. | 9 |
 | [Clear](spec/verbs/clear.feature.md) | To **clear** a field is to remove everything in it. | 7 |
-| [Click](spec/verbs/click.feature.md) | To **click** is to press and release a pointer button on an element. | 10 |
+| [Click](spec/verbs/click.feature.md) | To **click** is to press and release a pointer button on an element. | 12 |
 | [Compare](spec/verbs/compare.feature.md) | Comparing checks an element's value or text: `be` means all of it, and `contain`, `start with` and `end with` mean part of it. Form controls compare their value, and everything else its text. | 12 |
 | [Copy](spec/verbs/copy.feature.md) | To **copy**, **cut** or **paste** is to move text through the clipboard, as a user would with the keyboard. | 13 |
 | [Drag](spec/verbs/drag.feature.md) | To **drag** something is to pick it up and move it, still holding it. To **drop** it is to do the same and let go. To drop something, you have to actually drop it. | 13 |
@@ -77,9 +78,9 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Look](spec/verbs/look.feature.md) | `I am looking at` an element limits the steps that follow to what's inside it, until `I am looking at the full page`. | 8 |
 | [Play](spec/verbs/play.feature.md) | To **play** or **pause** is to start or stop media, and to **mute** or **unmute** is to turn its sound off or on. These work on the media itself, because the controls a browser draws for it aren't elements a step can click. | 10 |
 | [Press](spec/verbs/press.feature.md) | To **press** is to press and release keys on the keyboard, by name. | 8 |
-| [Screenshot](spec/verbs/screenshot.feature.md) | To **take a screenshot** is to save a picture of the page or an element. Comparing one with an earlier one finds visual changes. Where screenshots are saved is up to the library. | 8 |
+| [Screenshot](spec/verbs/screenshot.feature.md) | To **take a screenshot** is to save a picture of the page or an element. Comparing one with an earlier one finds visual changes. Where screenshots are saved is up to the library. | 9 |
 | [Scroll](spec/verbs/scroll.feature.md) | To **scroll** is to move the page with the mouse wheel, by a distance or to an element. | 8 |
-| [See](spec/verbs/see.feature.md) | To **see** something is to find it displayed on the page. `I should see "x"` is an exact duplicate of `"x" should be on the page`, kept because it's so familiar. | 16 |
+| [See](spec/verbs/see.feature.md) | To **see** something is to find it displayed on the page. `I should see "x"` is an exact duplicate of `"x" should be on the page`, kept because it's so familiar. | 21 |
 | [Type](spec/verbs/type.feature.md) | To **type** is to send keystrokes one at a time, as a person would. Use it to test what happens on each key. To just give a field a value, use `I enter`. | 9 |
 | [Upload](spec/verbs/upload.feature.md) | To **upload** is to choose a file for a file input. The path is relative to where the tests run. | 4 |
 | [Wait](spec/verbs/wait.feature.md) | To **wait** is to hold off until something is true. Most steps already wait a little, so this is for things that take longer, or for saying plainly what a scenario depends on. | 14 |

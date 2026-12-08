@@ -64,6 +64,8 @@ To **take a screenshot** is to save a picture of the page or an element. Compari
 
 ## Rule: A screenshot can be compared
 
+These steps are for finding changes between runs. The examples only run once, so each compares with a screenshot taken in the same scenario.
+
 ### Example: the same page matches
 
 * Given the page contains:
@@ -81,13 +83,13 @@ To **take a screenshot** is to save a picture of the page or an element. Compari
 * Given the page contains:
 
   ```html
-  <h1 id="h" style="font: 20px monospace">Same</h1>
+  <h1 style="font: 20px monospace">Same</h1>
+  <button onclick="document.body.style.background = 'black'">Change</button>
   ```
 
 * When I take a "web-spec-different" screenshot
-* And I click "Same"
-* And I press Tab
-* Then the "web-spec-other-size" screenshot should match
+* And I click the "Change" button
+* Then the "web-spec-different" screenshot should match
 
 ### Example: an element matches
 
@@ -99,3 +101,17 @@ To **take a screenshot** is to save a picture of the page or an element. Compari
 
 * When I take a "web-spec-part" screenshot of the "Same" heading
 * Then the "web-spec-part" screenshot of the "Same" heading should match
+
+`@fails`
+### Example: a changed element doesn't match
+
+* Given the page contains:
+
+  ```html
+  <h1 id="h" style="font: 20px monospace">Same</h1>
+  <button onclick="h.style.background = 'black'">Change</button>
+  ```
+
+* When I take a "web-spec-part-different" screenshot of the "Same" heading
+* And I click the "Change" button
+* Then the "web-spec-part-different" screenshot of the "Same" heading should match

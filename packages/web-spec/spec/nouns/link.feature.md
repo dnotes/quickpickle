@@ -164,6 +164,41 @@ A **link** is an element that takes a user somewhere, as opposed to a button, wh
 * Then the "Docs" link should have the "active" class
 * And the "Docs" link should not have the "act" class
 
+`@fails`
+### Example: an attribute on another link fails
+
+* Given the page contains:
+
+  ```html
+  <a href="/other" target="_blank">Other</a>
+  <a href="/docs">Docs</a>
+  ```
+
+* Then the "Docs" link should have the "target" attribute
+
+`@fails`
+### Example: a different attribute value fails
+
+* Given the page contains:
+
+  ```html
+  <a href="/other">Other</a>
+  <a href="/docs">Docs</a>
+  ```
+
+* Then the "href" attribute of the "Docs" link should be "/other"
+
+`@fails`
+### Example: part of a class name fails
+
+* Given the page contains:
+
+  ```html
+  <a href="/docs" class="active big">Docs</a>
+  ```
+
+* Then the "Docs" link should have the "act" class
+
 ### Example: the link to the page you're on
 
 * Given the page contains:

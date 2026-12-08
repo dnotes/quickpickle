@@ -98,10 +98,11 @@ A **browser dialog** is a window the browser draws itself, which stops the page 
 * Given the page contains:
 
   ```html
-  <button autofocus onclick="alert('Hello')">Go</button>
+  <button onclick="alert('Hello')">Go</button>
   ```
 
-* When I press Enter
+* When I focus the "Go" button
+* And I press Enter
 * Then the browser alert should be open
 * When I accept the browser alert
 

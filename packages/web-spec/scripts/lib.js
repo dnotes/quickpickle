@@ -184,6 +184,31 @@ export function lint(source, grammar, file = 'entry.feature.md') {
   return errors.sort((a, b) => a.line - b.line)
 }
 
+/**
+ * Checks the spec as a whole, where lint() checks one entry at a time. Every pattern has to be shown working
+ * by an ordinary example. An assertion also has to be shown failing, by a @fails example ending in that step,
+ * because otherwise one that always passed would pass the whole spec.
+ */
+export function checkPatterns(sources, grammar) {
+  const working = new Set()
+  const failing = new Set()
+  for (const source of sources) {
+    for (const { scenario: { steps }, tags } of examplesOf(parse(source))) {
+      const expectedToFail = tags.includes(FAILS)
+      steps.forEach((step, i) => {
+        for (const pattern of grammar.matches(step.text)) {
+          if (!expectedToFail) working.add(pattern)
+          else if (i === steps.length - 1) failing.add(pattern)
+        }
+      })
+    }
+  }
+  return grammar.patterns.flatMap((pattern) => [
+    ...(working.has(pattern) ? [] : [`No ordinary example uses "${pattern}", so nothing shows it works.`]),
+    ...(!/\bshould\b/.test(pattern) || failing.has(pattern) ? [] : [`No @fails example ends with "${pattern}", so it could always pass without anyone noticing.`]),
+  ])
+}
+
 export function specFiles(dir = join(root, 'spec')) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name)

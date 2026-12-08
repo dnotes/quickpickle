@@ -160,6 +160,28 @@ The step can't tell whether a person could really see something, so it passes fo
 
 * Then I should not see a "Saved" alert
 
+`@fails`
+### Example: another kind of element with that text fails
+
+* Given the page contains:
+
+  ```html
+  <a href="/x">Save</a>
+  ```
+
+* Then the "Save" button should be on the page
+
+`@fails`
+### Example: a hidden element fails
+
+* Given the page contains:
+
+  ```html
+  <button style="display: none">Save</button>
+  ```
+
+* Then I should see a "Save" button
+
 ## Rule: It can look in part of the page
 
 ### Example: text in a region
@@ -183,3 +205,39 @@ The step can't tell whether a person could really see something, so it passes fo
   ```
 
 * Then "Welcome" should be on the "Intro" region
+
+`@fails`
+### Example: text in another region fails
+
+* Given the page contains:
+
+  ```html
+  <section aria-label="Intro"><button>Go</button> Welcome</section>
+  <section aria-label="Outro">Goodbye</section>
+  ```
+
+* Then "Welcome" should be in the "Outro" region
+
+### Example: an element in a region
+
+* Given the page contains:
+
+  ```html
+  <section aria-label="Intro"><button>Go</button> Welcome</section>
+  <section aria-label="Outro">Goodbye</section>
+  ```
+
+* Then the "Go" button should be in the "Intro" region
+* And the "Go" button should not be in the "Outro" region
+
+`@fails`
+### Example: an element in another region fails
+
+* Given the page contains:
+
+  ```html
+  <section aria-label="Intro"><button>Go</button> Welcome</section>
+  <section aria-label="Outro">Goodbye</section>
+  ```
+
+* Then the "Go" button should be in the "Outro" region

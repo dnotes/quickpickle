@@ -2,6 +2,7 @@
 // each other. It is not the real 2.0 steps. Run it with `pnpm test:spec:reference`, and delete it when those exist.
 import { Given, BeforeStep, After, defineParameterType } from 'quickpickle'
 import { readFileSync } from 'node:fs'
+import { AxeBuilder } from '@axe-core/playwright'
 import { expect as base } from '@playwright/test'
 const expect = base.configure({ timeout: 1000 })
 const types = JSON.parse(readFileSync(new URL('../node_modules/@quickpickle/web-spec/parameter-types.json', import.meta.url), 'utf8'))
@@ -13,7 +14,7 @@ for (const [name, t] of Object.entries<any>(types)) {
 }
 // Dialogs are held open until a step answers them, and every other step fails straight away meanwhile.
 const watched = new WeakSet()
-const watch = (w:any, page:any) => { if (watched.has(page)) return; watched.add(page); page.on('dialog', (d:any) => { w.__dialog = d }) }
+const watch = (w:any, page:any) => { if (watched.has(page)) return; watched.add(page); page.on('dialog', (d:any) => { w.__dialog = d }); page.on('download', (d:any) => { (w.__downloads ??= []).push(d) }) }
 const sleep = (ms:number) => new Promise((r) => setTimeout(r, ms))
 async function act(w:any, fn:()=>Promise<any>) {
   watch(w, w.fullPage)
@@ -197,6 +198,10 @@ Given('I {click} a/an/the {namedElement}', async function (w:any, c, s) { const 
 Given('I {click} a/an/the {namedElement} in/on a/an/the {namedElement}', async function (w:any, c, s, r) {
   const l = await find(w, s, { base: await inside_(w, r) }); await act(w, () => l.click(clickOptions(c)))
 })
+Given('I {click} {string} in/on a/an/the {namedElement}', async function (w:any, c, t, r) {
+  const l = (await inside_(w, r)).getByText(t).first(); await act(w, () => l.click(clickOptions(c)))
+})
+Given('I {click} the {ordinal} {namedElement}', async function (w:any, c, o, s) { const l = nth(await find(w, s), o); await act(w, () => l.click(clickOptions(c))) })
 Given('I am looking at a/an/the {namedElement}', async function (w:any, s) { const l = await inside_(w, s); await l.first().waitFor({ state: 'attached', timeout: 800 }); w.setRegion(l, s) })
 Given('I am looking at the {ordinal} {namedElement}', async function (w:any, o, s) { const l = nth(await find(w, s), o); await l.waitFor({ state: 'attached', timeout: 800 }); w.setRegion(l, s) })
 Given('I am looking at the full page', async function (w:any) { w.clearRegion() })
@@ -268,9 +273,7 @@ Given('I take a {string} screenshot', async function (w:any, name) { await w.scr
 Given('I take a screenshot of a/an/the {namedElement}', async function (w:any, s) { const locator = await find(w, s); await locator.first().waitFor({ timeout: 800 }); await w.screenshot({ locator }) })
 Given('I take a {string} screenshot of a/an/the {namedElement}', async function (w:any, name, s) { const locator = await find(w, s); await locator.first().waitFor({ timeout: 800 }); await w.screenshot({ locator, name }) })
 const same = async (w:any, l:any, n:string) => { const { existsSync } = await import('node:fs'); if (!existsSync(shot(w, n))) throw new Error(`No screenshot named ${n}.`); await w.expectScreenshotMatch(l, shot(w, n)) }
-Given('the screenshot should match', async function (w:any) { await w.expectScreenshotMatch(w.fullPage, w.screenshotPath, { fullPage: true }) })
 Given('the {string} screenshot should match', async function (w:any, n) { await same(w, w.fullPage, n) }, 1)
-Given('the screenshot of a/an/the {namedElement} should match', async function (w:any, s) { await w.expectScreenshotMatch(await find(w, s), w.screenshotPath) })
 Given('the {string} screenshot of a/an/the {namedElement} should match', async function (w:any, n, s) { await same(w, await find(w, s), n) }, 1)
 Given('I focus a/an/the {namedElement}', async function (w:any, s) { const l = await find(w, s); await l.focus(); await w.expect(l).toBeFocused() })
 Given('I clear a/an/the {namedElement}', async function (w:any, s) { await (await find(w, s)).clear() })
@@ -347,6 +350,12 @@ Given('the {browserProperty} {should} {compareText} {string}', async function (w
   const get = async () => k === 'browser' ? w.browser.browserType().name() : w.page.evaluate(() => navigator.userAgent)
   await compare(w, get, how, ex, neg(sh))
 })
+Given('the browser size is {word}', async function (w:any, name) {
+  const size = w.worldConfig.browserSizes[name]
+  if (!size) throw new Error(`Unknown browser size: ${name}`)
+  const [width, height] = size.split('x').map(Number)
+  await w.fullPage.setViewportSize({ width, height })
+})
 Given('the browser size is {int} x {int}', async function (w:any, width, height) { await w.fullPage.setViewportSize({ width, height }) })
 Given('the {string} metatag {should} {compareText} {string}', async function (w:any, name, sh, how, ex) {
   const l = w.fullPage.locator(`meta[name=${JSON.stringify(name)}],meta[property=${JSON.stringify(name)}]`)
@@ -372,3 +381,17 @@ Given('I wait for {string} to be visible/hidden', async function (w:any, t) {
   if (w.info.step.endsWith('hidden')) await w.expect(l).toHaveCount(0); else await w.expect(l.first()).toBeAttached()
 })
 Given('I wait {int}ms', async function (w:any, n) { await sleep(n) })
+Given('all accessibility tests should pass', async function (w:any) {
+  const { violations } = await new AxeBuilder({ page: w.fullPage }).analyze()
+  if (violations.length) throw new Error(violations.map((v:any) => v.help).join(', '))
+})
+const download = (w:any, name:string) => (w.__downloads ?? []).find((d:any) => d.suggestedFilename() === name)
+Given('the {string} file {should} have been downloaded', async function (w:any, name, sh) {
+  if (neg(sh)) { await sleep(200); if (download(w, name)) throw new Error(`${name} was downloaded.`) }
+  else await w.expect.poll(() => !!download(w, name)).toBe(true)
+})
+Given('the downloaded {string} file {should} {compareText} {string}', async function (w:any, name, sh, how, ex) {
+  await w.expect.poll(() => !!download(w, name)).toBe(true)
+  const text = readFileSync(await download(w, name).path(), 'utf8')
+  await compare(w, async () => text, how, ex, neg(sh))
+})

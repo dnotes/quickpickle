@@ -101,7 +101,6 @@
   ```
 
 * Given I am looking at the "Nope" region
-* Then the "Go" button should be visible
 
 `@fails`
 ### Example: a typo

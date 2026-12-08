@@ -33,6 +33,9 @@ Scope of the first version:
 `pnpm test` compiles every pattern below, checks that every sentence in `spec/` is one this grammar allows, and checks some sentences that should and
 shouldn't match. That proves what matches, not how steps behave. Slots are defined in `parameter-types.json`.
 
+It also checks that every pattern is used by an ordinary example, and that every pattern containing `should` is the last step of a `@fails` example, so
+a step that always passed couldn't pass the spec. That's per pattern, not per word: it doesn't show that each `{elementProperty}` value, or `should not`, can fail.
+
 The only overlap between patterns is `metatag`, which priority settles. The behaviour described here was tried in Chromium through Playwright, except where
 noted, in throwaway scripts during drafting. Only the examples in `spec/` are repeatable tests.
 
@@ -554,6 +557,8 @@ the browser size is {word}
 the browser size is {int} x {int}
 ```
 
+Libraries SHOULD provide a configurable way for testers to specify browser sizes by name. This spec defines `mobile`, narrower than 800 pixels, and `desktop`, 800 pixels or wider, as its default implementation, but libraries MAY set these values only for the purpose of passing this spec and provide different or no defaults for their end users.
+
 ### Screenshots
 
 ```gherkin
@@ -561,10 +566,22 @@ I take a screenshot
 I take a {string} screenshot
 I take a screenshot of a/an/the {namedElement}
 I take a {string} screenshot of a/an/the {namedElement}
-the screenshot should match
 the {string} screenshot should match
-the screenshot of a/an/the {namedElement} should match
 the {string} screenshot of a/an/the {namedElement} should match
+```
+
+**Decided:** comparing is a snapshot test. A stored picture stays between runs, and later runs are compared with it. Where it's stored, what happens on a first run with nothing to
+compare with, and how it gets updated are up to the library, and aren't tested.
+
+The spec only runs once, with no stored files, so it can't test a later run. It tests the comparison instead: a named screenshot can be taken in the same scenario, which gives the step
+something to compare with. That shows a matching picture passes and a changed one fails, not that pictures last between runs.
+
+**Left for the next version:** comparing with no name. The stored picture belongs to that step of that scenario, so no earlier step can create it, and nothing portable can be
+shipped because rendering differs between machines. Testing it would need a second step that every library supplies, to store a picture for the step that follows. A library can still offer these:
+
+```
+the screenshot should match
+the screenshot of a/an/the {namedElement} should match
 ```
 
 ## Hidden and visible
@@ -602,4 +619,5 @@ inside `aria-hidden="true"` correctly stopped counting as hidden.
 - **Later epics:** identities, touch devices (#434196), article specificity (#435220).
 - **Color scheme:** already handled by the `@light` and `@dark` tags, so the grammar doesn't need it.
 - **Network:** mocking responses.
+- **Screenshots:** comparing with no name. See [Screenshots](#screenshots).
 - **Component testing:** `I render the "Example" component`, from `packages/browser`.

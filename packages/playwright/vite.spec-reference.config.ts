@@ -5,7 +5,7 @@ import { quickpickle } from 'quickpickle';
 export default defineConfig({
   plugins: [
     // @ts-ignore
-    quickpickle({}),
+    quickpickle({ worldConfig: { screenshotDir: 'tmp/spec-screenshots' } }),
   ],
   test: {
     testTimeout: 10000,

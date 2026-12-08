@@ -143,3 +143,31 @@ To **click** is to press and release a pointer button on an element.
   ```
 
 * When I click the "Go" button
+
+## Rule: A click can look in part of the page
+
+### Example: text in a region
+
+* Given the page contains:
+
+  ```html
+  <section aria-label="Intro"><button onclick="log.textContent = 'intro'">Save</button></section>
+  <section aria-label="Outro"><button onclick="log.textContent = 'outro'">Save</button></section>
+  <p id="log"></p>
+  ```
+
+* When I click "Save" in the "Outro" region
+* Then "outro" should be on the page
+* And "intro" should not be on the page
+
+`@fails`
+### Example: text outside the region fails
+
+* Given the page contains:
+
+  ```html
+  <section aria-label="Intro"><button>Save</button></section>
+  <section aria-label="Outro">Nothing here</section>
+  ```
+
+* When I click "Save" in the "Outro" region

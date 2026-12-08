@@ -207,6 +207,28 @@ A **network request** is a page asking a server for something. Steps can check w
 
 * Then a request to "/status/404" should have returned 200
 
+`@fails`
+### Example: a different answer with a method fails
+
+* Given the page contains:
+
+  ```html
+  <script>fetch('/status/201', { method: 'POST' })</script>
+  ```
+
+* Then a POST request to "/status/201" should have returned 500
+
+`@fails`
+### Example: the right answer with a different method fails
+
+* Given the page contains:
+
+  ```html
+  <script>fetch('/status/201', { method: 'POST' })</script>
+  ```
+
+* Then a GET request to "/status/201" should have returned 201
+
 ## Rule: Steps can wait for one
 
 ### Example: any request

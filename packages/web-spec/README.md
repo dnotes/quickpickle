@@ -116,3 +116,10 @@ rejects these:
 | Anything before `# Feature:`, or a second `# Feature:` | Use the wrong name, or merge the two |
 | A sentence that isn't in the grammar | Run it, so that libraries could never agree |
 | `@fails` on a pattern no ordinary example shows working | Pass for the wrong reason |
+
+It also checks the spec as a whole, so that a step can't conform by doing nothing:
+
+| Problem | Why it matters |
+|---|---|
+| A pattern no ordinary example uses | Nothing shows that it works |
+| A pattern with `should` that no `@fails` example ends with | It could always pass, and every example would still pass |

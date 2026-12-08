@@ -201,3 +201,51 @@ The **page** is the document being shown. Its address, its title and its meta ta
   ```
 
 * Then the "keywords" metatag should contain "x"
+
+## Rule: A page can be tested for accessibility
+
+Which rules run is up to the library, and these pages break rules that any such test should have.
+
+### Example: a page with no problems
+
+* Given the page contains:
+
+  ```html
+  <!doctype html>
+  <html lang="en">
+  <head><title>Home</title></head>
+  <body><main><h1>Welcome</h1><button>Save</button></main></body>
+  </html>
+  ```
+
+* Then all accessibility tests should pass
+
+`@fails`
+### Example: a button with no name fails
+
+* Given the page contains:
+
+  ```html
+  <!doctype html>
+  <html lang="en">
+  <head><title>Home</title></head>
+  <body><main><h1>Welcome</h1><button></button></main></body>
+  </html>
+  ```
+
+* Then all accessibility tests should pass
+
+`@fails`
+### Example: an image with no description fails
+
+* Given the page contains:
+
+  ```html
+  <!doctype html>
+  <html lang="en">
+  <head><title>Home</title></head>
+  <body><main><h1>Welcome</h1><img src="/logo.png"></main></body>
+  </html>
+  ```
+
+* Then all accessibility tests should pass

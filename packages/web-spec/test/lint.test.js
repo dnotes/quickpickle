@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { lint, loadGrammar, readPatterns, renderGlossary, specFiles, root } from '../scripts/lib.js'
+import { checkPatterns, lint, loadGrammar, readPatterns, renderGlossary, specFiles, root } from '../scripts/lib.js'
 
 const grammar = loadGrammar()
 const page = '* Given the page contains:\n\n  ```html\n  <button>Save</button>\n  ```\n'
@@ -14,6 +14,9 @@ describe('the spec', () => {
   it('has no lint problems', () => {
     const errors = specFiles().flatMap((file) => lint(readFileSync(file, 'utf8'), grammar, file))
     expect(errors).toEqual([])
+  })
+  it('shows every pattern working, and every assertion failing', () => {
+    expect(checkPatterns(specFiles().map((file) => readFileSync(file, 'utf8')), grammar)).toEqual([])
   })
   it('has an up-to-date glossary', () => {
     expect(readFileSync(join(root, 'GLOSSARY.md'), 'utf8')).toBe(renderGlossary())
@@ -144,5 +147,42 @@ describe('the lint', () => {
     const passes = `## Example: passes\n\n${page.replace('<button>', '<button disabled>')}\n* Then the "Save" button should be disabled\n`
     const fails = `\`@fails\`\n## Example: fails\n\n${page}\n* Then the "Save" button should be disabled\n`
     expect(messages(entry(`${passes}\n${fails}`))).toEqual([])
+  })
+})
+
+describe('the check of the whole spec', () => {
+  const patterns = ['I click {string}', 'the title {should} be {string}', 'the page contains:']
+  const small = loadGrammar({ patterns })
+  const start = '* Given the page contains:\n\n  ```html\n  <p>x</p>\n  ```\n\n'
+  const passes = (steps) => `### Example: passes\n\n${start}${steps}\n\n`
+  const fails = (steps) => `\`@fails\`\n### Example: fails\n\n${start}${steps}\n\n`
+  const check = (...bodies) => checkPatterns(bodies.map((body) => entry(body)), small)
+  const unused = (pattern) => expect.stringContaining(`No ordinary example uses "${pattern}"`)
+  const unfailed = (pattern) => expect.stringContaining(`No @fails example ends with "${pattern}"`)
+
+  it('accepts a pattern that works, and an assertion that also fails', () => {
+    expect(check(
+      passes('* When I click "x"\n* Then the title should be "x"') + fails('* Then the title should be "y"'),
+    )).toEqual([])
+  })
+  it('catches a pattern no example uses', () => {
+    expect(check(passes('* Then the title should be "x"') + fails('* Then the title should be "y"'))).toEqual([unused('I click {string}')])
+  })
+  it('does not count a @fails example as showing a pattern works', () => {
+    expect(check(passes('* Then the title should be "x"') + fails('* Then the title should be "y"\n* And I click "x"'))).toContainEqual(unused('I click {string}'))
+  })
+  it('catches an assertion that is never shown failing', () => {
+    expect(check(passes('* When I click "x"\n* Then the title should be "x"'))).toEqual([unfailed('the title {should} be {string}')])
+  })
+  it('only counts the last step of a @fails example, the one expected to fail', () => {
+    expect(check(
+      passes('* When I click "x"\n* Then the title should be "x"') + fails('* Then the title should be "y"\n* And I click "x"'),
+    )).toEqual([unfailed('the title {should} be {string}')])
+  })
+  it('does not require an action to be shown failing', () => {
+    expect(check(passes('* When I click "x"\n* Then the title should be "x"') + fails('* Then the title should be "y"'))).not.toContainEqual(unfailed('I click {string}'))
+  })
+  it('looks across every entry', () => {
+    expect(check(passes('* When I click "x"\n* Then the title should be "x"'), fails('* Then the title should be "y"'))).toEqual([])
   })
 })

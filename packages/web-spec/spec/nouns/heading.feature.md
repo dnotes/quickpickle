@@ -148,6 +148,17 @@ Checking a heading's level, such as `h2`, is for later.
 
 * Then the 2nd "Section" heading should contain "two"
 
+`@fails`
+### Example: the position counts when comparing
+
+* Given the page contains:
+
+  ```html
+  <h2>Section one</h2><h2>Section two</h2>
+  ```
+
+* Then the 2nd "Section" heading should contain "one"
+
 ## Rule: A heading can be looked for in part of the page
 
 ### Example: in a region

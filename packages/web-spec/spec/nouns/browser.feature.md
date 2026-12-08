@@ -78,3 +78,28 @@ The **browser** is what shows the page. It can be asked what it is, and how big 
 * Then the "Wide" heading should be hidden
 * Given the browser size is 800 x 600
 * Then the "Wide" heading should be visible
+
+### Example: a size by name
+
+* Given the page contains:
+
+  ```html
+  <style>@media (max-width: 799px) { .wide { display: none } }</style>
+  <h1 class="wide">Wide</h1>
+  ```
+
+* Given the browser size is mobile
+* Then the "Wide" heading should be hidden
+* Given the browser size is desktop
+* Then the "Wide" heading should be visible
+
+`@fails`
+### Example: a name the library does not know fails
+
+* Given the page contains:
+
+  ```html
+  <p>Hello</p>
+  ```
+
+* Given the browser size is enormous
