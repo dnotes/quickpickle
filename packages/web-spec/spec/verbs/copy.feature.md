@@ -127,11 +127,12 @@ To **copy**, **cut** or **paste** is to move text through the clipboard, as a us
 * Given the page contains:
 
   ```html
-  <label>Name <input autofocus></label>
+  <label>Name <input></label>
   ```
 
 * Given the clipboard contains "Ann"
-* When I paste from the clipboard
+* When I focus the "Name" textbox
+* And I paste from the clipboard
 * Then the "Name" textbox should be "Ann"
 
 ### Example: the page is told

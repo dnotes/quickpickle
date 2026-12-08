@@ -56,9 +56,10 @@
 * Given the page contains:
 
   ```html
-  <label>Name <input autofocus></label>
+  <label>Name <input></label>
   ```
 
+* When I focus the "Name" textbox
 * Then the "Name" textbox should be unfocused
 
 `@fails`
