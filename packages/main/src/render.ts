@@ -1,6 +1,6 @@
 import type { Feature, FeatureChild, RuleChild, Step } from "@cucumber/messages";
-import { type QuickPickleConfig } from '.'
-import { tagsMatch, normalizeTags } from './tags'
+import { type QuickPickleConfig } from './index.js'
+import { tagsMatch, normalizeTags } from './tags.js'
 
 import * as Gherkin from '@cucumber/gherkin';
 import * as Messages from '@cucumber/messages';
