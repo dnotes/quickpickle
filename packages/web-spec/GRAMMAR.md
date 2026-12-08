@@ -38,6 +38,10 @@ a step that always passed couldn't pass the spec. That goes for both `should` an
 The only overlap between patterns is `metatag`, which priority settles. The behaviour described here was tried in Chromium through Playwright, except where
 noted, in throwaway scripts during drafting. Only the examples in `spec/` are repeatable tests.
 
+## Timing
+
+Pages take a moment to change, so a step doesn't look just once. It keeps trying until what it's looking for happens, for as long as a library is configured to wait. How long that is, is up to the library. Some of the examples have delays of up to 600ms, so one that gives up sooner won't pass them.
+
 ## Parameter types
 
 ### Articles: `a/an/the`
@@ -633,7 +637,7 @@ That's right when it's what's meant, as in `When Bob clicks "Send"`, `Then I sho
 12. Future steps follow the same pattern.
 13. Tags are up to each library, and aren't part of the spec.
 
-The spec's examples use `I`, `Alice`, `Bob`, `the phone` and `an admin`. See `README.md`.
+The spec's examples use `I`, `Alice`, `Bob`, `the laptop` and `an admin`. See `README.md`.
 
 ```gherkin
 a browser for {browser}

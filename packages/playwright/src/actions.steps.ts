@@ -9,7 +9,7 @@ const { Given, When } = withStepStyle('world')
 /** An Action: it happens in the browser it names, and leaves the current browser as it was. */
 const Action = (expression:string, f:(world:any, ...args:any[]) => any, priority:number) => {
   When(`{browser} ${expression}`, async function (world:PlaywrightWorld, name:string, ...args:any[]) {
-    return world.withBrowser(name, () => f(world, ...args))
+    return world.withIdentity(name, () => f(world, ...args))
   }, priority)
 }
 
@@ -115,12 +115,12 @@ async function pickUp(world:PlaywrightWorld, locator:Locator) {
   const from = inside(await boxOf(world, locator), 'center')
   await world.fullPage.mouse.move(from.x, from.y)
   await world.fullPage.mouse.down()
-  world.browserState.holding = true
+  world.identityState.holding = true
   return from
 }
 async function letGo(world:PlaywrightWorld) {
   await world.fullPage.mouse.up()
-  world.browserState.holding = false
+  world.identityState.holding = false
 }
 async function dragTo(world:PlaywrightWorld, kind:string, named:NamedElement, target:NamedElement, position = 'center') {
   const locator = await world.getNamed(named)
@@ -146,7 +146,7 @@ Action('{drag} a/an/the {namedElement} {int} pixels {direction}', async function
   if (kind === 'drop') await letGo(world)
 }, -10)
 Action('drop(s) it', async function (world:PlaywrightWorld) {
-  if (!world.browserState.holding) throw new Error('Nothing is being held.')
+  if (!world.identityState.holding) throw new Error('Nothing is being held.')
   await letGo(world)
 }, -10)
 
@@ -362,7 +362,7 @@ mediaStep('unmute', 'unmute/unmutes', (el) => { el.muted = false })
 
 // How things are, in every browser, including those opened later.
 Given('the network is {networkStatus}', async function (world:PlaywrightWorld, status) {
-  await world.forEveryBrowser((state) => world.setNetworkStatus(status, state))
+  await world.forEveryIdentity((state) => world.setNetworkStatus(status, state))
 }, -10)
 // Documented exception: an Action with no named browser, which uses the current one.
 When('the network becomes {networkStatus}', async function (world:PlaywrightWorld, status) {
@@ -380,10 +380,10 @@ Action('scroll(s) {direction} {int} pixels', async function (world:PlaywrightWor
 }, -10)
 // How things are, in every browser, including those opened later.
 Given('the browser size is {word}', async function (world:PlaywrightWorld, size:string) {
-  await world.forEveryBrowser((state, name) => world.setViewportSize(size, name))
+  await world.forEveryIdentity((state, name) => world.setViewportSize(size, name))
 }, -10)
 Given('the browser size is {int} x {int}', async function (world:PlaywrightWorld, width:number, height:number) {
-  await world.forEveryBrowser((state) => state.page.setViewportSize({ width, height }))
+  await world.forEveryIdentity((state) => state.page.setViewportSize({ width, height }))
 }, -10)
 Action('resize(s) the browser to {word}', async function (world:PlaywrightWorld, size:string) {
   await world.setViewportSize(size)

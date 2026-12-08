@@ -191,9 +191,9 @@ export type PlaywrightWorldConfigSetting = Partial<{
   screenshotDir: string, // directory in which to save screenshots (default: "screenshots")
   screenshotOptions: ScreenshotSetting // options for the screenshots, for clipping and masking, etc.
   nojsTags: string|string[] // tags for scenarios to run without javascript (default: @nojs, @noscript)
-  defaultTimeout: number // timeout in ms for actions and assertions (default: 1000)
+  defaultTimeout: number // timeout in ms for actions and assertions (default: 2000)
   actionTimeout: number // timeout in ms for actions like click and fill; unset or 0 uses defaultTimeout (default: unset)
-  navigationTimeout: number // timeout in ms for navigation; 0 uses defaultTimeout (default: 3000)
+  navigationTimeout: number // timeout in ms for navigation; 0 uses defaultTimeout (default: 4000)
   noBrowserTags: string|string[] // tags for scenarios to run without a browser, e.g. API tests (default: @nobrowser)
   showBrowserTags: string|string[] // tags for scenarios to run with browser visible (default: @browser, @show-browser, @showbrowser)
   slowMoTags: string|string[] // tags for scenarios to be run with slow motion enabled (default: @slowmo)
@@ -233,13 +233,13 @@ override `javaScriptEnabled`.
 
 ### Several browsers in one scenario
 
-A scenario can use a separate browser context for each person, role or device. Say which ones your project has in a setup file:
+A scenario can use a separate browser context for each person, role or device. In your own steps, each `{browser}` in a scenario is an identity in the world: see `world.identity`, `world.setIdentity()` and `world.withIdentity()`. Say which ones your project has in a setup file:
 
 ```ts
 // tests/tests.steps.ts
 import { defineBrowsers } from '@quickpickle/playwright'
 
-defineBrowsers(['Alice', 'Bob', 'the phone', 'an admin'])
+defineBrowsers(['Alice', 'Bob', 'the laptop', 'an admin'])
 ```
 
 Scenarios can then use those names, with any article or none, so `an admin` and `the admin` are the same browser:
@@ -255,7 +255,7 @@ Then I should see "New message"
 ```
 
 - **Actions (`When` steps) can name any browser,** in first or third person. As with `a` and `an`, the verb isn't checked.
-- **`I` is the current browser,** and only `I am Bob` or `I am using the phone` changes which that is. You can also call `world.setIdentity('Bob')` from a step of your own, such as `Given I am logged in as Bob`.
+- **`I` is the current browser,** and only `I am Bob` or `I am using the laptop` changes which that is. You can also call `world.setIdentity('Bob')` from a step of your own, such as `Given I am logged in as Bob`.
 - **`{browser} should see` is the only Outcome (`Then` step) that can name a browser.** The rest are about the current browser.
 - **A name with no browser is an error.** Use `a browser for Bob`, `the following browsers:` with a table, or `I am Bob`.
 - **A new browser opens where the current one is,** unless the network is off.
@@ -443,6 +443,8 @@ These apply whether or not you use the old steps:
 - **The `input` word only finds form controls.** A button or link with that label used to match too.
 - **The current browser only changes with `I am`,** which replaces every other identity step. Every action can now name a browser.
 - **`the network is` and `the browser size is` apply to every browser,** and any opened later.
+- **Timeouts are longer:** `defaultTimeout` is 2000ms instead of 1000ms, and `navigationTimeout` is 4000ms instead of 3000ms, so that a slow page gets a clear error. QuickPickle's `stepTimeout` is 5000ms instead of 3000ms. A step still finishes as soon as it succeeds, so only failures take longer.
+- **`I enter "banana"` on a checkbox is an error.** It used to check the box.
 - **`I go to` can go from the current page.** An address like `#faq` or `next` goes from the page you're on, while `/x` still goes from `host`.
 - **The word has to be one the library knows,** which now also includes `image`, `iframe`, `video`, `audio`, and ARIA 1.2 roles like `paragraph` and `meter`.
 - **`world.recordNetwork`** records every tab, and `world.network` covers them all.

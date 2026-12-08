@@ -104,7 +104,7 @@ export type PlaywrightWorldConfigSetting = Partial<{
   /**
    * The default timeout in milliseconds for all methods that accept a timeout option.
    * This should always be lower than the QuickPickle stepTimeout, or After functions may fail to run.
-   * @default 1000
+   * @default 2000
    */
   defaultTimeout: number,
   /**
@@ -115,7 +115,7 @@ export type PlaywrightWorldConfigSetting = Partial<{
   /**
    * The default timeout in milliseconds for navigation actions like goto, reload, etc.
    * If 0 or not set, uses defaultTimeout.
-   * @default 3000
+   * @default 4000
    */
   navigationTimeout: number,
   /**
@@ -171,8 +171,8 @@ export const defaultPlaywrightWorldConfig = {
     widescreen: '3440x1440',
   },
   defaultBrowserSize: 'mobile',
-  defaultTimeout: 1000,
-  navigationTimeout: 3000,
+  defaultTimeout: 2000,
+  navigationTimeout: 4000,
   launchOptions: {} as PlaywrightLaunchOptionsSetting,
   networkResourceTypes: ['fetch', 'xhr'],
   contextOptions: {} as BrowserContextOptions,
@@ -293,8 +293,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   _request?: APIRequestContext
 
   identities: Map<string, BrowserMap> = new Map()
-  /** What `forEveryBrowser` runs for each browser opened later. */
-  browserSetups: ((state:BrowserMap, name:string) => Promise<any>)[] = []
+  /** What `forEveryIdentity` runs for each browser opened later. */
+  identitySetups: ((state:BrowserMap, name:string) => Promise<any>)[] = []
   _identity:string = 'default'
 
   constructor(context:TestContext, info:InfoConstructor) {
@@ -493,7 +493,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
 
     this.identities.set(name, state)
     await this.setViewportSize(undefined, name)
-    for (const setup of this.browserSetups) await setup(state, name)
+    for (const setup of this.identitySetups) await setup(state, name)
     // A new browser opens where the current one is, unless the network is off, when it can't load anything.
     if (opener && !state.offline) await page.goto(opener.url())
   }
@@ -502,8 +502,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * Runs something for every browser: each one now, and each one opened later. This is how a sentence
    * that says how things are, like `the network is offline`, applies to every browser.
    */
-  async forEveryBrowser(setup:(state:BrowserMap, name:string) => Promise<any>) {
-    this.browserSetups.push(setup)
+  async forEveryIdentity(setup:(state:BrowserMap, name:string) => Promise<any>) {
+    this.identitySetups.push(setup)
     for (const [name, state] of this.identities) await setup(state, name)
   }
 
@@ -512,7 +512,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * which browser is current. Fails if there's no such browser.
    * @param name A browser's name, from a {browser} parameter
    */
-  async withBrowser<T>(name:string|undefined, fn:() => Promise<T>):Promise<T> {
+  async withIdentity<T>(name:string|undefined, fn:() => Promise<T>):Promise<T> {
     const target = name === undefined ? defaultBrowserName() : browserName(name)
     if (target === defaultBrowserName() || target === this._identity) return fn()
     if (!this.identities.has(target)) throw new Error(`There is no browser for "${target}". Add one first, with: a browser for ${target}`)
@@ -600,7 +600,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   /** The browser the current identity is using, and what's recorded about it. */
-  get browserState():BrowserMap {
+  get identityState():BrowserMap {
     if (this.noBrowser) this.browser // throws a helpful error
     return this.identities.get(this.usingBrowserFor(this.identity))!
   }
@@ -610,7 +610,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * frozen and the action can't finish, so this returns as soon as a dialog opens.
    */
   async action<T>(fn:() => Promise<T>):Promise<void> {
-    const state = this.browserState
+    const state = this.identityState
     const done = fn()
     const dialog = new Promise<void>(resolve => { state.onDialog = resolve })
     done.catch(() => {}) // if a dialog opens first, nothing is left waiting for this
@@ -621,7 +621,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   /** Waits briefly for a browser dialog of this kind ("dialog" means any), which can open just after what caused it. */
   async waitForDialog(kind:string = 'dialog'):Promise<Dialog> {
     const open = () => {
-      const { dialog } = this.browserState
+      const { dialog } = this.identityState
       return dialog && (kind === 'dialog' || dialog.type() === kind) ? dialog : undefined
     }
     for (let waited = 0; !open() && waited < DIALOG_WAIT_MS; waited += 20) await sleep(20)
@@ -632,7 +632,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
 
   /** Answers a dialog, leaving the page free to carry on. */
   async answerDialog(dialog:Dialog, accept:boolean, promptText?:string) {
-    delete this.browserState.dialog
+    delete this.identityState.dialog
     await (accept ? dialog.accept(promptText) : dialog.dismiss())
   }
 
@@ -662,13 +662,13 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   /** Makes this tab the current identity's page. */
   async switchToTab(tab:Page) {
     this.clearRegion()
-    this.browserState.page = tab
+    this.identityState.page = tab
     await tab.bringToFront()
     await tab.waitForLoadState()
   }
 
   /** Sets the network to "online", "offline", or "slow", which delays every request. */
-  async setNetworkStatus(status:'online'|'offline'|'slow', state:BrowserMap = this.browserState) {
+  async setNetworkStatus(status:'online'|'offline'|'slow', state:BrowserMap = this.identityState) {
     const context = state.context
     if (state.networkRoute) await context.unroute('**/*', state.networkRoute)
     delete state.networkRoute
@@ -683,10 +683,10 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
 
   /** A download with this file name, waiting briefly for one that's just been started. */
   async waitForDownload(name:string):Promise<Download> {
-    const find = () => this.browserState.downloads.find(d => d.suggestedFilename() === name)
+    const find = () => this.identityState.downloads.find(d => d.suggestedFilename() === name)
     try { await this.expect.poll(() => !!find()).toBe(true) }
     catch(e) {
-      const made = this.browserState.downloads.map(d => d.suggestedFilename()).join(', ') || 'none'
+      const made = this.identityState.downloads.map(d => d.suggestedFilename()).join(', ') || 'none'
       throw new Error(`Expected "${name}" to be downloaded within ${this.worldConfig.defaultTimeout}ms. Downloaded: ${made}`)
     }
     return find()!
@@ -695,7 +695,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   /** Fails if a file with this name has been downloaded, allowing a moment for one that has just been started. */
   async expectNoDownload(name:string) {
     await this.fullPage.waitForTimeout(QUIET_MS)
-    if (this.browserState.downloads.some(d => d.suggestedFilename() === name)) throw new Error(`Expected "${name}" not to be downloaded, but it was.`)
+    if (this.identityState.downloads.some(d => d.suggestedFilename() === name)) throw new Error(`Expected "${name}" not to be downloaded, but it was.`)
   }
 
   async setIdentity(name:string) {
@@ -989,6 +989,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     * @example setValue(locator, "Option 1, Option 2") => Selects multiple options in a select element
     * @example setValue(locator, "true") => Checks a checkbox/radio button
     * @example setValue(locator, "false") => Unchecks a checkbox/radio button
+    * @example setValue(locator, "banana") => Throws an error, for a checkbox/radio button
     * @example setValue(locator, "Some text") => Fills a text input with "Some text"
     *
     * @param locator The Playwright locator for the form element
@@ -1003,9 +1004,10 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       await locator.selectOption(values)
     }
     else if (type === 'checkbox' || type === 'radio' || role === 'checkbox' || role === 'switch' || role === 'radio') {
-      let check = !( ['false','no','off','unchecked','','null','undefined','0'].includes(value.toString().toLowerCase()) )
-      if (check) await locator.check()
-      else await locator.uncheck()
+      const word = value.toString().toLowerCase()
+      if (['true','yes','on','checked','1'].includes(word)) await locator.check()
+      else if (['false','no','off','unchecked','','null','undefined','0'].includes(word)) await locator.uncheck()
+      else throw new Error(`"${value}" doesn't say whether to check this or not. Use "true" or "false", or the steps "I check" and "I uncheck".`)
     }
     else if (role === 'combobox') {
       await locator.click()

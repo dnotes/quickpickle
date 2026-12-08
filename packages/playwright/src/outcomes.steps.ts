@@ -28,14 +28,14 @@ Then('{string} {should} be on the page', async function (world:PlaywrightWorld, 
 }, -10)
 // The two Outcomes that name a browser, which don't change which one is current.
 Then('{browser} {should} see {string}', async function (world:PlaywrightWorld, name, should, text) {
-  await world.withBrowser(name, () => world.expectText(world.page, text, should))
+  await world.withIdentity(name, () => world.expectText(world.page, text, should))
 }, -10)
 const onThePage = async function (world:PlaywrightWorld, named:NamedElement, should:boolean) {
   await world.expectElement(await world.getNamed(named, { wait: waitFor(should), includeHidden: true }), should)
 }
 Then('a/an/the {namedElement} {should} be on the page', onThePage, -10)
 Then('{browser} {should} see a/an/the {namedElement}', async function (world:PlaywrightWorld, name, should, named:NamedElement) {
-  await world.withBrowser(name, () => onThePage(world, named, should))
+  await world.withIdentity(name, () => onThePage(world, named, should))
 }, -10)
 Then('{string} {should} be in/on a/an/the {namedElement}', async function (world:PlaywrightWorld, text, should, region:NamedElement) {
   await world.withRegion(...await world.findRegion(region.name, region.word), () => world.expectText(world.page, text, should))

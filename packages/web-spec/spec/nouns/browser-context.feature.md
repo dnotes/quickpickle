@@ -84,9 +84,9 @@ A **browser context** is one of the separate browsers a scenario can use, for a 
   <button onclick="log.textContent = 'clicked'">Go</button><p id="log"></p>
   ```
 
-* Given a browser for the phone
-* When the phone clicks the "Go" button
-* Then the phone should see "clicked"
+* Given a browser for the laptop
+* When the laptop clicks the "Go" button
+* Then the laptop should see "clicked"
 * And I should not see "clicked"
 
 ### Example: a role
@@ -126,10 +126,10 @@ A **browser context** is one of the separate browsers a scenario can use, for a 
 
 * Given the following browsers:
   | Alice |
-  | the phone |
+  | the laptop |
   | an admin |
-* When the phone clicks the "Go" button
-* Then the phone should see "clicked"
+* When the laptop clicks the "Go" button
+* Then the laptop should see "clicked"
 * And Alice should not see "clicked"
 * And the admin should not see "clicked"
 
@@ -365,9 +365,9 @@ A **browser context** is one of the separate browsers a scenario can use, for a 
   <button onclick="log.textContent = 'clicked'">Go</button><p id="log" role="status" aria-label="Log"></p>
   ```
 
-* Given I am using the phone
+* Given I am using the laptop
 * When I click the "Go" button
-* Then the phone should see "clicked"
+* Then the laptop should see "clicked"
 
 ## Rule: What is so applies to every browser, and what changes applies to one
 

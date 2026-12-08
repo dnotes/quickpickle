@@ -14,7 +14,7 @@ function sound(seconds:number) {
 }
 
 /** The names the spec's examples use, besides "I". */
-defineBrowsers(['Alice', 'Bob', 'the phone', 'an admin'])
+defineBrowsers(['Alice', 'Bob', 'the laptop', 'an admin'])
 
 /** Serves the page from an address that doesn't exist, because some features aren't available on about:blank. In every browser. */
 Given('the page contains:', async function (world:PlaywrightWorld, html) {
@@ -30,7 +30,7 @@ Given('the page contains:', async function (world:PlaywrightWorld, html) {
       return route.fulfill({ contentType: 'text/html', body: html.toString() })
     })
   }
-  await world.forEveryBrowser(serve)
+  await world.forEveryIdentity(serve)
   for (const { page } of world.identities.values()) await page.goto(address)
 })
 

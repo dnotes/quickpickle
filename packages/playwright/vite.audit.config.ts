@@ -6,7 +6,7 @@ import { quickpickle } from 'quickpickle';
 export default defineConfig({
   plugins: [
     // @ts-ignore
-    quickpickle({ failTags: '@no-such-tag', worldConfig: { host: 'https://spec.test', screenshotDir: 'tmp/spec-screenshots' } }),
+    quickpickle({ failTags: '@no-such-tag', worldConfig: { host: 'https://spec.test', defaultTimeout: 1000, screenshotDir: 'tmp/spec-screenshots' } }),
   ],
   test: {
     testTimeout: 10000,

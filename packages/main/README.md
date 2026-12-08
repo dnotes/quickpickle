@@ -241,7 +241,7 @@ export const defaultConfig: QuickPickleConfig = {
   /**
    * The maximum time in ms to wait for a step to complete.
    */
-  stepTimeout: 3000,
+  stepTimeout: 5000,
 
   /**
    * Tags to mark as todo, using Vitest's `test.todo` implementation.

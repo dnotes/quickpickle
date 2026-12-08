@@ -34,7 +34,7 @@ See "Browsers" in `GRAMMAR.md`. A new step has to fit these:
 
 - **An Action names its browser,** as `{browser} verb(s) ...`. The lint requires an example in another browser, which `browser-context.feature.md` holds. It should show the effect in that browser and not in `I`. An Action that doesn't name a browser has to be documented in `GRAMMAR.md`.
 - **An Outcome is passive,** and about the current browser. Only `{browser} {should} see` names one.
-- **A sentence saying how things are applies to every browser,** using `world.forEveryBrowser`, so that browsers opened later get it too. Add an example for each of those.
+- **A sentence saying how things are applies to every browser,** using `world.forEveryIdentity`, so that browsers opened later get it too. Add an example for each of those.
 - **Anything recorded belongs to one browser:** put it on the browser's state, like dialogs and downloads.
 
 ## What none of this does

@@ -83,7 +83,7 @@ defineBrowserParameter(['I'], -10)
 /**
  * Says which people, roles or devices a project's scenarios can name, for `{browser}`.
  * A name can be written with or without an article in scenarios, whichever way it's given here.
- * @example defineBrowsers(['Alice', 'Bob', 'the phone', 'an admin'])
+ * @example defineBrowsers(['Alice', 'Bob', 'the laptop', 'an admin'])
  * @example defineBrowsers(['Alice', 'Bob'], { current: 'the user' }) // "the user clicks ..." means the current browser, instead of "I click ..."
  * @param names The names, besides the word for the current browser
  * @param options.current The word that means the current browser. The default is "I"

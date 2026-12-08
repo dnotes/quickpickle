@@ -14,7 +14,7 @@ export default defineConfig({
       },
     },
     // @ts-ignore
-    quickpickle({ worldConfig: { host: 'https://spec.test', screenshotDir: process.env.MUTATION_SCREENSHOTS ?? 'tmp/mutation-screenshots' } }),
+    quickpickle({ worldConfig: { host: 'https://spec.test', defaultTimeout: 1000, screenshotDir: process.env.MUTATION_SCREENSHOTS ?? 'tmp/mutation-screenshots' } }),
   ],
   test: {
     testTimeout: 10000,

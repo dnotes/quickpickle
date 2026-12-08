@@ -1,11 +1,13 @@
 import { defineConfig } from 'vite';
 import { quickpickle } from 'quickpickle';
 
-// Runs @quickpickle/web-spec against this package's steps. Use `pnpm test:spec`.
+// Runs @quickpickle/web-spec against this package's steps. Use `pnpm test:spec`,
+// or `SPEC_BROWSER=firefox pnpm test:spec` for another browser. The timeout is short because hundreds of its
+// examples are meant to fail, and each would wait that long.
 export default defineConfig({
   plugins: [
     // @ts-ignore
-    quickpickle({ worldConfig: { host: 'https://spec.test', screenshotDir: 'tmp/spec-screenshots' } }),
+    quickpickle({ worldConfig: { host: 'https://spec.test', defaultTimeout: 1000, screenshotDir: 'tmp/spec-screenshots', defaultBrowser: process.env.SPEC_BROWSER } }),
   ],
   test: {
     name: 'spec',

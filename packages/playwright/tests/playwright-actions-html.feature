@@ -435,3 +435,9 @@ Feature: Actions step definitions on a static page
       When I click "Delete"
       Then error 1 should contain 'No element with the text "Delete" was found (exact or partial match).'
       And clear error 1
+
+  Rule: A checkbox has to be told clearly
+
+    @should-fail
+    Scenario: a word that means neither is an error
+      When I enter "banana" in the "I agree" input

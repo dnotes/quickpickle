@@ -208,7 +208,7 @@ export const defaultConfig: QuickPickleConfig = {
   /**
    * The maximum time in ms to wait for a step to complete.
    */
-  stepTimeout: 3000,
+  stepTimeout: 5000,
 
   /**
    * How step functions are called: 'world' passes the world as the first argument,
@@ -275,6 +275,11 @@ export const quickpickle = (conf:Partial<QuickPickleConfigSetting> = {}):Plugin 
 
   return {
     name: 'quickpickle-transform',
+    // Vitest's default of 5000ms for a whole test is no longer than one step's limit, so a slow step
+    // would end with Vitest's general error instead of its own. A project's own setting still wins.
+    config(userConfig:any):any {
+      if (userConfig?.test?.testTimeout === undefined) return { test: { testTimeout: 30000 } }
+    },
     configResolved(resolvedConfig: ResolvedConfig) {
       config = defaultsDeep(
         get(resolvedConfig, 'test.quickpickle') || {},
