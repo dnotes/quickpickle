@@ -7,6 +7,8 @@ export default defineConfig({
     // @ts-ignore
     quickpickle({
       failTags: ['fails', 'should-fail'],
+      // Axe's accessibility checks can take over 3s on CI's busy machines
+      stepTimeout: 10000,
       explodeTags: [
         ['nojs','js'],
         ['chromium','firefox','webkit'],

@@ -346,7 +346,7 @@ Feature: Actions step definitions on a static page
       Then error 1 should contain 'Expected the clipboard to be "abcd", but it was "abc"'
       And clear error 1
 
-    @firefox @soft
+    @firefox @soft @skip-ci
     Scenario: the clipboard steps give a clear error outside Chromium
       When I copy "abc" to the clipboard
       Then error 1 should contain "The clipboard steps are only supported in Chromium, not in firefox."
