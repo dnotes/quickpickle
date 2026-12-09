@@ -371,9 +371,6 @@ importers:
       pngjs:
         specifier: ^7.0.0
         version: 7.0.0
-      quickpickle:
-        specifier: workspace:^
-        version: link:../main
     devDependencies:
       '@optimize-lodash/rollup-plugin':
         specifier: ^5.0.2
@@ -408,6 +405,9 @@ importers:
       playwright:
         specifier: ^1.59.1
         version: 1.59.1
+      quickpickle:
+        specifier: workspace:^
+        version: link:../main
       rollup:
         specifier: ^4.40.2
         version: 4.40.2

@@ -71,7 +71,8 @@ jobs:
         id: changesets
         uses: changesets/action@v1
         with:
-          publish: pnpm publish -r --access public
+          # In changesets pre mode (.changeset/pre.json), publish under its tag (e.g. "next"), not "latest"
+          publish: pnpm publish -r --access public --tag ${{ hashFiles('.changeset/pre.json') != '' && 'next' || 'latest' }}
           version: pnpm changeset:version
           commit: "chore: new release"
           title: "chore: new release candidate"

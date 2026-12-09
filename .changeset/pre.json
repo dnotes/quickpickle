@@ -1,0 +1,15 @@
+{
+  "mode": "pre",
+  "tag": "next",
+  "initialVersions": {
+    "@quickpickle/vitest-browser": "0.3.1",
+    "quickpickle": "1.11.2",
+    "@quickpickle/playwright": "1.4.0",
+    "@quickpickle/storybook": "0.0.1",
+    "@quickpickle/sv": "0.13.1",
+    "@quickpickle/svelte": "0.0.2",
+    "test-commonjs": "0.0.2",
+    "@quickpickle/web-spec": "0.0.0"
+  },
+  "changesets": []
+}
