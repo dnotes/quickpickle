@@ -1,4 +1,4 @@
-import { addStepDefinition, findStepDefinitionMatch, type StepStyle } from './steps';
+import { addStepDefinition, findStepDefinitionMatch, type StepStyle } from './steps.js';
 import { get, defaultsDeep } from 'lodash-es';
 import type { Plugin, ResolvedConfig as ViteResolvedConfig } from 'vite'
 import {
@@ -9,11 +9,11 @@ import {
   BeforeStep,
   AfterStep,
   applyHooks,
-} from './hooks';
-import { explodeTags, renderGherkin, parseGherkin, getStepType } from './render';
-import { DataTable } from './models/DataTable';
-import { DocString } from './models/DocString';
-import { normalizeTags, tagsMatch } from './tags';
+} from './hooks.js';
+import { explodeTags, renderGherkin, parseGherkin, getStepType } from './render.js';
+import { DataTable } from './models/DataTable.js';
+import { DocString } from './models/DocString.js';
+import { normalizeTags, tagsMatch } from './tags.js';
 
 export {
   setWorldConstructor,
@@ -29,10 +29,10 @@ export {
   InfoConstructor,
   AriaRoleExtended,
   isAriaRoleExtended,
-} from './world';
+} from './world.js';
 export { DocString, DataTable }
 export { explodeTags, tagsMatch, normalizeTags, applyHooks, parseGherkin, getStepType }
-export { defineParameterType, withStepStyle, nextRegistrationPass, type StepStyle } from './steps'
+export { defineParameterType, withStepStyle, nextRegistrationPass, type StepStyle } from './steps.js'
 
 const featureRegex = /\.feature(?:\.md)?$/;
 

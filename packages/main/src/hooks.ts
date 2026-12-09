@@ -1,6 +1,6 @@
 import { isFunction, isString, isObject, concat, sortBy } from 'lodash-es'
-import { tagsFunction } from './tags';
-import { currentRegistrationPass } from './steps';
+import { tagsFunction } from './tags.js';
+import { currentRegistrationPass } from './steps.js';
 
 type HookFunction = (state: any) => Promise<void>
 
