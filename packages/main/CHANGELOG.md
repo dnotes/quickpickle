@@ -1,5 +1,25 @@
 # quickpickle
 
+## 1.12.0
+
+### Minor Changes
+
+- 4f86442: `defineParameterType` takes an optional priority, so a parameter type can be overridden like a step definition, and parameter types no longer have to be defined before the steps that use them.
+- 3ecfa51: Fixed an error with the Markdown parser failing to parse more than 1 .feature.md file in a project.
+  Also exports `parseGherkin` and `getStepType`, for use by @quickpickle/storybook.
+- ec7c245: New built-in `{should}` parameter type: "should" / "should not" (also in capitals) as a boolean.
+- 4e79cbe: Step definitions and hooks get the world as `this`, and the new `stepStyle: 'cucumber'` config calls step definitions Cucumber-style. Built-in step libraries always use the world-first style.
+
+### Patch Changes
+
+- 59f607c: Failing Background steps now point to their own line in the feature file.
+- 8a57548: Fixed the published type declarations under `moduleResolution` `node16`/`nodenext`: relative imports in the source now carry `.js` extensions, so the emitted `.d.ts` files resolve and `Before`, `setWorldConstructor` etc. are no longer `any`.
+- ba932d7: Scenario Outlines now render every `Examples:` table, and each row inherits the tags of its own `Examples:` table.
+- 75a635b: Fix "Ambiguous step" and duplicate parameter type errors when steps are defined directly in a setup file with Vitest's `isolate: false`.
+- 3d6ac4a: Step definitions are no longer passed a trailing `undefined` when the step has no data table or doc string, so rest parameters and `arguments.length` see only the step's parameters, as in Cucumber.
+- 4f77adb: A step definition that uses an undefined parameter type no longer breaks every other step; undefined steps list such definitions.
+- 633ec90: `vite` is now a type-only import and an optional peer dependency.
+
 ## 1.11.2
 
 ### Patch Changes

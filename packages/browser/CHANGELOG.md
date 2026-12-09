@@ -1,5 +1,32 @@
 # @quickpickle/vitest-browser
 
+## 0.3.2
+
+### Patch Changes
+
+- 4e79cbe: Step definitions and hooks get the world as `this`, and the new `stepStyle: 'cucumber'` config calls step definitions Cucumber-style. Built-in step libraries always use the world-first style.
+- 21b79c8: Dependencies are now declared properly:
+
+  - `vitest` and `@vitest/browser` (^2.1.0 || ^3.0.0) are peer dependencies, so the package uses your
+    project's own copies; `react` (>=18) is an optional peer dependency, needed only for React components.
+  - `lodash` and `lodash-es`, which the package already used, are now listed as dependencies.
+
+  **The future of this package is under discussion in [#70](https://github.com/dnotes/quickpickle/issues/70).**
+  If you use @quickpickle/vitest-browser, or have tried it, please say what you use it for and what you need from it.
+
+- Updated dependencies [59f607c]
+- Updated dependencies [8a57548]
+- Updated dependencies [ba932d7]
+- Updated dependencies [75a635b]
+- Updated dependencies [4f86442]
+- Updated dependencies [3ecfa51]
+- Updated dependencies [ec7c245]
+- Updated dependencies [3d6ac4a]
+- Updated dependencies [4e79cbe]
+- Updated dependencies [4f77adb]
+- Updated dependencies [633ec90]
+  - quickpickle@1.12.0
+
 ## 0.3.1
 
 ### Patch Changes
