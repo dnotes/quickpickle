@@ -1,6 +1,6 @@
 {
   "name": "@quickpickle/storybook",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Write Storybook stories as Gherkin feature files: scenarios become stories, Given steps become args, and When/Then steps become play functions.",
   "keywords": [
     "BDD",
