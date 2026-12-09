@@ -150,7 +150,7 @@ Since it's a real ARIA state with a usable check, I've put it back.
 | `{browserDialog}` | `dialog`, `alert`, `confirm`, `prompt`, `beforeunload` | `dialog` means any of the others. See [Dialogs](#dialogs) |
 | `{click}` | Any modifiers, then optionally `double-` or `triple-`, then optionally `right-` or `middle-`, then `click` or `clicks` | See below |
 | `{drag}` | `drag`, `drop`, `drags`, `drops` | See [Dragging](#dragging) |
-| `{browser}` | `I`, and whoever a project names | See [Browsers](#browsers) |
+| `{actor}` | `I`, `the user`, and whoever a project names | See [Actors](#actors) |
 | `{compareText}` | `be`, `contain`, `start with`, `end with` | `be` is exact |
 | `{pageProperty}` | `url`, `title` | Properties of the page |
 | `{browserProperty}` | `browser`, `user agent` | Properties of the browser |
@@ -213,9 +213,9 @@ network conditions and browser size.
 
 ```gherkin
 {string} {should} be on the page
-{browser} {should} see {string}
+{actor} {should} see {string}
 a/an/the {namedElement} {should} be on the page
-{browser} {should} see a/an/the {namedElement}
+{actor} {should} see a/an/the {namedElement}
 {string} {should} be in/on a/an/the {namedElement}
 a/an/the {namedElement} {should} be in/on a/an/the {namedElement}
 a/an/the {namedElement} {should} exist
@@ -245,9 +245,9 @@ would understand it.** An element can pass while faded out, off-screen or covere
 the {ordinal} {namedElement} {should} exist
 the {ordinal} {namedElement} {should} be {elementProperty}
 the {ordinal} {namedElement} {should} {compareText} {string}
-{browser} {click} the {ordinal} {namedElement}
-{browser} enter/enters/select/selects/choose/chooses {string} in/for/from the {ordinal} {namedElement}
-{browser} look(s) at the {ordinal} {namedElement}
+{actor} {click} the {ordinal} {namedElement}
+{actor} enter/enters/select/selects/choose/chooses {string} in/for/from the {ordinal} {namedElement}
+{actor} look(s) at the {ordinal} {namedElement}
 ```
 
 - **Counting:** `3 "Save" buttons should exist`. The role word is plural, so the library has to strip the `s`, or the `es` in
@@ -273,8 +273,8 @@ an element with the class `big`.
 ### Video and audio
 
 ```gherkin
-{browser} play/plays/pause/pauses a/an/the {namedElement}
-{browser} mute/mutes/unmute/unmutes a/an/the {namedElement}
+{actor} play/plays/pause/pauses a/an/the {namedElement}
+{actor} mute/mutes/unmute/unmutes a/an/the {namedElement}
 ```
 
 These work directly on the media element, because the controls a browser draws for it aren't elements a step could click. Custom
@@ -303,23 +303,23 @@ matches it.
 ### Clicking, hovering, focusing
 
 ```gherkin
-{browser} {click} {string}
-{browser} {click} {string} in/on a/an/the {namedElement}
-{browser} {click} a/an/the {namedElement}
-{browser} {click} a/an/the {namedElement} in/on a/an/the {namedElement}
-{browser} hover(s) over a/an/the {namedElement}
-{browser} focus(es) a/an/the {namedElement}
-{browser} blur(s) a/an/the {namedElement}
-{browser} scroll(s) to a/an/the {namedElement}
+{actor} {click} {string}
+{actor} {click} {string} in/on a/an/the {namedElement}
+{actor} {click} a/an/the {namedElement}
+{actor} {click} a/an/the {namedElement} in/on a/an/the {namedElement}
+{actor} hover(s) over a/an/the {namedElement}
+{actor} focus(es) a/an/the {namedElement}
+{actor} blur(s) a/an/the {namedElement}
+{actor} scroll(s) to a/an/the {namedElement}
 ```
 
 ### Dragging
 
 ```gherkin
-{browser} {drag} a/an/the {namedElement} to/on a/an/the {namedElement}
-{browser} {drag} a/an/the {namedElement} to/on the {position} of a/an/the {namedElement}
-{browser} {drag} a/an/the {namedElement} {int} pixels {direction}
-{browser} drop(s) it
+{actor} {drag} a/an/the {namedElement} to/on a/an/the {namedElement}
+{actor} {drag} a/an/the {namedElement} to/on the {position} of a/an/the {namedElement}
+{actor} {drag} a/an/the {namedElement} {int} pixels {direction}
+{actor} drop(s) it
 ```
 
 **Decided:** to drop something, you have to actually drop it.
@@ -335,14 +335,14 @@ Dropping on `top left corner` and `bottom right corner` landed where expected, a
 ### Forms
 
 ```gherkin
-{browser} enter/enters/select/selects/choose/chooses {string} in/for/from a/an/the {namedElement}
-{browser} enter/enters/select/selects/choose/chooses {string} in/for/from a/an/the {namedElement} in/on a/an/the {namedElement}
-{browser} enter(s) the following in/for a/an/the {namedElement}:
-{browser} enter(s) the following:
-{browser} check(s) a/an/the {namedElement}
-{browser} uncheck(s) a/an/the {namedElement}
-{browser} clear(s) a/an/the {namedElement}
-{browser} upload(s) {string} to a/an/the {namedElement}
+{actor} enter/enters/select/selects/choose/chooses {string} in/for/from a/an/the {namedElement}
+{actor} enter/enters/select/selects/choose/chooses {string} in/for/from a/an/the {namedElement} in/on a/an/the {namedElement}
+{actor} enter(s) the following in/for a/an/the {namedElement}:
+{actor} enter(s) the following:
+{actor} check(s) a/an/the {namedElement}
+{actor} uncheck(s) a/an/the {namedElement}
+{actor} clear(s) a/an/the {namedElement}
+{actor} upload(s) {string} to a/an/the {namedElement}
 ```
 
 `enter`, `select` and `choose` are the same step, on any control, because the intended action is clear either way.
@@ -387,26 +387,26 @@ Checkboxes keep `I check`, and files keep `I upload`, since neither is really "e
 focus is, and the `following` forms take long text as a doc string. Multi-line typing worked in Chromium.
 
 ```gherkin
-{browser} type(s) {string}
-{browser} type(s) {string} in/for a/an/the {namedElement}
-{browser} type(s) the following:
-{browser} type(s) the following in/for a/an/the {namedElement}:
-{browser} press(es) {keys}
-{browser} press(es) {keys} in a/an/the {namedElement}
+{actor} type(s) {string}
+{actor} type(s) {string} in/for a/an/the {namedElement}
+{actor} type(s) the following:
+{actor} type(s) the following in/for a/an/the {namedElement}:
+{actor} press(es) {keys}
+{actor} press(es) {keys} in a/an/the {namedElement}
 ```
 
 ### Clipboard
 
 ```gherkin
-{browser} copy/copies {string} to the clipboard
+{actor} copy/copies {string} to the clipboard
 the clipboard {should} {compareText} {string}
-{browser} select(s) all
-{browser} select(s) all in a/an/the {namedElement}
-{browser} copy/copies the selection
-{browser} cut(s) the selection
-{browser} copy/copies the text in/from a/an/the {namedElement}
-{browser} paste(s) from the clipboard
-{browser} paste(s) the clipboard into a/an/the {namedElement}
+{actor} select(s) all
+{actor} select(s) all in a/an/the {namedElement}
+{actor} copy/copies the selection
+{actor} cut(s) the selection
+{actor} copy/copies the text in/from a/an/the {namedElement}
+{actor} paste(s) from the clipboard
+{actor} paste(s) the clipboard into a/an/the {namedElement}
 ```
 
 Copying from a heading and a field, and pasting into a field, all worked on a `page.route` fake address. The
@@ -415,19 +415,19 @@ clipboard doesn't exist on `about:blank`, so the spec's test pages need `https:/
 ### Navigation
 
 ```gherkin
-{browser} go(es) to the home page
-{browser} go(es) to {string}
-{browser} load(s) the {string} file
-{browser} go(es) back
-{browser} go(es) forward
-{browser} reload(s) the page
+{actor} go(es) to the home page
+{actor} go(es) to {string}
+{actor} load(s) the {string} file
+{actor} go(es) back
+{actor} go(es) forward
+{actor} reload(s) the page
 ```
 
 ### Regions
 
 ```gherkin
-{browser} look(s) at a/an/the {namedElement}
-{browser} look(s) at the full page
+{actor} look(s) at a/an/the {namedElement}
+{actor} look(s) at the full page
 ```
 
 Only the most common steps have an inline `in/on`: clicking, entering, and being on the page. Everything else
@@ -436,13 +436,13 @@ uses `I look at`.
 ### Waiting
 
 ```gherkin
-{browser} wait(s) for a/an/the {namedElement} to be {elementProperty}
-{browser} wait(s) for a/an/the {namedElement} to exist
-{browser} wait(s) for a/an/the {namedElement} to not exist
-{browser} wait(s) for {string} to be visible/hidden
-{browser} wait(s) for a request to {string}
-{browser} wait(s) for a {requestMethod} request to {string}
-{browser} wait(s) {int}ms
+{actor} wait(s) for a/an/the {namedElement} to be {elementProperty}
+{actor} wait(s) for a/an/the {namedElement} to exist
+{actor} wait(s) for a/an/the {namedElement} to not exist
+{actor} wait(s) for {string} to be visible/hidden
+{actor} wait(s) for a request to {string}
+{actor} wait(s) for a {requestMethod} request to {string}
+{actor} wait(s) {int}ms
 ```
 
 Waiting takes the whole of `{elementProperty}`, so `I wait for the "Save" button to be enabled` works. Only
@@ -465,9 +465,9 @@ a {requestMethod} request to {string} {should} have returned {int}
 ```gherkin
 the browser {browserDialog} {should} be open
 the browser {browserDialog} {should} {compareText} {string}
-{browser} accept(s) the browser {browserDialog}
-{browser} dismiss(es) the browser {browserDialog}
-{browser} enter(s) {string} in the browser prompt
+{actor} accept(s) the browser {browserDialog}
+{actor} dismiss(es) the browser {browserDialog}
+{actor} enter(s) {string} in the browser prompt
 ```
 
 These are the browser's own `alert`, `confirm` and `prompt` windows, and `beforeunload`, the "you have unsaved changes" warning. Dialogs built into the page are ordinary elements, like
@@ -498,10 +498,10 @@ it after someone has interacted with the page, although in these tests it appear
 ### Browser tabs
 
 ```gherkin
-{browser} open(s) a new browser tab
-{browser} switch(es) to the {ordinal} browser tab
-{browser} switch(es) to the {string} browser tab
-{browser} close(s) the browser tab
+{actor} open(s) a new browser tab
+{actor} switch(es) to the {ordinal} browser tab
+{actor} switch(es) to the {string} browser tab
+{actor} close(s) the browser tab
 {int} browser tab(s) {should} be open
 ```
 
@@ -561,12 +561,12 @@ Measured in Chromium, Firefox and WebKit:
 ### Scrolling and browser size
 
 ```gherkin
-{browser} scroll(s) {direction}
-{browser} scroll(s) {direction} {int} pixels
+{actor} scroll(s) {direction}
+{actor} scroll(s) {direction} {int} pixels
 the browser size is {word}
 the browser size is {int} x {int}
-{browser} resize(s) the browser to {word}
-{browser} resize(s) the browser to {int} x {int}
+{actor} resize(s) the browser to {word}
+{actor} resize(s) the browser to {int} x {int}
 ```
 
 Libraries SHOULD provide a configurable way for testers to specify browser sizes by name. This spec defines `mobile`, narrower than 800 pixels, and `desktop`, 800 pixels or wider, as its default implementation, but libraries MAY set these values only for the purpose of passing this spec and provide different or no defaults for their end users.
@@ -574,10 +574,10 @@ Libraries SHOULD provide a configurable way for testers to specify browser sizes
 ### Screenshots
 
 ```gherkin
-{browser} take(s) a screenshot
-{browser} take(s) a {string} screenshot
-{browser} take(s) a screenshot of a/an/the {namedElement}
-{browser} take(s) a {string} screenshot of a/an/the {namedElement}
+{actor} take(s) a screenshot
+{actor} take(s) a {string} screenshot
+{actor} take(s) a screenshot of a/an/the {namedElement}
+{actor} take(s) a {string} screenshot of a/an/the {namedElement}
 the {string} screenshot should match
 the {string} screenshot of a/an/the {namedElement} should match
 ```
@@ -596,33 +596,35 @@ the screenshot should match
 the screenshot of a/an/the {namedElement} should match
 ```
 
-## Browsers
+## Actors
 
-A scenario can use several browsers at once: two people in the same document, an admin and a visitor, a phone and a laptop. Each one is a separate **browser context**, with its own cookies, storage, tabs, dialogs and downloads.
+A scenario can have several actors at once: two people in the same document, an admin and a visitor, a phone and a laptop. In a web UI, each has a separate **browser context**, with its own cookies, storage, tabs, dialogs and downloads.
 
 These words come from Gherkin: a **Context** is a `Given` step, an **Action** is a `When` step, and an **Outcome** is a `Then` step.
 
 **Decided:**
 
-*Naming browsers*
+*Naming actors*
 
-1. A browser is named with `{browser}`. By default the only name is `I`, and a project can add people, roles or devices.
-2. A library has to offer a way to add names, and to change the word for the current browser, which is `I` by default but could be `the user`.
-3. Articles don't matter. Whatever names a project gives, the library accepts `a`, `an` or `the` before them, so `an admin` and `the admin` are the same browser. A name is never quoted.
-4. `a browser for {browser}` and `the following browsers:` open browsers without changing which is current. Using a name with no browser is an error, so that `Bob should not see "Secret"` can't pass in a browser that never existed. `I am {browser}` opens one too, if it needs to.
+1. An actor is named with `{actor}`. `I` and `the user` are always there, and a project can add people, roles or devices.
+2. A library has to offer a way to add names. `I` and `the user` need no setup.
+3. An actor's name never includes an article: `an admin` and `the admin` are one actor, `admin`. A name that a project declares with an article takes any of `a`, `an` or `the`, and one declared without takes none, so there's no `the Alice`. A name is never quoted.
+4. Every identity has its own browser. `a browser for {actor}` and `the following browsers:` set up actors, creating their identity and opening it, without changing which actor is current. `I am {actor}` does the same, if it needs to. A name that a project has declared but that has not been set up in the scenario has no identity and no browser, and using it is an error, so that `Bob should not see "Secret"` can't pass in a browser that never existed.
 
 *Sentences*
 
-5. Every Action names its browser, and can be first or third person: `I click`, `Alice clicks`. As with `a/an/the`, the grammar doesn't check that the verb agrees. An Action that doesn't name one has to be documented here, and uses the current browser. The only one so far is `the network becomes {networkStatus}`.
-6. Outcomes are passive, and apply to the current browser. The exceptions are `{browser} {should} see {string}` and `{browser} {should} see a/an/the {namedElement}`, because those are what people need to check across browsers.
-7. Any other Outcome across browsers is for a project to add.
+5. Every Action names its actor, and can be first or third person: `I click`, `Alice clicks`. As with `a/an/the`, the grammar doesn't check that the verb agrees. An Action that doesn't name one has to be documented here, and applies to the current actor. The only one so far is `the network becomes {networkStatus}`.
+6. Outcomes are passive, and apply to the current actor. The exceptions are `{actor} {should} see {string}` and `{actor} {should} see a/an/the {namedElement}`, because those are what people need to check across actors.
+7. Any other Outcome across actors is for a project to add.
 
-*The current browser*
+A library SHOULD run a project's step as the actor its pattern starts with, so that step authors don't have to switch actors themselves, and projects with only `I` don't have to handle an actor at all.
 
-8. `I` means the current browser.
-9. Only `I am (using ){browser}` changes it. An Action by another browser happens there and leaves the current one alone, and so does an Outcome.
+*The current actor*
 
-This needs care when writing a scenario, because the next passive sentence is still about the current browser:
+8. `I` and `the user` mean the current actor.
+9. Only `I am (using ){actor}` changes it. An Action by another actor happens in their browser and leaves the current actor alone, and so does an Outcome.
+
+This needs care when writing a scenario, because the next passive sentence is still about the current actor:
 
 ```
 Given I am Alice
@@ -634,17 +636,17 @@ That's right when it's what's meant, as in `When Bob clicks "Send"`, `Then I sho
 
 *How things are, and what changes*
 
-10. A sentence saying how things **are** applies to every browser, and to any opened later: `the network is offline`, `the browser size is mobile`.
-11. An Action changes one browser: `I resize the browser to mobile`, `the network becomes offline`, `I copy "x" to the clipboard`.
+10. A sentence saying how things **are** applies to every actor's browser, and to any opened later: `the network is offline`, `the browser size is mobile`.
+11. An Action changes one actor's browser: `I resize the browser to mobile`, `the network becomes offline`, `I copy "x" to the clipboard`.
 12. Future steps follow the same pattern.
 13. Tags are up to each library, and aren't part of the spec.
 
 The spec's examples use `I`, `Alice`, `Bob`, `the laptop` and `an admin`. See `README.md`.
 
 ```gherkin
-a browser for {browser}
+a browser for {actor}
 the following browsers:
-I am (using ){browser}
+I am (using ){actor}
 ```
 
 ## Several elements

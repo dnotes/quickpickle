@@ -68,7 +68,7 @@ The same page answers at every path, so that links and history can be tested. A 
 | `/status/<code>` | An empty response with that status, such as `/status/404` |
 | `/never` | Nothing: the request never finishes |
 
-**3. Add the spec's names for browsers.** The examples use `Alice`, `Bob`, `the laptop` and `an admin`, besides `I`, with any article. The pattern for them is the `browser` parameter in [`parameter-types.json`](parameter-types.json). A library doesn't have to offer these names to its users, only a way for them to add their own. The test page has to answer in every browser, including those opened later.
+**3. Add the spec's names for actors.** The examples use `Alice`, `Bob`, `the laptop` and `an admin`, besides `I` and `the user`. The pattern for them is the `actor` parameter in [`parameter-types.json`](parameter-types.json). A library doesn't have to offer these names to its users, only a way for them to add their own. The test page has to answer in every browser, including those opened later.
 
 **4. Report steps it doesn't have as failures.** `@fails` passes on any error, so without this, a missing step would count as the correct
 failure. A lowest-priority step that matches anything can take care of it. See

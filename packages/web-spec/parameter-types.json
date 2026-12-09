@@ -33,9 +33,9 @@
     "examples": ["click", "double-click", "right-click", "Shift-click", "Alt-triple-middle-click", "ControlOrMeta-Shift-double-right-click"]
   },
   "drag": { "regexp": "drags?|drops?", "examples": ["drag", "drags", "drop", "drops"] },
-  "browser": {
-    "regexp": "(?:(?:a|an|the) )?(?:admin|Alice|laptop|Bob|I)",
-    "examples": ["I", "Alice", "Bob", "the laptop", "an admin", "the admin"],
+  "actor": {
+    "regexp": "(?:a|an|the) (?:admin|laptop|user)|Alice|Bob|I",
+    "examples": ["I", "the user", "Alice", "Bob", "the laptop", "an admin", "the admin"],
     "note": "What the spec's examples need. A library's own default is only I, and each project says which others it has."
   },
   "compareText": { "values": ["be", "contain", "start with", "end with"] },

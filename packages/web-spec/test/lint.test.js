@@ -46,6 +46,8 @@ describe('the grammar', () => {
     ['the browser beforeunload should be open'],
     ['I accept the browser beforeunload'],
     ['the "FAQ" accordion should not exist'],
+    ['the user should see "x"'],
+    ['the admin should see "x"'],
   ])('allows: %s', (sentence) => {
     expect(grammar.matches(sentence).length).toBe(1)
   })
@@ -56,6 +58,10 @@ describe('the grammar', () => {
     ['the "Save" button SHOULD not be disabled'],
     ['the alert should contain "Saved"'],
     ['the "Save" button should be purple'],
+    ['admin should see "x"'],
+    ['the Alice should see "x"'],
+    ['the I should see "x"'],
+    ['user should see "x"'],
   ])('rejects: %s', (sentence) => {
     expect(grammar.matches(sentence)).toEqual([])
   })
@@ -197,9 +203,9 @@ describe('the check of the whole spec', () => {
     const source = entry(passes('* When I click "x"\n* And I accept the browser alert\n* Then the title should be "x"') + fails('* Then the title should be "y"\n* When I accept the browser alert') + fails('* Then the title should not be "x"\n* When I accept the browser alert'))
     expect(checkPatterns([source], dialogs)).toEqual([])
   })
-  it('requires a step naming a browser to be shown in another browser', () => {
-    const browsers = loadGrammar({ patterns: ['{browser} click(s) {string}', 'the page contains:'] })
-    expect(checkPatterns([entry(passes('* When I click "x"'))], browsers)).toEqual([expect.stringContaining('naming another browser')])
+  it('requires a step naming an actor to be shown with another actor', () => {
+    const browsers = loadGrammar({ patterns: ['{actor} click(s) {string}', 'the page contains:'] })
+    expect(checkPatterns([entry(passes('* When I click "x"'))], browsers)).toEqual([expect.stringContaining('naming another actor')])
     expect(checkPatterns([entry(passes('* When I click "x"\n* And Bob clicks "x"'))], browsers)).toEqual([])
   })
   it('does not require an action to be shown failing', () => {

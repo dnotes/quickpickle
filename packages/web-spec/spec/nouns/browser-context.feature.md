@@ -1,6 +1,6 @@
 # Feature: Browser Context
 
-A **browser context** is one of the separate browsers a scenario can use, for a person, a role or a device. Each has its own cookies, storage, tabs, dialogs and downloads, but they all share the clipboard, because in Chromium the clipboard isn't separate. `I` means the current browser, and only `I am` changes which one that is.
+A **browser context** is the separate browser that an actor in a scenario uses: a person, a role or a device. Each has its own cookies, storage, tabs, dialogs and downloads, but they all share the clipboard, because in Chromium the clipboard isn't separate. `I` and `the user` mean the current actor, and only `I am` changes who that is.
 
 - **Words:** `am`, `resize`
 - **Sources:** [Playwright isolation](https://playwright.dev/docs/browser-contexts), and otherwise defined by the spec
@@ -61,7 +61,7 @@ A **browser context** is one of the separate browsers a scenario can use, for a 
 * And the browser alert should not be open
 * When Bob accepts the browser alert
 
-## Rule: A browser can be a person, a role or a device, with any article
+## Rule: An actor can be a person, a role or a device, with any article
 
 ### Example: a person
 
@@ -102,7 +102,7 @@ A **browser context** is one of the separate browsers a scenario can use, for a 
 * Then an admin should see "clicked"
 * And I should not see "clicked"
 
-### Example: the article doesn't change which browser it is
+### Example: the article doesn't change which actor it is
 
 * Given the page contains:
 
@@ -114,7 +114,19 @@ A **browser context** is one of the separate browsers a scenario can use, for a 
 * When the admin clicks the "Go" button
 * Then an admin should see "clicked"
 * And a admin should see "clicked"
-* And admin should see "clicked"
+
+### Example: the user is the current actor
+
+* Given the page contains:
+
+  ```html
+  <button onclick="log.textContent = 'clicked'">Go</button><p id="log"></p>
+  ```
+
+* Given I am Alice
+* When the user clicks the "Go" button
+* Then Alice should see "clicked"
+* And the user should see "clicked"
 
 ### Example: several at once
 
@@ -284,9 +296,9 @@ A **browser context** is one of the separate browsers a scenario can use, for a 
 * When I click the "Go" button
 * Then Bob should see the "New" button
 
-## Rule: Only saying who you are changes the current browser
+## Rule: Only saying who you are changes the current actor
 
-### Example: passive checks are about the current browser
+### Example: passive checks are about the current actor
 
 * Given the page contains:
 
@@ -521,7 +533,7 @@ A **browser context** is one of the separate browsers a scenario can use, for a 
 * When I resize the browser to 700 x 600
 * Then I should see "700 wide"
 
-## Rule: Every Action can name its browser
+## Rule: Every Action can name its actor
 
 ### Example: going to an address
 

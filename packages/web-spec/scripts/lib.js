@@ -190,7 +190,7 @@ export function lint(source, grammar, file = 'entry.feature.md') {
  * by an ordinary example. An assertion also has to be shown failing, by a @fails example ending in that step,
  * because otherwise one that always passed would pass the whole spec. That goes for each way of saying it: with
  * {should}, both `should` and `should not`, and with {elementProperty}, each value both ways.
- * A step that starts by naming a {browser} also has to be shown working in another browser.
+ * A step that starts by naming a {actor} also has to be shown working for another actor.
  */
 export function checkPatterns(sources, grammar) {
   const working = new Set()
@@ -225,7 +225,7 @@ export function checkPatterns(sources, grammar) {
   return [
     ...grammar.patterns.flatMap((pattern) => [
       ...(working.has(pattern) ? [] : [`No ordinary example uses "${pattern}", so nothing shows it works.`]),
-      ...(pattern.startsWith('{browser} ') && !thirdPerson.has(pattern) ? [`No ordinary example uses "${pattern}" naming another browser, so nothing shows it works there.`] : []),
+      ...(pattern.startsWith('{actor} ') && !thirdPerson.has(pattern) ? [`No ordinary example uses "${pattern}" naming another actor, so nothing shows it works for them.`] : []),
       ...(!/\bshould\b/.test(pattern) || !unfailed(pattern) ? [] : [`No @fails example ends with "${pattern}", so it could always pass without anyone noticing.`]),
       ...(pattern.includes('{should}') && !failing.has(`${pattern}|false`) ? [`No @fails example ends with "${pattern}" saying "should", so it could always pass when it should.`] : []),
       ...(pattern.includes('{should}') && !failing.has(`${pattern}|true`) ? [`No @fails example ends with "${pattern}" saying "should not", so it could always pass when it shouldn't.`] : []),
@@ -280,7 +280,7 @@ const SOURCES = {
 /** The verbs a grammar pattern offers: `I enter/select/choose ...` is three, and `I {click} ...` is the {click} type. */
 function verbsOf(patterns) {
   const words = patterns.flatMap((pattern) => {
-    const match = pattern.match(/^(?:\{browser\}|I) (\S+)/)
+    const match = pattern.match(/^(?:\{actor\}|I) (\S+)/)
     if (!match) return []
     if (match[1] === '{should}') return ['see']
     if (match[1] === '{click}') return ['click']
