@@ -41,11 +41,11 @@ export default defineWorkspace([
   {
     extends: './vite.config.ts',
     test: {
-      name: 'this-style',
-      include : [ 'tests/this-style/*.feature' ],
-      setupFiles: [ 'tests/this-style/this-style.steps.ts' ],
+      name: 'cucumber-style',
+      include : [ 'tests/cucumber-style/*.feature' ],
+      setupFiles: [ 'tests/cucumber-style/cucumber-style.steps.ts' ],
       // @ts-ignore
-      quickpickle: { stepStyle: 'this' },
+      quickpickle: { stepStyle: 'cucumber' },
     },
   },
   {

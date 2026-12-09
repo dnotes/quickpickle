@@ -1,4 +1,4 @@
-Feature: Cucumber-style step definitions with stepStyle: 'this'
+Feature: Cucumber-style step definitions with stepStyle: 'cucumber'
 
   Scenario: parameters arrive without the world, which is `this`
     Given I have 5 cucumbers

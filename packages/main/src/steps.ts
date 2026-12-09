@@ -1,7 +1,7 @@
 import { ExpressionFactory, ParameterTypeRegistry, Expression, ParameterType, CucumberExpressionGenerator, GeneratedExpression } from '@cucumber/cucumber-expressions';
 import { type IParameterTypeDefinition } from './shims/cucumber';
 
-export type StepStyle = 'world'|'this'
+export type StepStyle = 'world'|'cucumber'
 
 interface StepDefinition {
   expression: string|RegExp;

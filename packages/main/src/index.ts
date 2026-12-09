@@ -119,7 +119,7 @@ export const gherkinStep = async (stepType:"Context"|"Action"|"Outcome", step: s
         const call:StepCall = { expression, args: [...stepDefinitionMatch.parameters] }
         try {
           await applyHooks('beforeCall', state, call);
-          if ((style ?? state.config?.stepStyle) === 'this') await f.call(state, ...call.args, data);
+          if ((style ?? state.config?.stepStyle) === 'cucumber') await f.call(state, ...call.args, data);
           else await f.call(state, state, ...call.args, data);
         }
         finally {
