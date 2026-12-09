@@ -3,8 +3,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { globSync } from 'tinyglobby';
 import type { Plugin } from 'vite';
-import { compileFeature, featureRegex, type CompileOptions } from './compile';
-import { clearSetupSteps } from './setup';
+import { compileFeature, featureRegex, type CompileOptions } from './compile.js';
+import { clearSetupSteps } from './setup.js';
 
 export { compileFeature, featureRegex, type CompileOptions };
 

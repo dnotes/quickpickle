@@ -8,12 +8,12 @@ import { Buffer } from 'buffer';
 import { promises as fs } from 'node:fs';
 
 import { expect } from '@playwright/test';
-import { ScreenshotSetting } from './snapshotMatcher';
-import { expectProperty, propertyIncludesHidden } from './elementProperties';
+import { ScreenshotSetting } from './snapshotMatcher.js';
+import { expectProperty, propertyIncludesHidden } from './elementProperties.js';
 import { withIdentities, withoutArticle } from 'quickpickle/identities';
-import type { NamedElement } from './parameterTypes';
+import type { NamedElement } from './parameterTypes.js';
 
-export { type NamedElement } from './parameterTypes';
+export { type NamedElement } from './parameterTypes.js';
 
 const browsers = { chromium, firefox, webkit }
 

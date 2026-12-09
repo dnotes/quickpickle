@@ -1,5 +1,51 @@
 # @quickpickle/playwright
 
+## 1.5.0
+
+### Minor Changes
+
+- b265214: New steps `the browser should be {string}` and `the user agent string should (not) contain {string}`. `the user agent should contain/be {string}` is deprecated: it checks the browser type, not the user agent.
+- 434f2a5: Click steps accept any kind of click, as the new `{click}` parameter type: `double-click`, `triple-click`, `right-click`, `middle-click`, and modifier keys such as `Shift-click` or `ControlOrMeta-Alt-double-click`. New steps `I click "x" in the "y" region` and `I click the "x" button in the "y" region`. The earlier `I press/tap/touch (on) ...` steps still work.
+- 4926733: Clipboard steps, in the wording of the coming web-spec: `I copy "x" to the clipboard`, `I select all (in the "Name" textbox)`, `I copy the selection`, `I cut the selection`, `I copy the text in the "Intro" heading`, `I paste from the clipboard`, `I paste the clipboard into the "Message" textbox`, and `the clipboard should (not) be / contain / start with / end with "x"`. Chromium only.
+- 0c78416: When several elements match a name, label, placeholder or element text, an exact match now wins (e.g. "Save" over "Save draft"). New `world.getTarget()` for custom steps.
+- b6ecc73: `I click {string}` and `I focus {string}` still prefer an element with exactly that text, but now fall back to a case-insensitive partial match when there is none.
+- 9bbe05a: The most common steps can name a region inline, in the wording of the coming web-spec: `I click the "Save" button in the "Shipping" region`, `I enter "Ada" in the "Name" input in the "Shipping" region`, `"Address" should (not) be in the "Billing" region` and `a "Home" link should (not) be in the "Card" article`. Also `I enter/select/choose "x" in/for/from the "y" input`.
+- de80069: New `launchOptions` and `contextOptions` world config, passed to Playwright's `launch()` and `newContext()` (e.g. `executablePath`, `args`, `permissions`).
+- c72da0b: Requests made by the page are recorded in `world.network`, with steps to check them: `a (GET) request to "x" should (not) have been made`, `a (GET) request to "x" should (not) have returned 200`, and `I wait for a (GET) request to "x"`, which waits for it to finish. Also `world.waitForRequest()`, `world.findRequest()` and `world.expectNoRequest()`.
+- c7ebeaa: Scenarios tagged `@nobrowser` run without launching a browser, and the new `world.request` (Playwright's APIRequestContext) can be used for API testing in any scenario.
+- 90fe6ba: Playwright is now a peer dependency, so @quickpickle/playwright uses your project's own copy of Playwright
+  instead of installing its own (which could mean a second Playwright, with its own browser downloads).
+
+  - `playwright` and `@playwright/test` (^1.58.2) are peer dependencies. npm 7+ and pnpm install them
+    automatically if they're missing; with Yarn or older npm, add them to your project.
+  - `vitest` is now declared as a peer dependency, as it is for quickpickle.
+  - `vite` is no longer installed as a dependency; it was only used to test this package.
+
+- 3625337: New steps `I look at the "Billing" region` and `I look at the full page` scope all steps (and `world.page` in custom steps) to one region of the page; `world.fullPage` is the unscoped page.
+
+### Patch Changes
+
+- a5cd7e3: Docs: the default browser size is `mobile`, not `desktop`.
+- c4fcc82: Relative imports end in `.js`, so the published types resolve under `moduleResolution: "node16"` / `"nodenext"`, as quickpickle's do since #63. Before this, types imported between the package's own files, such as `ScreenshotSetting` in the world config, fell back to `any`.
+- 96d8814: "I should (not) see" failures now include Playwright's locator, expected/received and timeout details, with the original error as `cause`.
+- cfa0fd2: Built-in assertions now use the world's `defaultTimeout` instead of Playwright's 5-second default. Custom steps can use `world.expect` for the same behaviour.
+- 2609be4: New `world.getTextLocator()`, used by all built-in text lookups.
+- 4e7f2fb: Re-export Playwright's common types (`Page`, `Locator`, etc.), so step files can import them without a direct `playwright` dependency.
+- da6cf88: Fix `I uncheck {string}` checking the box instead of unchecking it; "off" now also unchecks when filling a checkbox.
+- 4e79cbe: Step definitions and hooks get the world as `this`, and the new `stepStyle: 'cucumber'` config calls step definitions Cucumber-style. Built-in step libraries always use the world-first style.
+- Updated dependencies [59f607c]
+- Updated dependencies [8a57548]
+- Updated dependencies [ba932d7]
+- Updated dependencies [75a635b]
+- Updated dependencies [4f86442]
+- Updated dependencies [3ecfa51]
+- Updated dependencies [ec7c245]
+- Updated dependencies [3d6ac4a]
+- Updated dependencies [4e79cbe]
+- Updated dependencies [4f77adb]
+- Updated dependencies [633ec90]
+  - quickpickle@1.12.0
+
 ## 1.4.0
 
 ### Minor Changes

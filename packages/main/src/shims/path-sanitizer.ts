@@ -1,4 +1,4 @@
-import { normalize, join } from "./path"
+import { normalize, join } from "./path.js"
 
 export interface SanitizeOptions {
     decode?: ({

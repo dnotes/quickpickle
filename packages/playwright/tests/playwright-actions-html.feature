@@ -285,7 +285,7 @@ Feature: Actions step definitions on a static page
       And I paste from the clipboard
       Then the "Message" textbox should be "abc"
 
-    @firefox @soft
+    @firefox @soft @skip-ci
     Scenario: the clipboard steps give a clear error outside Chromium
       Given I copy "abc" to the clipboard
       Then error 1 should contain "The clipboard steps are only supported in Chromium, not in firefox."

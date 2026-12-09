@@ -1,5 +1,5 @@
 import type { Locator } from 'playwright';
-import type { PlaywrightWorld } from './PlaywrightWorld';
+import type { PlaywrightWorld } from './PlaywrightWorld.js';
 
 /** Properties of elements that can be checked while hidden, so finding them has to include hidden ones. */
 const INCLUDE_HIDDEN = new Set(['visible', 'hidden', 'open', 'closed', 'modal', 'playing', 'paused', 'ended', 'muted', 'unmuted'])

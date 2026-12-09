@@ -3,8 +3,8 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { parseGherkin, getStepType, DataTable, DocString } from 'quickpickle';
 import type { Background, Examples, Feature, Rule, Scenario, Step, Tag } from '@cucumber/messages';
-import { findSetupStep, newDraft, type StoryDraft } from './setup';
-import type { RuntimeStep } from './runtime';
+import { findSetupStep, newDraft, type StoryDraft } from './setup.js';
+import type { RuntimeStep } from './runtime.js';
 
 /** Matches `.feature`, `.feature.md` and `.feature.stories.md` files. */
 export const featureRegex = /\.feature(?:\.stories)?(?:\.md)?$/;

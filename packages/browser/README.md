@@ -3,6 +3,9 @@
 This is the library for using Vitest with browser mode for testing components.
 It's still fairly early in development, but you can already use it for some purposes.
 
+> **The future of this package is under discussion in [#70](https://github.com/dnotes/quickpickle/issues/70).**
+> If you use @quickpickle/vitest-browser, or have tried it, please say what you use it for and what you need from it.
+
 ## Setup
 
 The following is a pretty basic setup for testing components in Svelte, Vue, or React:

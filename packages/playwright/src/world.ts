@@ -1,4 +1,4 @@
 import { setWorldConstructor } from "quickpickle";
-import { PlaywrightWorld } from "./PlaywrightWorld";
+import { PlaywrightWorld } from "./PlaywrightWorld.js";
 
 setWorldConstructor(PlaywrightWorld)

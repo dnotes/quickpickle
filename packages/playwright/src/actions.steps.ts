@@ -1,6 +1,6 @@
 import { DataTable, withStepStyle } from "quickpickle";
 import type { Locator } from 'playwright';
-import type { NamedElement, PlaywrightWorld } from "./PlaywrightWorld";
+import type { NamedElement, PlaywrightWorld } from "./PlaywrightWorld.js";
 import { withoutArticle } from 'quickpickle/identities'
 
 // Always called world-first, whatever the project's stepStyle

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { FeatureCompiler, featureIndexer, quickpickleStorybook, type QuickPickleStorybookOptions } from './node';
+import { FeatureCompiler, featureIndexer, quickpickleStorybook, type QuickPickleStorybookOptions } from './node.js';
 
 /**
  * The Storybook preset for `@quickpickle/storybook`:

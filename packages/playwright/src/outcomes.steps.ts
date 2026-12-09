@@ -1,9 +1,9 @@
 import { withStepStyle } from "quickpickle";
 import { promises as fs } from 'node:fs';
 import type { Locator } from 'playwright';
-import { isElementWord, type NamedElement, type PlaywrightWorld } from "./PlaywrightWorld";
-import './parameterTypes'
-import './snapshotMatcher'
+import { isElementWord, type NamedElement, type PlaywrightWorld } from "./PlaywrightWorld.js";
+import './parameterTypes.js'
+import './snapshotMatcher.js'
 import { AxeBuilder } from '@axe-core/playwright'
 
 // Always called world-first, whatever the project's stepStyle

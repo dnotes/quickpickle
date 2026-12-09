@@ -1,6 +1,6 @@
-import type { PlaywrightWorld } from "./PlaywrightWorld";
-import './snapshotMatcher'
-import { previous } from './previous'
+import type { PlaywrightWorld } from "./PlaywrightWorld.js";
+import './snapshotMatcher.js'
+import { previous } from './previous.js'
 
 /**
  * @deprecated The outcome steps from before 2.0, for moving a project to the new ones a little at a time.

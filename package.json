@@ -21,7 +21,7 @@
     "build": "pnpm -r build",
     "playwright-install-ci": "pnpm -r playwright-install-ci",
     "test:watch": "vitest",
-    "test": "pnpm -r --parallel --filter='./packages/*' test -- --reporter='dot' -t '^(?:(?!@skip-ci).)+$'"
+    "test": "pnpm -r --parallel --filter='./packages/*' test --reporter='dot' -t '^(?:(?!@skip-ci).)+$'"
   },
   "keywords": [
     "BDD",

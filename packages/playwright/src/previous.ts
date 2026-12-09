@@ -1,5 +1,5 @@
 import { withStepStyle } from "quickpickle";
-import type { PlaywrightWorld } from "./PlaywrightWorld";
+import type { PlaywrightWorld } from "./PlaywrightWorld.js";
 
 // Always called world-first, whatever the project's stepStyle
 const { Given } = withStepStyle('world')
