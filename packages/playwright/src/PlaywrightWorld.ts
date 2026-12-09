@@ -10,9 +10,10 @@ import { promises as fs } from 'node:fs';
 import { expect } from '@playwright/test';
 import { ScreenshotSetting } from './snapshotMatcher';
 import { expectProperty, propertyIncludesHidden } from './elementProperties';
-import { browserName, defaultBrowserName, type NamedElement } from './parameterTypes';
+import { withIdentities, withoutArticle } from 'quickpickle/identities';
+import type { NamedElement } from './parameterTypes';
 
-export { defineBrowsers, type NamedElement } from './parameterTypes';
+export { type NamedElement } from './parameterTypes';
 
 const browsers = { chromium, firefox, webkit }
 
@@ -288,14 +289,14 @@ export type BrowserMap = {
   /** When set, this identity uses that identity's owned browser (one hop). */
   usingBrowser?: string
 }
-export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface {
+export class PlaywrightWorld extends withIdentities(VisualWorld) implements VisualWorldInterface {
   _browser?: Browser
   _request?: APIRequestContext
 
-  identities: Map<string, BrowserMap> = new Map()
+  /** Every identity has a browser, except in scenarios tagged to have none. */
+  declare identities: Map<string, BrowserMap>
   /** What `forEveryIdentity` runs for each browser opened later. */
   identitySetups: ((state:BrowserMap, name:string) => Promise<any>)[] = []
-  _identity:string = 'default'
 
   constructor(context:TestContext, info:InfoConstructor) {
     super(context, info)
@@ -354,6 +355,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   }
 
   usingBrowserFor(name:string):string {
+    name = withoutArticle(name)
     let i = this.identities.get(name)
     if (!i) throw new Error(`There is no identity registered for "${name}".`)
     return i?.usingBrowser || name
@@ -364,7 +366,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * Creates missing identities.
    */
   async setUsingBrowser(targetName:string, name?:string) {
-    name = name ?? this.identity
+    targetName = withoutArticle(targetName)
+    name = withoutArticle(name ?? this.identity)
     if (name === targetName) {
       this.clearUsingBrowser(name)
     }
@@ -377,7 +380,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * Stop borrowing; restore `name` to its owned browser.
    */
   clearUsingBrowser(name?:string) {
-    const id = this.identities.get(name ?? this.identity)
+    const id = this.identities.get(withoutArticle(name ?? this.identity))
     if (!id) throw new Error(`There is no identity "${name}".`)
     delete id.usingBrowser
   }
@@ -389,7 +392,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
   pageFor(name:string): Page {
     if (this.noBrowser) this.browser // throws a helpful error
     let page = this.identities.get(this.usingBrowserFor(name))?.page
-    if (!page) throw new Error(`There is no page for identity "${this.usingBrowserFor(name)}"`)
+    if (!page) throw new Error(this.missingIdentityMessage(this.usingBrowserFor(name)))
     return page
   }
 
@@ -398,7 +401,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    */
   contextFor(name:string): BrowserContext {
     let context = this.identities.get(this.usingBrowserFor(name))?.context
-    if (!context) throw new Error(`There is no context for identity "${this.usingBrowserFor(name)}"`)
+    if (!context) throw new Error(this.missingIdentityMessage(this.usingBrowserFor(name)))
     return context
   }
 
@@ -457,15 +460,17 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     try { return await fn() }
     finally { if (identity) identity.region = previous }
   }
-  get identity() {
-    return this._identity
+  missingIdentityMessage(name:string) {
+    return `There is no browser for "${name}". It hasn't been set up in this scenario: use "a browser for ${name}".`
   }
-  set identity(name:string) {
-    if (this.identities.has(name)) this._identity = name
-    else throw new Error(`There is no browser for "${name}"; please call \`await world.setIdentity('${name}')\` instead.`)
-  }
+
+  /** Makes an identity, with a browser unless the scenario has none. */
   async newIdentity(name:string) {
+    name = withoutArticle(name)
+    if (this.noBrowser) return super.newIdentity(name)
     let contextOptions = this.worldConfig.contextOptions ?? {}
+    // Read first, in case this is the identity that's current
+    const opener = this.identities.get(this._identity)?.page ?? this.identities.get('default')?.page
     let context = await this.browser.newContext({
       serviceWorkers: 'block',
       ...contextOptions,
@@ -480,8 +485,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       await page.emulateMedia({ colorScheme: 'dark' });
     }
 
-    const opener = this.identities.get(this._identity)?.page ?? this.identities.get('default')?.page
-    const state:BrowserMap = { context, page, network: [], downloads: [] }
+    // Whatever the identity already holds, e.g. from a project's init(), is kept
+    const state:BrowserMap = Object.assign(this.identities.get(name) ?? {}, { context, page, network: [], downloads: [] })
     const watch = (p:Page) => {
       this.recordNetwork(p, state.network)
       p.on('download', (download) => { state.downloads.push(download) })
@@ -504,27 +509,13 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    */
   async forEveryIdentity(setup:(state:BrowserMap, name:string) => Promise<any>) {
     this.identitySetups.push(setup)
-    for (const [name, state] of this.identities) await setup(state, name)
-  }
-
-  /**
-   * Runs something in a named browser, then goes back to the current one. Only `I am {browser}` changes
-   * which browser is current. Fails if there's no such browser.
-   * @param name A browser's name, from a {browser} parameter
-   */
-  async withIdentity<T>(name:string|undefined, fn:() => Promise<T>):Promise<T> {
-    const target = name === undefined ? defaultBrowserName() : browserName(name)
-    if (target === defaultBrowserName() || target === this._identity) return fn()
-    if (!this.identities.has(target)) throw new Error(`There is no browser for "${target}". Add one first, with: a browser for ${target}`)
-    const current = this._identity
-    this._identity = target
-    try { return await fn() }
-    finally { this._identity = current }
+    for (const [name, state] of this.identities) if (state.context) await setup(state, name)
   }
 
   /** The name of the browser a sentence starts with, if any: for `Bob clicks ...`, "Bob". */
-  browserNamedIn(sentence:string):string|undefined {
-    const bare = browserName(sentence)
+  actorNamedIn(sentence:string):string|undefined {
+    if (/^(?:a|an|the) user /.test(sentence)) return
+    const bare = withoutArticle(sentence)
     return [...this.identities.keys()].find(name => bare.startsWith(`${name} `))
   }
   /**
@@ -560,7 +551,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * The requests recorded for the current identity's page.
    */
   get network():NetworkEntry[] {
-    return this.identities.get(this.usingBrowserFor(this.identity))?.network ?? []
+    return this.identityState.network
   }
 
   /**
@@ -707,11 +698,6 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     if (this.identityState.downloads.some(d => d.suggestedFilename() === name)) throw new Error(`Expected "${name}" not to be downloaded, but it was.`)
   }
 
-  async setIdentity(name:string) {
-    if (!this.identities.has(name)) await this.newIdentity(name)
-    this._identity = name
-  }
-
   get browserName() {
     return this.info.tags.find(t => t.match(
       /^@(?:chromium|firefox|webkit)$/
@@ -749,7 +735,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     this.info.config.worldConfig = newConfig
   }
   async setViewportSize(size?:string, identity?:string) {
-    identity = identity || this.identity
+    identity = withoutArticle(identity || this.identity)
     if (size) {
       size = size.replace(/^['"]/, '').replace(/['"]$/, '')
       if (this.worldConfig.browserSizes[size]) {
@@ -786,9 +772,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       return this.init()
     }
     let url = this.page.url() || this.baseUrl.toString()
-    for (let identity of this.identities.keys()) {
-      await this.identities.get(identity)!.context.close()
-    }
+    for (const { context } of this.identities.values()) await context?.close()
     await this.browser.close()
     if (conf) await this.setConfig(conf)
     await this.startBrowser()
@@ -1267,7 +1251,7 @@ function getDimensions(size:string) {
 BeforeStep(async (world:PlaywrightWorld) => {
   if (!world.identities.has(world.identity)) return
   // A step that names a browser is about that browser, and another browser's dialog doesn't stop it.
-  const dialog = world.identities.get(world.browserNamedIn(world.info.step ?? '') ?? world.usingBrowserFor(world.identity))?.dialog
+  const dialog = world.identities.get(world.actorNamedIn(world.info.step ?? '') ?? world.usingBrowserFor(world.identity))?.dialog
   if (dialog && !/\bbrowser (?:dialog|alert|confirm|prompt|beforeunload)\b/.test(world.info.step ?? '')) {
     throw new Error(`A browser ${dialog.type()} is open ("${dialog.message()}"). Accept or dismiss it first.`)
   }
@@ -1276,9 +1260,7 @@ BeforeStep(async (world:PlaywrightWorld) => {
 After({
   f: async (world:PlaywrightWorld) => {
     const open = [...world.identities.values()].map(state => state.dialog).find(Boolean)
-    for (let identity of world.identities.keys()) {
-      await world.identities.get(identity)!.context.close()
-    }
+    for (const { context } of world.identities.values()) await context?.close()
     await world.close()
     // A dialog nobody expected shouldn't go unnoticed, unless the scenario has already failed.
     if (open && !world.info.errors.length) throw new Error(`A browser ${open.type()} was left open ("${open.message()}").`)

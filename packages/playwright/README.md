@@ -233,16 +233,18 @@ override `javaScriptEnabled`.
 
 ### Several browsers in one scenario
 
-A scenario can use a separate browser context for each person, role or device. In your own steps, each `{browser}` in a scenario is an identity in the world: see `world.identity`, `world.setIdentity()` and `world.withIdentity()`. Say which ones your project has in a setup file:
+A scenario can use a separate browser context for each person, role or device. In your own steps, each `{actor}` in a scenario is an identity in the world: see `world.identity`, `world.setIdentity()` and `world.withIdentity()`. Say which ones your project has in a setup file:
 
 ```ts
 // tests/tests.steps.ts
-import { defineBrowsers } from '@quickpickle/playwright'
+import { defineParameterType } from 'quickpickle'
 
-defineBrowsers(['Alice', 'Bob', 'the laptop', 'an admin'])
+defineParameterType({ name: 'actor', regexp: /Alice|Bob|(?:a|an|the) laptop|(?:a|an|the) admin/ })
 ```
 
-Scenarios can then use those names, with any article or none, so `an admin` and `the admin` are the same browser:
+`I` and `the user` are always there, and mean the current browser. A name written with an article takes any article, so `an admin` and `the admin` are the same browser, called `admin`. A name written without one takes none. `/an admin/` works too, but you'll get a warning, because your editor reads the regexp as written.
+
+Scenarios can then use those names:
 
 ```gherkin
 Given a browser for Bob
@@ -255,11 +257,38 @@ Then I should see "New message"
 ```
 
 - **Actions (`When` steps) can name any browser,** in first or third person. As with `a` and `an`, the verb isn't checked.
-- **`I` is the current browser,** and only `I am Bob` or `I am using the laptop` changes which that is. You can also call `world.setIdentity('Bob')` from a step of your own, such as `Given I am logged in as Bob`.
-- **`{browser} should see` is the only Outcome (`Then` step) that can name a browser.** The rest are about the current browser.
-- **A name with no browser is an error.** Use `a browser for Bob`, `the following browsers:` with a table, or `I am Bob`.
+- **`I` and `the user` are the current browser,** and only `I am Bob` or `I am using the laptop` changes which that is. You can also call `world.setIdentity('Bob')` from a step of your own, such as `Given I am logged in as Bob`.
+- **`{actor} should see` is the only Outcome (`Then` step) that can name a browser.** The rest are about the current browser.
+- **An actor has to be set up in the scenario,** with `a browser for Bob`, `the following browsers:` with a table, `I am Bob`, or your own code. Every identity has a browser, except in `@nobrowser` scenarios.
+- **To set them up from tags,** so that scenarios don't have to:
+  ```ts
+  class World extends PlaywrightWorld {
+    async init() {
+      await super.init()
+      if (this.tagsMatch(['@alice'])) await this.newIdentity('Alice')
+    }
+  }
+  setWorldConstructor(World)
+  ```
+- **Without Playwright,** such as for API tests, `{actor}` works the same way with `setWorldConstructor(withIdentities(QuickPickleWorld))`, from `quickpickle/identities`.
 - **A new browser opens where the current one is,** unless the network is off.
-- **To use a word other than `I`:** `defineBrowsers(['Alice'], { current: 'the user' })`. You can also override the `{browser}` parameter yourself, with `defineParameterType`.
+
+#### `{actor}` in your own steps
+
+An `{actor}` that **starts** a pattern says who does the step. It isn't passed to your function: the step runs as that identity, so `world.page` is theirs.
+
+```ts
+When('{actor} invite(s) {actor}', async (world, invitee) => {
+  // world.identity is the inviter, and invitee is the other actor's identity name
+})
+```
+
+- Any other `{actor}` is an ordinary parameter, without its article. `I` and `the user` arrive as the current identity's name (`default` until `I am ...` changes it).
+- The leading actor needs a browser already, or the step fails.
+- `(then ){actor} ...` doesn't *start* with the actor, so it's passed in. Regular expression patterns get no handling: use `world.withIdentity()`.
+- Names in data tables and doc strings arrive as written.
+- A transformer of your own for `actor` has to return an identity name.
+- If your project uses several actors, override standard steps with `{actor}`: a pattern starting `I ...` replaces the step for `I` only.
 
 **Be careful with the next sentence after an Action in another browser.** It's still about the current browser:
 
@@ -413,7 +442,7 @@ that has gone is reported as undefined, along with its location.
 | `I select all the text in the "x" textbox` | `I select all in the "x" textbox` |
 | `I am looking at the "x" region` | `I look at the "x" region` |
 | `the clipboard contains "x"` | `I copy "x" to the clipboard` |
-| `a user "Bob"`, `a "Bob" browser`, `an "admin"` | `a browser for Bob`, after `defineBrowsers(['Bob'])` |
+| `a user "Bob"`, `a "Bob" browser`, `an "admin"` | `a browser for Bob`, after adding `Bob` to the `actor` parameter |
 | `I am "Bob"`, `as "Bob"`, `I am the "Bob" user` | `I am Bob` |
 | `I am using the browser of "Bob"` | `world.setUsingBrowser('Bob')` in a step of your own |
 | `I copy`, `I paste` | `I copy the selection`, `I paste from the clipboard` |
@@ -445,6 +474,7 @@ These apply whether or not you use the old steps:
   `a hidden "x" button should exist`.
 - **Names also match visible text,** for every role, so `the "Saved" alert` finds an alert by its text.
 - **The `input` word only finds form controls.** A button or link with that label used to match too.
+- **If you have your own `{actor}` parameter,** steps that start with it are no longer passed its value. See [`{actor}` in your own steps](#actor-in-your-own-steps).
 - **The current browser only changes with `I am`,** which replaces every other identity step. Every action can now name a browser.
 - **`the network is` and `the browser size is` apply to every browser,** and any opened later.
 - **Timeouts are longer:** `defaultTimeout` is 2000ms instead of 1000ms, and `navigationTimeout` is 4000ms instead of 3000ms, so that a slow page gets a clear error. QuickPickle's `stepTimeout` is 5000ms instead of 3000ms. A step still finishes as soon as it succeeds, so only failures take longer.

@@ -46,6 +46,7 @@ export default {
     '@playwright/test',
     'playwright',
     'quickpickle',
+    'quickpickle/identities',
     '@axe-core/playwright',
     'vite',
     'node:path',

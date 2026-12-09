@@ -1,6 +1,6 @@
 // What @quickpickle/playwright needs to run @quickpickle/web-spec. See packages/web-spec/README.md.
-import { Given } from 'quickpickle'
-import { defineBrowsers, type PlaywrightWorld } from '../src/PlaywrightWorld'
+import { Given, defineParameterType } from 'quickpickle'
+import type { PlaywrightWorld } from '../src/PlaywrightWorld'
 
 const address = 'https://spec.test/'
 
@@ -13,8 +13,8 @@ function sound(seconds:number) {
   return wav
 }
 
-/** The names the spec's examples use, besides "I". */
-defineBrowsers(['Alice', 'Bob', 'the laptop', 'an admin'])
+/** The names the spec's examples use, besides "I" and "the user". */
+defineParameterType({ name: 'actor', regexp: /Alice|Bob|(?:a|an|the) laptop|(?:a|an|the) admin/ })
 
 /** Serves the page from an address that doesn't exist, because some features aren't available on about:blank. In every browser. */
 Given('the page contains:', async function (world:PlaywrightWorld, html) {

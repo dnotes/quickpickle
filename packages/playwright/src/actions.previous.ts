@@ -194,7 +194,7 @@ previous('the browser size is (set to ){int} x {int}', 'the browser size is 800 
   await world.page.setViewportSize({ width, height })
 })
 
-// Identities and regions, which `{browser}` replaced.
+// Identities and regions, which `{actor}` replaced.
 previous('a/an {string}', 'a browser for Bob', async function (world:PlaywrightWorld, identity) {
   await world.newIdentity(identity)
 })

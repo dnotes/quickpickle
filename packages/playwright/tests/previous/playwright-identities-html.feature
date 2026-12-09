@@ -110,5 +110,5 @@ Feature: Multiple browsers with identities
       Given I am "Alice"
       When I am using a nonexistent browser
       When I load the "tests/examples/simple.html" file
-      Then error 1 should contain "There is no page for identity"
+      Then error 1 should contain "There is no browser for"
       And clear error 1

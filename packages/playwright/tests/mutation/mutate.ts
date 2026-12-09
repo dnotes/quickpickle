@@ -1,5 +1,7 @@
 // Breaks one step, as described by the MUTANT environment variable, without editing the step's source.
 // vite.mutation.config.ts puts this around the step definitions. See tests/mutation/run.mjs.
+import { BeforeStep } from 'quickpickle'
+
 type Mutant = { expression:string, kind:string, param?:number, value?:any, to?:any, should?:boolean, shouldParam?:number, key?:string }
 
 const mutant:Mutant|null = process.env.MUTANT ? JSON.parse(process.env.MUTANT) : null
@@ -10,6 +12,13 @@ function broken(f:(...args:any[]) => any, m:Mutant) {
     switch (m.kind) {
       case 'baseline': return skip()
       case 'nothing': return
+      // Runs in the identity that was current before the step switched to its actor.
+      case 'ignore-actor': {
+        const actor = world._identity
+        world._identity = world.identityBeforeStep
+        try { return await skip() }
+        finally { world._identity = actor }
+      }
       // Passes without checking, but only when `should` is this value and, if given, a parameter is this value.
       case 'always-pass':
         if (args[m.shouldParam!] === m.should && (m.param === undefined || args[m.param] === m.value)) return
@@ -35,6 +44,8 @@ function broken(f:(...args:any[]) => any, m:Mutant) {
     }
   }
 }
+
+if (mutant?.kind === 'ignore-actor') BeforeStep(async (world:any) => { world.identityBeforeStep = world._identity })
 
 export function mutate(steps:{ Given:(...args:any[]) => void }) {
   const define = (expression:string|RegExp, f:(...args:any[]) => any, priority?:number) => {

@@ -61,34 +61,3 @@ type('direction', words('up', 'down', 'left', 'right'))
 type('position', /center|(?:top|bottom|left|right) edge|(?:top|bottom) (?:left|right) corner/)
 type('requestMethod', words('GET', 'POST', 'PUT', 'PATCH', 'DELETE'))
 type('keys', /[A-Z]\S*(?: [A-Z]\S*)*/)
-
-// ================
-// Browsers: a browser context for each person, role or device that a scenario names.
-
-const ARTICLE = /^(?:a|an|the) /
-/** A name without its article, so that "an admin" and "the admin" are the same browser. */
-export const browserName = (name:string) => name.replace(ARTICLE, '')
-const escapeName = (name:string) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const browserRegexp = (names:string[]) => new RegExp(`(?:(?:a|an|the) )?(?:${[...names].map(browserName).sort((a, b) => b.length - a.length).map(escapeName).join('|')})`)
-
-let currentBrowserName = 'I'
-/** The word that means the current browser: "I", unless a project says otherwise. */
-export const defaultBrowserName = () => currentBrowserName
-
-const defineBrowserParameter = (names:string[], priority:number) => {
-  defineParameterType({ name: 'browser', regexp: browserRegexp(names), transformer: browserName, useForSnippets: false }, priority)
-}
-defineBrowserParameter(['I'], -10)
-
-/**
- * Says which people, roles or devices a project's scenarios can name, for `{browser}`.
- * A name can be written with or without an article in scenarios, whichever way it's given here.
- * @example defineBrowsers(['Alice', 'Bob', 'the laptop', 'an admin'])
- * @example defineBrowsers(['Alice', 'Bob'], { current: 'the user' }) // "the user clicks ..." means the current browser, instead of "I click ..."
- * @param names The names, besides the word for the current browser
- * @param options.current The word that means the current browser. The default is "I"
- */
-export function defineBrowsers(names:string[], { current = 'I' }:{ current?:string } = {}) {
-  currentBrowserName = browserName(current)
-  defineBrowserParameter([current, ...names], 0)
-}

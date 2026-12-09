@@ -1,10 +1,10 @@
-import { Given, When, Then, DocString, DataTable, AfterAll, After, Before, BeforeAll } from 'quickpickle'
-import { defineBrowsers, type PlaywrightWorld, type PlaywrightWorldConfig, type PlaywrightWorldConfigSetting } from '../src/PlaywrightWorld'
+import { Given, When, Then, DocString, DataTable, AfterAll, After, Before, BeforeAll, defineParameterType } from 'quickpickle'
+import { type PlaywrightWorld, type PlaywrightWorldConfig, type PlaywrightWorldConfigSetting } from '../src/PlaywrightWorld'
 import { expect } from '@playwright/test'
 import http from 'node:http'
 import fs from 'node:fs'
 
-defineBrowsers(['other', 'new', 'second'])
+defineParameterType({ name: 'actor', regexp: /other|new|second/ })
 
 // Global server manager to handle server lifecycle across multiple test files
 class ServerManager {
@@ -131,7 +131,7 @@ Then('the response text should contain {string}', async (world:PlaywrightWorld, 
 })
 Then('no browser should have been launched', async (world:PlaywrightWorld) => {
   expect(world._browser).toBeUndefined()
-  expect(world.identities.size).toBe(0)
+  expect([...world.identities.values()].some(identity => identity.context)).toBe(false)
 })
 Then('world.request should use the browser context', async (world:PlaywrightWorld) => {
   expect(world.request).toBe(world.browserContext.request)
@@ -335,4 +335,21 @@ After('@screenshot', async (world:PlaywrightWorld) => {
 })
 Then('there should be no console warnings', async (world:PlaywrightWorld) => {
   expect(world.data.warnings).toEqual([])
+})
+
+Then('the identity {string} should be {string}', async function (world:PlaywrightWorld, written:string, name:string) {
+  await world.setIdentity(written)
+  expect(world.identity).toBe(name)
+  world.identity = written
+  expect(world.identity).toBe(name)
+  expect(world.pageFor(written)).toBe(world.pageFor(name))
+  expect([...world.identities.keys()]).toEqual(['default', name])
+})
+
+Then('{actor} meet(s) {actor} as {string} with {string}', async function (world:PlaywrightWorld, other:string, runsAs:string, expected:string) {
+  expect(world.identity).toBe(runsAs)
+  expect(other).toBe(expected)
+})
+Then('the identity should be {string}', async function (world:PlaywrightWorld, name:string) {
+  expect(world.identity).toBe(name)
 })

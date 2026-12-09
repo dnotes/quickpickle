@@ -208,7 +208,7 @@ Feature: The deprecated steps from before 2.0
       And the user agent string should contain "Mozilla"
       And the user agent string should not contain "Netscape"
 
-  Rule: Identities, regions and the clipboard, from before {browser}
+  Rule: Identities, regions and the clipboard, from before {actor}
 
     Scenario: looking at a region
       Given I am looking at the "Billing" region
