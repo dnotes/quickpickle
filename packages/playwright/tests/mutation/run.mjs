@@ -192,14 +192,13 @@ const accepted = {
   '{actor} take(s) a {string} screenshot of a/an/the {namedElement} :: the browser is ignored': 'unobservable',
   // Waiting a while takes the same time in any browser.
   '{actor} wait(s) {int}ms :: the browser is ignored': 'unobservable',
-  // Chromium has one clipboard for every browser context, so it doesn't matter which browser sets it.
+  // The spec says every actor shares one clipboard, so it doesn't matter which browser sets it.
   '{actor} copy/copies {string} to the clipboard :: the browser is ignored': 'shared',
-
 }
 const gaps = Object.entries(saved).filter(([id, r]) => r.status !== 'caught' && !accepted[id])
 for (const [id, r] of gaps) console.log(`${r.status}: ${id}`)
 const values = Object.values(saved)
 const count = (s) => values.filter((r) => r.status === s).length
-console.log(`\n${stopped ? 'STOPPED AT THE TIME LIMIT. ' : ''}${values.length}/${all.length} run: ${count('caught')} caught, ${count('survived')} survived, ${count('never-used')} never used, ${count('error')} errors, in ${((Date.now() - started) / 60000).toFixed(1)} min`)
+console.log(`\n${stopped ? 'STOPPED AT THE TIME LIMIT. ' : ''}${values.length}/${all.length} run: ${count('caught')} caught, ${count('survived')} survived (${count('survived') - gaps.filter(([, r]) => r.status === 'survived').length} accepted), ${count('never-used')} never used, ${count('error')} errors, in ${((Date.now() - started) / 60000).toFixed(1)} min`)
 if (stopped) process.exit(3)
 if (gaps.length) process.exit(1)
