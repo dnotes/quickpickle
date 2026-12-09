@@ -146,9 +146,12 @@ ${sp}});
 `
 }
 
-function renderScenario(child:FeatureChild, config:QuickPickleConfig, tags:string[], sp = '  ') {
+function renderScenario(child:FeatureChild, config:QuickPickleConfig, tags:string[], sp = '  '):string {
+  if ((child.scenario!.examples?.length ?? 0) > 1) {
+    return child.scenario!.examples.map(ex => renderScenario({ ...child, scenario: { ...child.scenario!, examples: [ex] } }, config, tags, sp)).join('\n\n')
+  }
   let initFn = sp.length > 2 ? 'initRuleScenario' : 'initScenario'
-  tags = [...tags, ...child.scenario!.tags.map(t => t.name)]
+  tags = [...tags, ...child.scenario!.tags.map(t => t.name), ...(child.scenario!.examples?.[0]?.tags ?? []).map(t => t.name)]
 
   // Deal with exploding tags
   let taglists = explodeTags(config.explodeTags as string[][], tags)

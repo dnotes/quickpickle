@@ -15,3 +15,24 @@ test('rendering the example feature file', () => {
     throw e
   }
 })
+
+test('rendering every Examples table of a Scenario Outline, with its tags', () => {
+  const js = renderGherkin(`Feature: Outline
+  Scenario Outline: <word> has <n> letters
+    Then "<word>" has <n> letters
+
+    @first
+    Examples:
+      | word | n |
+      | cat  | 3 |
+
+    @second
+    Examples:
+      | word  | n |
+      | horse | 5 |
+`, defaultConfig)
+  expect(js).toContain('"_0":"cat"')
+  expect(js).toContain('"_0":"horse"')
+  expect(js).toContain("['@first']")
+  expect(js).toContain("['@second']")
+})
