@@ -1,13 +1,27 @@
 {
   "name": "@quickpickle/web-spec",
   "version": "0.0.0",
-  "private": true,
   "description": "An executable glossary and grammar for testing the UI of any web application in Gherkin.",
+  "keywords": [
+    "BDD",
+    "gherkin",
+    "cucumber",
+    "testing",
+    "specification",
+    "web",
+    "accessibility",
+    "quickpickle"
+  ],
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dnotes/quickpickle"
+    "url": "https://github.com/dnotes/quickpickle",
+    "directory": "packages/web-spec"
+  },
+  "homepage": "https://github.com/dnotes/quickpickle/tree/main/packages/web-spec#readme",
+  "bugs": {
+    "url": "https://github.com/dnotes/quickpickle/issues"
   },
   "files": [
     "spec",
@@ -32,5 +46,8 @@
     "@cucumber/messages": "^27.2.0",
     "quickpickle": "workspace:*",
     "vitest": "^3.2.4"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

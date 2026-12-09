@@ -8,7 +8,7 @@ defines that shared language, so that nobody has to write those steps again.
 
 It's a specification, like the one for CommonMark: readable by people, and runnable against any implementation.
 
-**Status:** an early draft of the first version. It isn't published, and the name may change. It has only been run in Chromium.
+**Status:** an early draft of the first version, published as a preview (`npm i -D @quickpickle/web-spec@next`). The name may still change. It has only been run in Chromium.
 
 ## What's in it
 
