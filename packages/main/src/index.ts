@@ -112,7 +112,7 @@ export const gherkinStep = async (stepType:"Context"|"Action"|"Outcome", step: s
       try {
         const stepDefinitionMatch: StepDefinitionMatch = findStepDefinitionMatch(step, { stepType, dataType });
         const { f, style } = stepDefinitionMatch.stepDefinition
-        if ((style ?? state.config?.stepStyle) === 'this') await f.call(state, ...stepDefinitionMatch.parameters, data);
+        if ((style ?? state.config?.stepStyle) === 'cucumber') await f.call(state, ...stepDefinitionMatch.parameters, data);
         else await f.call(state, state, ...stepDefinitionMatch.parameters, data);
       }
       catch(e:any) {
@@ -212,7 +212,7 @@ export const defaultConfig: QuickPickleConfig = {
 
   /**
    * How step functions are called: 'world' passes the world as the first argument,
-   * `(world, ...params)`; 'this' calls them Cucumber-style, with the world as `this`
+   * `(world, ...params)`; 'cucumber' calls them Cucumber-style, with the world as `this`
    * and only the parameters as arguments. The world is always available as `this`.
    */
   stepStyle: 'world',

@@ -498,12 +498,12 @@ come to notice:
   modern JS.
 
   That said, `this` is also the world in step definitions written with `function`, and if you are
-  bringing step definitions over from CucumberJS you can set `stepStyle: 'this'` in the QuickPickle
+  bringing step definitions over from CucumberJS you can set `stepStyle: 'cucumber'` in the QuickPickle
   config. Step definitions are then called Cucumber-style, with only the parameters as arguments:
 
   ```ts
   // vite.config.ts
-  quickpickle({ stepStyle: 'this' })
+  quickpickle({ stepStyle: 'cucumber' })
   ```
 
   Hooks always get the world both as `this` and as their argument. Step libraries such as
