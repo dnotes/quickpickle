@@ -90,31 +90,64 @@ When(`{word} is using {word}'s browser`, async function (world:PlaywrightWorld, 
 // Interaction
 
 /**
- * The {click} parameter: "click" (or "press", "tap", "touch"), "double-click", "triple-click",
- * "right-click" or "middle-click", as options for Playwright's `locator.click()`.
+ * The {click} parameter, as the web-spec grammar has it: any modifiers, then optionally "double-" or "triple-",
+ * then optionally "right-" or "middle-", then "click" or "clicks". `Shift-click`, `double-click`, `right-click`,
+ * `ControlOrMeta-Shift-double-right-click`. It becomes the options for Playwright's `locator.click()`.
  * Registered at a negative priority, so a project can override it.
  */
 defineParameterType({
   name: 'click',
-  regexp: /double[- ]click|triple[- ]click|right[- ]click|middle[- ]click|click|press|tap|touch/,
+  regexp: /(?:(?:ControlOrMeta|Control|Meta|Shift|Alt)-)*(?:double-|triple-)?(?:right-|middle-)?clicks?/,
   transformer: (s:string) => {
-    if (s.startsWith('double')) return { clickCount: 2 }
-    if (s.startsWith('triple')) return { clickCount: 3 }
-    if (s.startsWith('right')) return { button: 'right' }
-    if (s.startsWith('middle')) return { button: 'middle' }
-    return {}
+    const parts = s.split('-')
+    const options:Record<string,any> = {}
+    const modifiers = parts.filter(p => /^[A-Z]/.test(p))
+    if (modifiers.length) options.modifiers = modifiers
+    if (parts.includes('double')) options.clickCount = 2
+    if (parts.includes('triple')) options.clickCount = 3
+    if (parts.includes('right')) options.button = 'right'
+    if (parts.includes('middle')) options.button = 'middle'
+    return options
   },
   useForSnippets: false,
 }, -10)
 
-When('I {click} (on ){string}', async function (world:PlaywrightWorld, options, identifier) {
-  let locator = await world.getTextTarget(world.page, identifier)
+/** {compareText}: "be" is the whole text, exactly; the others are part of it. */
+defineParameterType({ name: 'compareText', regexp: /start with|end with|contain|be/, useForSnippets: false }, -10)
+/** {requestMethod}: GET, POST, PUT, PATCH or DELETE. */
+defineParameterType({ name: 'requestMethod', regexp: /GET|POST|PUT|PATCH|DELETE/, useForSnippets: false }, -10)
+
+// The sentences of @quickpickle/web-spec
+When('I {click} {string}', async function (world:PlaywrightWorld, options, text) {
+  let locator = await world.getTextTarget(world.page, text)
   await locator.click(options)
 }, -10)
-When('I {click} (on )the {string} {word}', async function (world:PlaywrightWorld, options, identifier, role) {
+When('I {click} {string} in/on a/an/the {string} {word}', async function (world:PlaywrightWorld, options, text, regionIdentifier, regionRole) {
+  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
+    let locator = await world.getTextTarget(world.page, text)
+    await locator.click(options)
+  })
+}, -10)
+When('I {click} a/an/the {string} {word}', async function (world:PlaywrightWorld, options, identifier, role) {
   let locator = await world.getTarget(world.page, identifier, role)
   await locator.click(options)
 }, -10)
+When('I {click} a/an/the {string} {word} in/on a/an/the {string} {word}', async function (world:PlaywrightWorld, options, identifier, role, regionIdentifier, regionRole) {
+  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
+    let locator = await world.getTarget(world.page, identifier, role)
+    await locator.click(options)
+  })
+}, -10)
+
+// The earlier sentences, at a lower priority, so that "I click ..." is the sentence above
+When('I click/press/tap/touch (on ){string}', async function (world:PlaywrightWorld, identifier) {
+  let locator = await world.getTextTarget(world.page, identifier)
+  await locator.click()
+}, -20)
+When('I click/press/tap/touch (on )the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
+  let locator = await world.getTarget(world.page, identifier, role)
+  await locator.click()
+}, -20)
 
 When('I focus/select/activate (on ){string}', async function (world:PlaywrightWorld, identifier) {
   let locator = await world.getTextTarget(world.page, identifier)
@@ -146,46 +179,46 @@ When('I type the following keys: {}', async function (world:PlaywrightWorld, key
 // ================
 // Regions: looking at one part of the page
 
-Given('I am looking at the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
+When('I look at a/an/the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
   world.setRegion(...await world.findRegion(identifier, role))
 }, -10)
-Given('I am looking at the full page', async function (world:PlaywrightWorld) {
+When('I look at the full page', async function (world:PlaywrightWorld) {
   world.clearRegion()
-}, -10)
-When('I {click} the {string} {word} in the {string} {word}', async function (world:PlaywrightWorld, options, identifier, role, regionIdentifier, regionRole) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
-    let locator = await world.getTarget(world.page, identifier, role)
-    await locator.click(options)
-  })
-}, -10)
-When("for/in/on (the ){string} in the {string} {word} I enter/fill/select (in ){string}", async function (world:PlaywrightWorld, identifier, regionIdentifier, regionRole, value) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
-    let locator = await world.getTarget(world.page, identifier, 'input')
-    await world.setValue(locator, value)
-  })
 }, -10)
 
 // ================
-// Copy and paste
+// Clipboard
 
-When('I select all( the text)', async function (world:PlaywrightWorld) {
-  await world.page.keyboard.press('ControlOrMeta+A')
-}, -10)
-When('I select all( the text) in the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role)
-  await locator.focus()
-  await locator.press('ControlOrMeta+A')
-}, -10)
-When('I copy', async function (world:PlaywrightWorld) {
-  await world.clipboard() // allow the copy to reach the clipboard
-  await world.page.keyboard.press('ControlOrMeta+C')
-}, -10)
-When('I paste', async function (world:PlaywrightWorld) {
-  await world.clipboard()
-  await world.page.keyboard.press('ControlOrMeta+V')
-}, -10)
-Given('the clipboard contains {string}', async function (world:PlaywrightWorld, text) {
+When('I copy {string} to the clipboard', async function (world:PlaywrightWorld, text) {
   await (await world.clipboard()).write(text)
+}, -10)
+When('I select all', async function (world:PlaywrightWorld) {
+  await world.fullPage.keyboard.press('ControlOrMeta+A')
+}, -10)
+When('I select all in a/an/the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
+  await world.selectContents(await world.getTarget(world.page, identifier, role))
+}, -10)
+When('I copy the selection', async function (world:PlaywrightWorld) {
+  await world.clipboard() // allow the copy to reach the clipboard
+  await world.fullPage.keyboard.press('ControlOrMeta+C')
+}, -10)
+When('I cut the selection', async function (world:PlaywrightWorld) {
+  await world.clipboard()
+  await world.fullPage.keyboard.press('ControlOrMeta+X')
+}, -10)
+When('I copy the text in/from a/an/the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
+  await world.clipboard()
+  await world.selectContents(await world.getTarget(world.page, identifier, role))
+  await world.fullPage.keyboard.press('ControlOrMeta+C')
+}, -10)
+When('I paste from the clipboard', async function (world:PlaywrightWorld) {
+  await world.clipboard()
+  await world.fullPage.keyboard.press('ControlOrMeta+V')
+}, -10)
+When('I paste the clipboard into a/an/the {string} {word}', async function (world:PlaywrightWorld, identifier, role) {
+  await world.clipboard()
+  await (await world.getTarget(world.page, identifier, role)).focus()
+  await world.fullPage.keyboard.press('ControlOrMeta+V')
 }, -10)
 
 When("for/in/on (the ){string} I type the following keys: {}", async function (world:PlaywrightWorld, identifier, keys) {
@@ -200,6 +233,14 @@ When("for/in/on (the ){string} {word} I type the following keys: {}", async func
 // ================
 // Forms
 
+When('I enter/select/choose {string} in/for/from a/an/the {string} {word}', async function (world:PlaywrightWorld, value, identifier, role) {
+  await world.setValue(await world.getTarget(world.page, identifier, role), value)
+}, -10)
+When('I enter/select/choose {string} in/for/from a/an/the {string} {word} in/on a/an/the {string} {word}', async function (world:PlaywrightWorld, value, identifier, role, regionIdentifier, regionRole) {
+  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
+    await world.setValue(await world.getTarget(world.page, identifier, role), value)
+  })
+}, -10)
 When("for/in/on (the ){string} I enter/fill/select (in ){string}", async function (world:PlaywrightWorld, identifier, value) {
   let locator = await world.getTarget(world.page, identifier, 'input')
   await world.setValue(locator, value)
@@ -253,8 +294,11 @@ When('I wait for a/an/the {string} {word} to be attached/detatched/visible/hidde
   await locator.waitFor({ state })
 }, -10)
 
-When('I wait for (the )request(s) to {string}( to finish)', async function (world:PlaywrightWorld, url) {
+When('I wait for a request to {string}', async function (world:PlaywrightWorld, url) {
   await world.waitForRequest(url, { finished: true })
+}, -10)
+When('I wait for a {requestMethod} request to {string}', async function (world:PlaywrightWorld, method, url) {
+  await world.waitForRequest(url, { method, finished: true })
 }, -10)
 When('I wait (for ){int}ms', async function (world:PlaywrightWorld, num) {
   await world.page.waitForTimeout(num)

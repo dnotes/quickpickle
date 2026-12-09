@@ -26,20 +26,12 @@ Then('the text {string} should not/NOT be visible( on the page)', async function
 // ================
 // Inside a region of the page
 
-Then('I should see {string} in the {string} {word}', async function (world:PlaywrightWorld, text, regionIdentifier, regionRole) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), () => world.expectText(world.page, text))
+Then('{string} {should} be in/on a/an/the {string} {word}', async function (world:PlaywrightWorld, text, should, regionIdentifier, regionRole) {
+  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), () => world.expectText(world.page, text, should))
 }, -10)
-Then('I should not/NOT see {string} in the {string} {word}', async function (world:PlaywrightWorld, text, regionIdentifier, regionRole) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), () => world.expectText(world.page, text, false))
-}, -10)
-Then('I should see a/an/the {string} {word} in the {string} {word}', async function (world:PlaywrightWorld, identifier, role, regionIdentifier, regionRole) {
+Then('a/an/the {string} {word} {should} be in/on a/an/the {string} {word}', async function (world:PlaywrightWorld, identifier, role, should, regionIdentifier, regionRole) {
   await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
-    await world.expectElement(await world.getTarget(world.page, identifier, role, null, { wait: false }))
-  })
-}, -10)
-Then('I should not/NOT see a/an/the {string} {word} in the {string} {word}', async function (world:PlaywrightWorld, identifier, role, regionIdentifier, regionRole) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
-    await world.expectElement(await world.getTarget(world.page, identifier, role, null, { wait: false }), false)
+    await world.expectElement(await world.getTarget(world.page, identifier, role, null, { wait: false }), should)
   })
 }, -10)
 
@@ -255,20 +247,27 @@ Then('the user agent string should (not )contain {string}', async function (worl
   if (world.info.step?.match(/ should not contain /)) await world.expect(userAgent).not.toContain(expected)
   else await world.expect(userAgent).toContain(expected)
 }, -10)
-Then('the clipboard should contain {string}', async function (world:PlaywrightWorld, expected) {
-  let clipboard = await world.clipboard()
-  await world.expect.poll(() => clipboard.read()).toContain(expected)
+Then('the clipboard {should} {compareText} {string}', async function (world:PlaywrightWorld, should, how, expected) {
+  const clipboard = await world.clipboard()
+  await world.expectComparison(() => clipboard.read(), how, expected, should, 'the clipboard')
 }, -10)
+
 // Network requests
-Then('a request to {string} should have been made', async function (world:PlaywrightWorld, url) {
-  await world.waitForRequest(url)
+const expectRequest = async (world:PlaywrightWorld, url:string, should:boolean, options:{ method?:string, status?:number }) => {
+  if (should) await world.waitForRequest(url, options)
+  else await world.expectNoRequest(url, options)
+}
+Then('a request to {string} {should} have been made', async function (world:PlaywrightWorld, url, should) {
+  await expectRequest(world, url, should, {})
 }, -10)
-Then('a GET/POST/PUT/PATCH/DELETE request to {string} should have been made', async function (world:PlaywrightWorld, url) {
-  let method = world.info.step!.match(/ (GET|POST|PUT|PATCH|DELETE) request /)![1]
-  await world.waitForRequest(url, { method })
+Then('a {requestMethod} request to {string} {should} have been made', async function (world:PlaywrightWorld, method, url, should) {
+  await expectRequest(world, url, should, { method })
 }, -10)
-Then('a request to {string} should have returned (status ){int}', async function (world:PlaywrightWorld, url, status) {
-  await world.waitForRequest(url, { status })
+Then('a request to {string} {should} have returned {int}', async function (world:PlaywrightWorld, url, should, status) {
+  await expectRequest(world, url, should, { status })
+}, -10)
+Then('a {requestMethod} request to {string} {should} have returned {int}', async function (world:PlaywrightWorld, method, url, should, status) {
+  await expectRequest(world, url, should, { method, status })
 }, -10)
 Then('the url should contain/include/be/equal {string}', async function (world:PlaywrightWorld, url) {
   let exact = world.info.step?.match(/ should (?:be|equal) ['"]/) ? true : false

@@ -249,9 +249,17 @@ Feature: Actions step definitions on a static page
       And I load the file "tests/examples/network.html"
       When I click "Load later"
       Then a GET request to "**/api/items" should have been made
-      And a request to "**/api/items" should have returned status 201
-      When I wait for the request to "api/items" to finish
+      And a request to "**/api/items" should have returned 201
+      And a GET request to "**/api/items" should have returned 201
+      When I wait for a request to "api/items"
       Then I should see "loaded 201"
+
+    Scenario: waiting for a request with a method
+      Given the API at "http://qp.test/api/items" returns status 200
+      And I load the file "tests/examples/network.html"
+      When I click "Load later"
+      And I wait for a GET request to "**/api/items"
+      Then I should see "loaded 200"
 
     Scenario: a request made before the assertion step still counts
       Given the API at "http://qp.test/api/items" returns status 200
@@ -259,6 +267,26 @@ Feature: Actions step definitions on a static page
       When I click "Load now"
       And I wait for 300ms
       Then a request to "qp.test/api/items" should have been made
+
+    Scenario: requests that weren't made
+      Given the API at "http://qp.test/api/items" returns status 200
+      And I load the file "tests/examples/network.html"
+      When I click "Load now"
+      And I wait for a request to "**/api/items"
+      Then a request to "**/api/other" should not have been made
+      And a POST request to "**/api/items" should not have been made
+      And a request to "**/api/items" should not have returned 404
+      And a GET request to "**/api/items" should not have returned 500
+
+    @soft
+    Scenario: a request that was made fails "should not"
+      Given the API at "http://qp.test/api/items" returns status 200
+      And I load the file "tests/examples/network.html"
+      When I click "Load now"
+      And I wait for a request to "**/api/items"
+      Then a request to "**/api/items" should not have been made
+      Then error 1 should contain "Expected no request like GET http://qp.test/api/items (200)"
+      And clear error 1
 
     Scenario: a request that never happens fails within the default timeout, listing the requests made
       Given the API at "http://qp.test/api/items" returns status 200
@@ -271,23 +299,56 @@ Feature: Actions step definitions on a static page
     @chromium
     Scenario: copying and pasting text between fields
       When for "Name" I enter "hello"
-      And I select all the text in the "Name" textbox
-      And I copy
+      And I select all in the "Name" textbox
+      And I copy the selection
       And I click the "Message" textbox
-      And I paste
+      And I paste from the clipboard
       Then the value of the "Message" textbox should be "hello"
-      And the clipboard should contain "hello"
+      And the clipboard should be "hello"
 
     @chromium
-    Scenario: setting the clipboard and pasting it
-      Given the clipboard contains "abc"
-      When I click the "Message" textbox
-      And I paste
+    Scenario: setting the clipboard and pasting it into a field
+      When I copy "abc" to the clipboard
+      And I paste the clipboard into the "Message" textbox
       Then the value of the "Message" textbox should be "abc"
+
+    @chromium
+    Scenario: cutting the selection
+      When for "Name" I enter "hello"
+      And I select all in the "Name" textbox
+      And I cut the selection
+      Then the value of the "Name" textbox should be ""
+      And the clipboard should be "hello"
+
+    @chromium
+    Scenario: copying the text of an element, and comparing the clipboard
+      Given I load the file "tests/examples/regions.html"
+      When I copy the text in the "Billing" heading
+      Then the clipboard should be "Billing"
+      And the clipboard should contain "ill"
+      And the clipboard should start with "Bil"
+      And the clipboard should end with "ing"
+      And the clipboard should not be "Bill"
+      And the clipboard should not contain "Shipping"
+
+    @chromium
+    Scenario: selecting the whole page
+      Given I load the file "tests/examples/regions.html"
+      When I select all
+      And I copy the selection
+      Then the clipboard should contain "Billing only text"
+      And the clipboard should contain "Shipping only text"
+
+    @chromium @soft
+    Scenario: the clipboard comparison fails with the text it found
+      When I copy "abc" to the clipboard
+      Then the clipboard should be "abcd"
+      Then error 1 should contain 'Expected the clipboard to be "abcd", but it was "abc"'
+      And clear error 1
 
     @firefox @soft
     Scenario: the clipboard steps give a clear error outside Chromium
-      Given the clipboard contains "abc"
+      When I copy "abc" to the clipboard
       Then error 1 should contain "The clipboard steps are only supported in Chromium, not in firefox."
       And clear error 1
 
@@ -306,41 +367,50 @@ Feature: Actions step definitions on a static page
       When I middle-click the "Target" button
       Then I should see "auxclick:1:1"
 
-    Scenario: kinds of clicks work on text targets, and the old verbs still work
+    Scenario: clicks with modifier keys
       Given I load the file "tests/examples/clicks.html"
-      When I double click "Target"
+      When I Shift-click the "Target" button
+      Then I should see "click:0:1:shift"
+      When I Alt-Shift-double-click "Target"
+      Then I should see "dblclick:0:2:shift:alt"
+
+    Scenario: kinds of clicks work on text targets, and the earlier verbs still work
+      Given I load the file "tests/examples/clicks.html"
+      When I double-click "Target"
       Then I should see "dblclick:0:2"
       When I tap "Target"
       Then I should see "click:0:1"
       When I press on the "Target" button
+      Then I should see "click:0:1"
+      When I click on "Target"
       Then I should see "click:0:1"
 
   Rule: Steps can look at one region of the page
 
     Scenario: lookups are scoped to the region
       Given I load the file "tests/examples/regions.html"
-      And I am looking at the "Billing" region
+      And I look at the "Billing" region
       When I click the "Save" button
       And for "Name" I enter "Ada"
       Then I should see "Billing only text"
       And I should not see "Shipping only text"
       And the value of "Name" should be "Ada"
-      When I am looking at the full page
+      When I look at the full page
       Then I should see "billing saved"
 
     Scenario: regions can be nested
       Given I load the file "tests/examples/regions.html"
-      And I am looking at the "Billing" region
-      And I am looking at the "Card" article
+      And I look at the "Billing" region
+      And I look at the "Card" article
       When I click the "Home" link
-      And I am looking at the full page
+      And I look at the full page
       Then I should see "card home"
 
     @soft
     Scenario: the full page is ambiguous again after looking at a region
       Given I load the file "tests/examples/regions.html"
-      And I am looking at the "Shipping" region
-      And I am looking at the full page
+      And I look at the "Shipping" region
+      And I look at the full page
       When I click the "Save" button
       Then error 1 should contain "strict mode violation"
       And clear error 1
@@ -348,21 +418,21 @@ Feature: Actions step definitions on a static page
     @soft
     Scenario: failures name the region
       Given I load the file "tests/examples/regions.html"
-      And I am looking at the "Shipping" region
+      And I look at the "Shipping" region
       Then I should see "Billing only text"
       Then error 1 should contain 'was unexpectedly not present in the "Shipping" region'
       And clear error 1
 
     Scenario: screenshots, page assertions and world.fullPage while looking at a region
       Given I load the file "tests/examples/regions.html"
-      And I am looking at the "Billing" region
+      And I look at the "Billing" region
       Then a screenshot of world.page should be smaller than one of the full page
       And world.page should still work with Playwright's page assertions
       And world.fullPage should find "Shipping only text"
 
     Scenario: the region belongs to one identity
       Given I load the file "tests/examples/regions.html"
-      And I am looking at the "Billing" region
+      And I look at the "Billing" region
       When I am a user "other"
       Then I should see "Shipping only text"
 
@@ -370,12 +440,24 @@ Feature: Actions step definitions on a static page
       Given I load the file "tests/examples/regions.html"
       When I click the "Save" button in the "Shipping" region
       Then I should see "shipping saved"
-      And I should see "Address" in the "Billing" region
-      And I should not see "Shipping only text" in the "Billing" region
-      And I should see a "Home" link in the "Card" article
-      And I should not see a "Save" button in the "Card" article
-      When for "Name" in the "Shipping" region I enter "Grace"
-      And I am looking at the "Shipping" region
+      When I click "Home" in the "Billing" region
+      Then I should see "card home"
+      And "Address" should be in the "Billing" region
+      And "Shipping only text" should not be in the "Billing" region
+      And a "Home" link should be in the "Card" article
+      And a "Save" button should not be in the "Card" article
+      When I enter "Grace" in the "Name" input in the "Shipping" region
+      And I look at the "Shipping" region
+      Then the value of "Name" should be "Grace"
+
+    Scenario: entering, selecting and choosing, as the spec says it
+      Given I load the file "tests/examples/regions.html"
+      When I enter "Ada" in the "Name" input in the "Billing" region
+      And I choose "Grace" for the "Name" textbox on the "Shipping" region
+      And I look at the "Billing" region
+      Then the value of "Name" should be "Ada"
+      When I look at the full page
+      And I look at the "Shipping" region
       Then the value of "Name" should be "Grace"
 
   Rule: Names, labels and placeholders prefer an exact match when several elements match

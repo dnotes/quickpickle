@@ -196,6 +196,10 @@ export type NetworkEntry = {
 
 /** The most requests kept in each identity's network log. */
 const NETWORK_LOG_LIMIT = 1000
+/** How long to wait for a request that has just been started, before saying none was made. */
+const QUIET_MS = 200
+/** What a request has to match: its method, its status, and whether it has finished. */
+export type RequestOptions = { method?:string, status?:number, finished?:boolean }
 
 /**
  * Whether a URL matches a pattern: a glob if it contains "*" ("**" matches anything,
@@ -359,7 +363,7 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     return this.contextFor(this.identity)
   }
   /**
-   * The current identity's page. While a region is set (`I am looking at the "Billing" region`),
+   * The current identity's page. While a region is set (`I look at the "Billing" region`),
    * its locator methods (`getByRole`, `getByText`, `locator`, …) and `screenshot` are scoped to that region.
    */
   get page():Page {
@@ -484,11 +488,8 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
    * whether it happened before or after this was called.
    * @param urlPattern a glob ("**\/api/items*") or a substring of the URL
    */
-  async waitForRequest(urlPattern:string, options:{ method?:string, status?:number, finished?:boolean } = {}):Promise<NetworkEntry> {
-    const find = () => this.network.find(e => urlMatches(e.url, urlPattern)
-      && (!options.method || e.method === options.method.toUpperCase())
-      && (options.status === undefined || e.status === options.status)
-      && (!options.finished || e.finished))
+  async waitForRequest(urlPattern:string, options:RequestOptions = {}):Promise<NetworkEntry> {
+    const find = () => this.findRequest(urlPattern, options)
     const description = `${options.method ? options.method.toUpperCase() + ' ' : ''}request to "${urlPattern}"${options.status !== undefined ? ` with status ${options.status}` : ''}`
     try {
       await this.expect.poll(() => find() ? true : false).toBe(true)
@@ -498,6 +499,24 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
       throw new Error(`Expected a ${description} within ${this.worldConfig.defaultTimeout}ms. Requests made: ${made}`)
     }
     return find()!
+  }
+
+  /** The first recorded request matching the URL pattern and options, if any. */
+  findRequest(urlPattern:string, options:RequestOptions = {}):NetworkEntry|undefined {
+    return this.network.find(e => urlMatches(e.url, urlPattern)
+      && (!options.method || e.method === options.method.toUpperCase())
+      && (options.status === undefined || e.status === options.status)
+      && (!options.finished || e.finished))
+  }
+
+  /**
+   * Fails if a request matching the URL pattern and options has been made, allowing a moment for
+   * one that has just been started.
+   */
+  async expectNoRequest(urlPattern:string, options:RequestOptions = {}) {
+    await this.fullPage.waitForTimeout(QUIET_MS)
+    const made = this.findRequest(urlPattern, options)
+    if (made) throw new Error(`Expected no request like ${made.method} ${made.url} (${made.status ?? 'no response'}), but one was made.`)
   }
 
   async setIdentity(name:string) {
@@ -740,6 +759,22 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     }
   }
 
+  /** Selects everything inside an element, or in a field, without needing it to be focusable. */
+  async selectContents(locator:Locator) {
+    await locator.evaluate((el:any) => {
+      if (el.select) {
+        el.focus()
+        el.select()
+        return
+      }
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const selection = getSelection()!
+      selection.removeAllRanges()
+      selection.addRange(range)
+    })
+  }
+
   /**
     * Scrolls the mouse wheel in a specified direction by a given number of pixels
     * @example scroll("down", 100) => Scrolls down 100 pixels
@@ -802,6 +837,29 @@ export class PlaywrightWorld extends VisualWorld implements VisualWorldInterface
     }
     catch(e) {
       throw playwrightError(`The${toBeVisible ? '' : ' hidden'} element "${locator}" was unexpectedly ${toBePresent ? 'not present' : 'present'}${this.inRegion}.`, e)
+    }
+  }
+
+  /**
+   * Expects a string to compare as {compareText} says, retrying until it does.
+   * @param get Gets the string
+   * @param how "be", "contain", "start with", or "end with"
+   * @param description What the string is, for the error message
+   */
+  async expectComparison(get:() => Promise<string|null>|string|null, how:string, expected:string, should:boolean = true, description:string = 'the text') {
+    const compare = (actual:string) => how === 'be' ? actual === expected
+      : how === 'contain' ? actual.includes(expected)
+      : how === 'start with' ? actual.startsWith(expected)
+      : actual.endsWith(expected)
+    let actual:string|null = null
+    try {
+      await this.expect.poll(async () => {
+        actual = await get()
+        return actual !== null && compare(actual)
+      }).toBe(should)
+    }
+    catch(e) {
+      throw playwrightError(`Expected ${description} ${should ? '' : 'not '}to ${how} "${expected}", but it was ${JSON.stringify(actual)}${this.inRegion}.`, e)
     }
   }
 

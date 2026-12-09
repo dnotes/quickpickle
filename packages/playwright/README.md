@@ -213,25 +213,38 @@ worldConfig: {
 The `@browser` and `@slowmo` tags still override `headless` and `slowMo`, and the `@nojs` tags
 override `javaScriptEnabled`.
 
+### Kinds of clicks
+
+`I click`, in any of the clicking steps, can be any kind of click: `double-click`, `triple-click`,
+`right-click` or `middle-click`, with any modifier keys in front: `Shift-click`, `Alt-double-click`,
+`ControlOrMeta-click`. The modifiers are `Control`, `Meta`, `ControlOrMeta` (Cmd on a Mac and Ctrl
+elsewhere), `Shift` and `Alt`.
+
+```gherkin
+When I double-click the "Name" cell
+And I Shift-click "Row 3"
+```
+
 ### Looking at one region of the page
 
 ```gherkin
-Given I am looking at the "Billing" region
-When I click the "Save" button
+When I look at the "Billing" region
+And I click the "Save" button
 Then I should see "Address"
-When I am looking at the full page
+When I look at the full page
 ```
 
 While a region is set, every step only looks inside it, including your own steps that use
 `world.page`: its locator methods (`getByRole`, `getByText`, `locator`, …) and `screenshot` are
 scoped to the region. Navigation, the keyboard, the mouse (page coordinates), `evaluate` and the
 URL are not. Regions can be nested, belong to the current identity, and stay until
-`I am looking at the full page` (navigating doesn't clear them, since single-page apps
+`I look at the full page` (navigating doesn't clear them, since single-page apps
 often change the page without navigating). Use `world.fullPage` for the real, unscoped page.
 
 For a single step, the most common steps can also name the region inline:
-`I click the "Save" button in the "Shipping" region`, `for "Name" in the "Shipping" region I enter "Ada"`,
-`I should (not) see "Address" in the "Billing" region` and `I should (not) see a "Home" link in the "Card" article`.
+`I click the "Save" button in the "Shipping" region`, `I click "Home" in the "Billing" region`,
+`I enter "Ada" in the "Name" input in the "Shipping" region`, `"Address" should (not) be in the "Billing" region`
+and `a "Home" link should (not) be in the "Card" article`.
 
 ### How elements are matched
 
@@ -264,17 +277,29 @@ after the step started:
 ```gherkin
 When I click "Save"
 Then a POST request to "**/api/items" should have been made
-And a request to "**/api/items" should have returned status 201
-When I wait for the request to "/api/items" to finish
+And a request to "**/api/items" should have returned 201
+And a request to "**/api/other" should not have been made
+When I wait for a request to "/api/items"
+And I wait for a GET request to "/api/items"
 ```
+
+`I wait for a request` waits for it to finish. `should have been made` only needs it to have been sent.
 
 URL patterns are globs if they contain `*` (`**` matches anything, `*` anything but `/`),
 and otherwise match any part of the URL. Custom steps can use `world.waitForRequest(pattern, { method, status, finished })`.
 
 ### Copy and paste
 
-`I select all (the text)( in the "Name" textbox)`, `I copy`, `I paste`, `the clipboard contains "…"`
-and `the clipboard should contain "…"` use the real keyboard shortcuts and clipboard. They are
+```gherkin
+When I select all in the "Name" textbox
+And I copy the selection
+And I paste the clipboard into the "Message" textbox
+```
+
+The steps are `I copy "…" to the clipboard`, `I select all`, `I select all in the "Name" textbox`,
+`I copy the selection`, `I cut the selection`, `I copy the text in the "Intro" heading`,
+`I paste from the clipboard`, `I paste the clipboard into the "Message" textbox`, and
+`the clipboard should (not) be / contain / start with / end with "…"`. They use the real keyboard shortcuts and clipboard. They are
 only supported in Chromium, which is the only browser where Playwright can grant clipboard
 permissions; tag those scenarios `@chromium`.
 
