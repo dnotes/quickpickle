@@ -66,10 +66,18 @@ const buildParameterType = (type:IParameterTypeDefinition<any>): ParameterType<u
   )
 }
 
+// Extensions apply to whichever definition of a name wins, whenever it's registered.
+type ParameterTypeExtension = (definition:IParameterTypeDefinition<any>) => IParameterTypeDefinition<any>
+const parameterTypeExtensions = new Map<string, ParameterTypeExtension>()
+
+const buildExtendedParameterType = (type:IParameterTypeDefinition<any>) => {
+  return buildParameterType(parameterTypeExtensions.get(type.name)?.(type) ?? type)
+}
+
 function getRegistry():ParameterTypeRegistry {
   if (registryIsStale) {
     parameterTypeRegistry = new ParameterTypeRegistry()
-    for (const { definition } of parameterTypes.values()) parameterTypeRegistry.defineParameterType(buildParameterType(definition))
+    for (const { definition } of parameterTypes.values()) parameterTypeRegistry.defineParameterType(buildExtendedParameterType(definition))
     expressionFactory = new ExpressionFactory(parameterTypeRegistry)
     registryVersion++
     registryIsStale = false
@@ -106,7 +114,7 @@ export const defineParameterType = (parameterType: IParameterTypeDefinition<any>
   parameterTypes.set(parameterType.name, { definition: parameterType, priority })
   if (registryIsStale) return
   try {
-    parameterTypeRegistry.defineParameterType(built)
+    parameterTypeRegistry.defineParameterType(buildExtendedParameterType(parameterType))
     registryVersion++ // so expressions that failed on this undefined type are compiled again
   }
   catch(e) {
@@ -114,6 +122,19 @@ export const defineParameterType = (parameterType: IParameterTypeDefinition<any>
     throw e
   }
 };
+
+/**
+ * Lets a library adjust a parameter type that projects define for themselves, e.g. to accept more than
+ * the project's regexp says, or to normalize the value. It applies to whichever definition of the name
+ * has priority, whether that's defined before or after this call. A later extension of the same name
+ * replaces this one.
+ * @param name the name of the parameter type
+ * @param extension receives the definition and returns the one to use
+ */
+export const extendParameterType = (name:string, extension:ParameterTypeExtension): void => {
+  parameterTypeExtensions.set(name, extension)
+  if (parameterTypes.has(name)) registryIsStale = true
+}
 
 // Built-in parameter types, at a negative priority so that user definitions override them
 defineParameterType({
