@@ -8,7 +8,10 @@ import {
   After,
   BeforeStep,
   AfterStep,
+  BeforeCall,
+  AfterCall,
   applyHooks,
+  type StepCall,
 } from './hooks';
 import { explodeTags, renderGherkin, parseGherkin, getStepType } from './render';
 import { DataTable } from './models/DataTable';
@@ -36,7 +39,7 @@ export { defineParameterType, extendParameterType, withStepStyle, nextRegistrati
 
 const featureRegex = /\.feature(?:\.md)?$/;
 
-export { BeforeAll, Before, AfterAll, After, BeforeStep, AfterStep };
+export { BeforeAll, Before, AfterAll, After, BeforeStep, AfterStep, BeforeCall, AfterCall, type StepCall };
 
 export const Given = addStepDefinition;
 export const When = addStepDefinition;
@@ -56,6 +59,7 @@ interface Step {
 
 interface StepDefinitionMatch {
   stepDefinition: {
+    expression: string|RegExp;
     f: (...args: any[]) => any;
     style?: StepStyle;
   };
@@ -111,9 +115,16 @@ export const gherkinStep = async (stepType:"Context"|"Action"|"Outcome", step: s
 
       try {
         const stepDefinitionMatch: StepDefinitionMatch = findStepDefinitionMatch(step, { stepType, dataType });
-        const { f, style } = stepDefinitionMatch.stepDefinition
-        if ((style ?? state.config?.stepStyle) === 'this') await f.call(state, ...stepDefinitionMatch.parameters, data);
-        else await f.call(state, state, ...stepDefinitionMatch.parameters, data);
+        const { expression, f, style } = stepDefinitionMatch.stepDefinition
+        const call:StepCall = { expression, args: [...stepDefinitionMatch.parameters] }
+        try {
+          await applyHooks('beforeCall', state, call);
+          if ((style ?? state.config?.stepStyle) === 'this') await f.call(state, ...call.args, data);
+          else await f.call(state, state, ...call.args, data);
+        }
+        finally {
+          await applyHooks('afterCall', state, call);
+        }
       }
       catch(e:any) {
         // Add the Cucumber info to the error message

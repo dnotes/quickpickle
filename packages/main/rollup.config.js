@@ -4,11 +4,11 @@ import { optimizeLodashImports } from '@optimize-lodash/rollup-plugin'
 
 let cjs = process.env.FORMAT === 'cjs' ? 'cjs' : '';
 
-export default {
-  input: 'src/index.ts',
+const build = (name) => ({
+  input: `src/${name}.ts`,
   output: [
     {
-      file: `dist/index.${cjs || 'esm.js'}`,
+      file: `dist/${name}.${cjs || 'esm.js'}`,
       format: cjs || 'esm',
       sourcemap: true,
       exports: 'named',
@@ -32,6 +32,7 @@ export default {
     }),
   ],
   external: [
+    'quickpickle',
     /^pngjs/,
     /^buffer/,
     '@a11y-tools/aria-roles',
@@ -44,4 +45,6 @@ export default {
     '@cucumber/tag-expressions',
     /^lodash/,
   ]
-};
+});
+
+export default [build('index'), build('identities')];

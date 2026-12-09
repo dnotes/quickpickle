@@ -10,7 +10,9 @@
     "outDir": "./dist",
     "rootDir": "./src",
     "declaration": true,
-    "sourceMap": true
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": { "quickpickle": ["./src"] }
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

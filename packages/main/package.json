@@ -23,12 +23,18 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.esm.js",
   "types": "./dist/index.d.ts",
+  "typesVersions": { "*": { "identities": ["./dist/identities.d.ts"] } },
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "require": "./dist/index.cjs",
       "import": "./dist/index.esm.js"
+    },
+    "./identities": {
+      "types": "./dist/identities.d.ts",
+      "require": "./dist/identities.cjs",
+      "import": "./dist/identities.esm.js"
     }
   },
   "files": [

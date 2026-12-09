@@ -49,6 +49,14 @@ export default defineWorkspace([
     },
   },
   {
+    extends: './vite.config.ts',
+    test: {
+      name: 'identities',
+      include : [ 'tests/identities/*.feature' ],
+      setupFiles: [ 'tests/identities/identities.steps.ts' ],
+    },
+  },
+  {
     test: {
       name: 'unit',
       include : [ './tests/*.test.ts' ],
