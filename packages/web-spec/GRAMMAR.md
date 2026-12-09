@@ -412,6 +412,8 @@ the clipboard {should} {compareText} {string}
 Copying from a heading and a field, and pasting into a field, all worked on a `page.route` fake address. The
 clipboard doesn't exist on `about:blank`, so the spec's test pages need `https://spec.test` or similar.
 
+There is one clipboard, shared by every actor: what one actor copies, any actor can paste.
+
 ### Navigation
 
 ```gherkin
@@ -637,7 +639,7 @@ That's right when it's what's meant, as in `When Bob clicks "Send"`, `Then I sho
 *How things are, and what changes*
 
 10. A sentence saying how things **are** applies to every actor's browser, and to any opened later: `the network is offline`, `the browser size is mobile`.
-11. An Action changes one actor's browser: `I resize the browser to mobile`, `the network becomes offline`, `I copy "x" to the clipboard`.
+11. An Action changes one actor's browser: `I resize the browser to mobile`, `the network becomes offline`. The clipboard is the exception: there is one clipboard, shared by every actor as if they sat at one computer, so after `Bob copies "x" to the clipboard` I paste "x", and `the clipboard should be "x"` names no actor.
 12. Future steps follow the same pattern.
 13. Tags are up to each library, and aren't part of the spec.
 

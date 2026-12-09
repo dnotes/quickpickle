@@ -70,7 +70,7 @@ Generated from `spec/` by `pnpm glossary`. Do not edit by hand.
 | [Clear](spec/verbs/clear.feature.md) | To **clear** a field is to remove everything in it. | 7 |
 | [Click](spec/verbs/click.feature.md) | To **click** is to press and release a pointer button on an element. | 16 |
 | [Compare](spec/verbs/compare.feature.md) | Comparing checks an element's value or text: `be` means all of it, and `contain`, `start with` and `end with` mean part of it. Form controls compare their value, and everything else its text. | 54 |
-| [Copy](spec/verbs/copy.feature.md) | To **copy**, **cut** or **paste** is to move text through the clipboard, as a user would with the keyboard. | 13 |
+| [Copy](spec/verbs/copy.feature.md) | To **copy**, **cut** or **paste** is to move text through the clipboard, as a user would with the keyboard. | 14 |
 | [Drag](spec/verbs/drag.feature.md) | To **drag** something is to pick it up and move it, still holding it. To **drop** it is to do the same and let go. To drop something, you have to actually drop it. | 28 |
 | [Enter](spec/verbs/enter.feature.md) | To **enter** a value is to give a form control that value, whatever kind of control it is. `select` and `choose` are the same step, because the intended action is clear either way. | 29 |
 | [Focus](spec/verbs/focus.feature.md) | To **focus** an element is to make it the one that receives keyboard input. To **blur** it is to take that away. | 10 |

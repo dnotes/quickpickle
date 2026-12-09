@@ -147,6 +147,22 @@ To **copy**, **cut** or **paste** is to move text through the clipboard, as a us
 * When I paste the clipboard into the "Name" textbox
 * Then I should see "pasted"
 
+## Rule: Every actor shares one clipboard
+
+### Example: what one actor copies, another can paste
+
+* Given the page contains:
+
+  ```html
+  <label>Name <input></label>
+  ```
+
+* Given a browser for Bob
+* When Bob copies "Ann" to the clipboard
+* Then the clipboard should be "Ann"
+* When I paste the clipboard into the "Name" textbox
+* Then the "Name" textbox should be "Ann"
+
 ## Rule: Everything can be selected
 
 ### Example: the page
