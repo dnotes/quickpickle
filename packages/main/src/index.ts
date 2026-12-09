@@ -119,8 +119,10 @@ export const gherkinStep = async (stepType:"Context"|"Action"|"Outcome", step: s
         const call:StepCall = { expression, args: [...stepDefinitionMatch.parameters] }
         try {
           await applyHooks('beforeCall', state, call);
-          if ((style ?? state.config?.stepStyle) === 'cucumber') await f.call(state, ...call.args, data);
-          else await f.call(state, state, ...call.args, data);
+          // the data table or doc string is passed only when the step has one, as in Cucumber
+          const args = dataType ? [...call.args, data] : call.args
+          if ((style ?? state.config?.stepStyle) === 'cucumber') await f.call(state, ...args);
+          else await f.call(state, state, ...args);
         }
         finally {
           await applyHooks('afterCall', state, call);
@@ -223,7 +225,7 @@ export const defaultConfig: QuickPickleConfig = {
 
   /**
    * How step functions are called: 'world' passes the world as the first argument,
-   * `(world, ...params)`; 'this' calls them Cucumber-style, with the world as `this`
+   * `(world, ...params)`; 'cucumber' calls them Cucumber-style, with the world as `this`
    * and only the parameters as arguments. The world is always available as `this`.
    */
   stepStyle: 'world',
