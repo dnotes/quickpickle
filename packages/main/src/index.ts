@@ -112,8 +112,10 @@ export const gherkinStep = async (stepType:"Context"|"Action"|"Outcome", step: s
       try {
         const stepDefinitionMatch: StepDefinitionMatch = findStepDefinitionMatch(step, { stepType, dataType });
         const { f, style } = stepDefinitionMatch.stepDefinition
-        if ((style ?? state.config?.stepStyle) === 'cucumber') await f.call(state, ...stepDefinitionMatch.parameters, data);
-        else await f.call(state, state, ...stepDefinitionMatch.parameters, data);
+        // the data table or doc string is passed only when the step has one, as in Cucumber
+        const args = dataType ? [...stepDefinitionMatch.parameters, data] : stepDefinitionMatch.parameters
+        if ((style ?? state.config?.stepStyle) === 'cucumber') await f.call(state, ...args);
+        else await f.call(state, state, ...args);
       }
       catch(e:any) {
         // Add the Cucumber info to the error message
