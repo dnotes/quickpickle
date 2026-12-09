@@ -1,7 +1,7 @@
 import { withStepStyle } from "quickpickle";
-import type { PlaywrightWorld } from "./PlaywrightWorld";
+import type { PlaywrightWorld } from "./PlaywrightWorld.js";
 import type { Locator, Page } from '@playwright/test'
-import './snapshotMatcher'
+import './snapshotMatcher.js'
 import { AxeBuilder } from '@axe-core/playwright'
 
 // Always called world-first, whatever the project's stepStyle

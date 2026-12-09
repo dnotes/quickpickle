@@ -8,7 +8,7 @@ import { Buffer } from 'buffer';
 import { promises as fs } from 'node:fs';
 
 import { expect } from '@playwright/test';
-import { ScreenshotSetting } from './snapshotMatcher';
+import { ScreenshotSetting } from './snapshotMatcher.js';
 
 const browsers = { chromium, firefox, webkit }
 
