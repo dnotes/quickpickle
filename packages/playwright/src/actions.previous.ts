@@ -77,34 +77,6 @@ previous('I type the following keys: {}', 'I press Tab Tab', async function (wor
   let keyPresses = keys.split(' ')
   for (let key of keyPresses) await world.page.keyboard.press(key, { delay:world.worldConfig.keyboardDelay })
 })
-previous('I {previousClick} the {string} {word} in the {string} {word}', 'I click the "x" button in the "y" region', async function (world:PlaywrightWorld, options, identifier, role, regionIdentifier, regionRole) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
-    let locator = await world.getTarget(world.page, identifier, role)
-    await locator.click(options)
-  })
-})
-previous("for/in/on (the ){string} in the {string} {word} I enter/fill/select (in ){string}", 'I enter "x" in the "Name" input in the "y" region', async function (world:PlaywrightWorld, identifier, regionIdentifier, regionRole, value) {
-  await world.withRegion(...await world.findRegion(regionIdentifier, regionRole), async () => {
-    let locator = await world.getTarget(world.page, identifier, 'input')
-    await world.setValue(locator, value)
-  })
-})
-previous('I select all( the text)', 'I select all', async function (world:PlaywrightWorld) {
-  await world.page.keyboard.press('ControlOrMeta+A')
-})
-previous('I select all( the text) in the {string} {word}', 'I select all in the "x" textbox', async function (world:PlaywrightWorld, identifier, role) {
-  let locator = await world.getTarget(world.page, identifier, role)
-  await locator.focus()
-  await locator.press('ControlOrMeta+A')
-})
-previous('I copy', 'I copy the selection', async function (world:PlaywrightWorld) {
-  await world.clipboard() // allow the copy to reach the clipboard
-  await world.page.keyboard.press('ControlOrMeta+C')
-})
-previous('I paste', 'I paste from the clipboard', async function (world:PlaywrightWorld) {
-  await world.clipboard()
-  await world.page.keyboard.press('ControlOrMeta+V')
-})
 previous("for/in/on (the ){string} I type the following keys: {}", 'I press Tab in the "Name" input', async function (world:PlaywrightWorld, identifier, keys) {
   let locator = await world.getTarget(world.page, identifier, 'input')
   for (let key of keys.split(' ')) await locator.press(key, { delay:world.worldConfig.keyboardDelay })
@@ -159,9 +131,6 @@ previous('I wait for a/an/the {string} {word} to be attached/detatched/visible/h
   let state = world.info.step?.match(/(attached|detatched|visible|hidden)$/)![0] as 'attached'|'detached'|'visible'|'hidden'
   let locator = await world.getTarget(world.page, identifier, role, null, { wait: false })
   await locator.waitFor({ state })
-})
-previous('I wait for (the )request(s) to {string}( to finish)', 'I wait for a request to "x"', async function (world:PlaywrightWorld, url) {
-  await world.waitForRequest(url, { finished: true })
 })
 previous('I wait (for ){int}ms', 'I wait 100ms', async function (world:PlaywrightWorld, num) {
   await world.page.waitForTimeout(num)
@@ -239,18 +208,4 @@ previous(`a/the user {string} is using the browser of {string}`, 'world.setUsing
 })
 previous(`{word} is using {word}'s browser`, 'world.setUsingBrowser() in a step of your own', async function (world:PlaywrightWorld, userIdentity:string, browserIdentity:string) {
   await world.setUsingBrowser(browserIdentity, userIdentity)
-})
-previous('I am looking at a/an/the {namedElement}', 'I look at the "x" region', async function (world:PlaywrightWorld, named:any) {
-  world.setRegion(...await world.findRegion(named.name, named.word))
-})
-previous('I am looking at the {ordinal} {namedElement}', 'I look at the 2nd "x" region', async function (world:PlaywrightWorld, ordinal, named:any) {
-  const locator = world.nth(await world.getNamed(named, { several: true }), ordinal)
-  await locator.waitFor({ state: 'attached' })
-  world.setRegion(locator, `the ${ordinal} "${named.name}" ${named.word}`)
-})
-previous('I am looking at the full page', 'I look at the full page', async function (world:PlaywrightWorld) {
-  world.clearRegion()
-})
-previous('the clipboard contains {string}', 'I copy "x" to the clipboard', async function (world:PlaywrightWorld, text) {
-  await (await world.clipboard()).write(text)
 })

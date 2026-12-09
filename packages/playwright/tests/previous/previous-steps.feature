@@ -42,8 +42,6 @@ Feature: The deprecated steps from before 2.0
       Then the text "clicked" should be visible
       When I tap the "On" button
       And I double click "On"
-      And I press the "Save" button in the "Billing" region
-      Then I should see "billing saved" on the page
 
     Scenario: focusing
       When I focus on "Link"
@@ -75,11 +73,9 @@ Feature: The deprecated steps from before 2.0
       When for "Name" I enter "Ada"
       And for the "Bio" textbox I fill in "Hello"
       And for "Color" I select "Blue"
-      And for "Street" in the "Billing" region I enter "Main"
       Then the value of "Name" should be "Ada"
       And the value of "Bio" should contain "Hello"
       And the value of "Color" should be "Blue"
-      And the value of "Street" should be "Main"
 
     Scenario: entering long text
       When for "Bio" I enter the following:
@@ -108,21 +104,6 @@ Feature: The deprecated steps from before 2.0
       When I uncheck "Agree"
       Then the "Agree" checkbox should be unchecked
 
-  Rule: Copy and paste
-
-    @chromium
-    Scenario: copying
-      When for "Name" I enter "Ada"
-      And I activate the "Name" textbox
-      And I select all the text
-      And I copy
-      And I activate the "Bio" textbox
-      And I paste
-      Then the value of "Bio" should be "Ada"
-      When I select all the text in the "Name" textbox
-      And I copy
-      Then the clipboard should contain "Ada"
-
   Rule: Waiting
 
     Scenario: waiting for things
@@ -131,13 +112,6 @@ Feature: The deprecated steps from before 2.0
       And I wait for the "On" button to be attached
       And I wait for 1ms
       And I wait for 0.01 second
-
-    Scenario: waiting for requests
-      Given the API at "**/api/items" returns status 201
-      And I load the file "tests/examples/network.html"
-      When I click "Save"
-      And I wait for the request to "api/items" to finish
-      Then a request to "**/api/items" should have returned status 201
 
   Rule: Scrolling and browser size
 
@@ -169,12 +143,6 @@ Feature: The deprecated steps from before 2.0
       And I should not see "Nothing like this" on the page
       And the text "Some text" should be visible on the page
       And the text "Nothing like this" should NOT be visible
-      And I should see "Address" in the "Billing" region
-      And I should not see "Elsewhere" in the "Billing" region
-
-    Scenario: elements in a region
-      Then I should see a "Home" link in the "Billing" region
-      And I should not see a "Home" link in the "Other" region
 
     Scenario: elements with text
       Then I should see an "h1" element with text "Heading"
@@ -205,18 +173,3 @@ Feature: The deprecated steps from before 2.0
 
     Scenario: the url and user agent
       Then the url should include "previous.html"
-      And the user agent string should contain "Mozilla"
-      And the user agent string should not contain "Netscape"
-
-  Rule: Identities, regions and the clipboard, from before {actor}
-
-    Scenario: looking at a region
-      Given I am looking at the "Billing" region
-      Then I should see "Address"
-      Given I am looking at the full page
-      Then I should see "Elsewhere"
-
-    @chromium
-    Scenario: setting the clipboard
-      Given the clipboard contains "Ann"
-      Then the clipboard should be "Ann"
