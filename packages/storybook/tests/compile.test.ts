@@ -182,3 +182,18 @@ describe('Errors', () => {
     fs.rmSync(dir, { recursive: true });
   });
 });
+
+// Several Storybooks in one process (here, the svelte, vue and react projects) share the setup step
+// registry, so one reloading its step files mustn't clear the registry while another is compiling.
+test('several compilers can compile at the same time', async () => {
+  const { FeatureCompiler } = await import('../src/node');
+  const compilers = ['svelte', 'vue', 'react'].map((framework) => new FeatureCompiler({
+    root: features,
+    componentDir: framework,
+    steps: '*.steps.js',
+  }));
+  const id = path.join(features, 'Button.feature');
+  const src = fs.readFileSync(id, 'utf8');
+  const results = await Promise.allSettled(compilers.flatMap((c) => [c.compile(src, id), c.compile(src, id)]));
+  expect(results.filter((r) => r.status === 'rejected').map((r: any) => r.reason.message.split('\n')[0])).toEqual([]);
+});

@@ -37,6 +37,16 @@ const stepFileRegex = /\.steps\.(?:[cm]?[jt]sx?)$/;
 const runtimeModule = fileURLToPath(new URL('./index.mjs', import.meta.url));
 
 /**
+ * The setup step registry is shared by every Storybook in the process (see setup.ts), so compiles
+ * are queued process-wide too: one Storybook reloading its step files would otherwise clear the
+ * registry while another is compiling. `loaded` records which step files are in the registry.
+ */
+const shared: { loaded: string; queue: Promise<unknown> } = ((globalThis as any)[Symbol.for('@quickpickle/storybook:compileQueue')] ??= {
+  loaded: '',
+  queue: Promise.resolve(),
+});
+
+/**
  * Shared state for one Storybook: resolved options, and the step files loaded into Node.
  */
 class FeatureCompiler {
@@ -44,9 +54,6 @@ class FeatureCompiler {
   readonly componentDirs: string[];
   readonly decorators?: string;
   readonly stepGlobs: string[];
-  private loaded = '';
-  // Compiles run one at a time, since reloading step files clears the shared setup registry.
-  private queue: Promise<unknown> = Promise.resolve();
 
   constructor(options: QuickPickleStorybookOptions = {}) {
     this.root = path.resolve(options.root ?? process.cwd());
@@ -63,14 +70,15 @@ class FeatureCompiler {
   async loadSteps(): Promise<void> {
     const files = this.stepFiles();
     const stamp = files.map((f) => `${f}@${fs.statSync(f).mtimeMs}`).join('|');
-    if (stamp === this.loaded) return;
+    if (stamp === shared.loaded) return;
+    shared.loaded = ''; // until every file has loaded again
     clearSetupSteps();
     for (const f of files) await import(`${pathToFileURL(f).href}?t=${Date.now()}`);
-    this.loaded = stamp;
+    shared.loaded = stamp;
   }
 
   compile(src: string, id: string): Promise<string> {
-    const result = this.queue.then(async () => {
+    const result = shared.queue.then(async () => {
       await this.loadSteps();
       return compileFeature(src, id, {
         componentDirs: this.componentDirs,
@@ -79,7 +87,7 @@ class FeatureCompiler {
         runtimeModule,
       });
     });
-    this.queue = result.catch(() => {});
+    shared.queue = result.catch(() => {});
     return result;
   }
 }
