@@ -11,5 +11,15 @@
     "test-commonjs": "0.0.2",
     "@quickpickle/web-spec": "0.0.0"
   },
-  "changesets": []
+  "changesets": [
+    "extend-parameter-type",
+    "identities",
+    "playwright-2-web-spec",
+    "playwright-quickpickle-peer",
+    "step-arguments-no-trailing-undefined",
+    "step-timeout-5s",
+    "sv-go-to-step",
+    "sv-installs-next",
+    "web-spec-first-preview"
+  ]
 }

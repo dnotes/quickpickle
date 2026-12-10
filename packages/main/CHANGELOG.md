@@ -1,5 +1,18 @@
 # quickpickle
 
+## 1.13.0-next.0
+
+### Minor Changes
+
+- 15448bf: Add `extendParameterType()`, so that a library can adjust a parameter type that projects define for themselves.
+- 6b5128e: - Add `BeforeCall` and `AfterCall` hooks, for step libraries: they run around the call to a step definition, and `BeforeCall` can change its arguments.
+  - Add `quickpickle/identities`: `withIdentities()` gives a world identities, and steps the `{actor}` parameter. A step whose pattern starts with `{actor}` runs as that actor, and isn't passed the name.
+- 70fa187: The default `stepTimeout` is now 5000ms instead of 3000ms, the same as Cucumber.js, so that a slow step can report its own error first. So that this can work, the plugin now sets Vitest's `testTimeout` to 30000ms, unless a project has set its own, because Vitest's default of 5000ms would otherwise end the test first.
+
+### Patch Changes
+
+- e845b08: Step definitions are no longer passed a trailing `undefined` when the step has no data table or doc string, so rest parameters and `arguments.length` see only the step's parameters, as in Cucumber.
+
 ## 1.12.0
 
 ### Minor Changes

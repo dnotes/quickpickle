@@ -1,5 +1,32 @@
 # @quickpickle/playwright
 
+## 2.0.0-next.0
+
+### Major Changes
+
+- c04c580: Replace the step definitions with those of @quickpickle/web-spec, a shared language for testing the UI of any web application. The package passes all of the spec's examples in Chromium.
+
+  - Most sentences now describe an element in one way: `the "Save" button`. There's one way to say anything, so most synonyms have gone. See "Migrating to 2.0" in the README
+  - New steps for browser dialogs and tabs, downloads, dragging, video and audio, network conditions, positions, attributes and classes, and more element properties
+  - The old steps are available from `@quickpickle/playwright/actions.previous` and `/outcomes.previous`, deprecated, at a lower priority than the new ones
+  - Scenarios can use a browser for each person, role or device: add names with `defineParameterType({ name: 'actor', regexp: /Alice/ })`, then `a browser for Alice`, `Alice clicks the "Save" button` and `Alice should see "Saved"`. Only `I am Alice` changes which browser `I`, `the user` and passive sentences mean
+  - Articles are ignored in identity names, so `the laptop` and `laptop` are one identity
+  - Browser dialogs now stay open until a step answers them
+  - `should be hidden` now passes for something that isn't there. Use `a hidden "x" button should exist` to say it's there but hidden
+
+- `quickpickle` is now a peer dependency, so your steps, your hooks and this library all share one copy of it.
+  With two copies, the step that switches actors would register with the wrong one, and steps would quietly
+  run as the current actor. npm 7+ and pnpm install it automatically if it's missing; with Yarn or older npm,
+  add `quickpickle` to your project.
+
+### Patch Changes
+
+- Updated dependencies [15448bf]
+- Updated dependencies [6b5128e]
+- Updated dependencies [e845b08]
+- Updated dependencies [70fa187]
+  - quickpickle@1.13.0-next.0
+
 ## 1.5.0
 
 ### Minor Changes

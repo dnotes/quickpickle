@@ -1,6 +1,6 @@
 {
   "name": "quickpickle",
-  "version": "1.12.0",
+  "version": "1.13.0-next.0",
   "description": "Plugin for Vitest to run tests written in Gherkin Syntax.",
   "keywords": [
     "BDD",
@@ -23,7 +23,13 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.esm.js",
   "types": "./dist/index.d.ts",
-  "typesVersions": { "*": { "identities": ["./dist/identities.d.ts"] } },
+  "typesVersions": {
+    "*": {
+      "identities": [
+        "./dist/identities.d.ts"
+      ]
+    }
+  },
   "type": "module",
   "exports": {
     ".": {

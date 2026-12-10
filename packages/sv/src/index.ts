@@ -25,8 +25,8 @@ export default defineAddon({
 	run: ({ sv, isKit, language, file }) => {
 		const ext: 'js' | 'ts' = language === 'ts' ? 'ts' : 'js';
 
-		sv.devDependency('quickpickle', '^1.11.0');
-		sv.devDependency('@quickpickle/playwright', '^1.2.0');
+		sv.devDependency('quickpickle', '^1.13.0-next.0');
+		sv.devDependency('@quickpickle/playwright', '^2.0.0-next.0');
 		sv.devDependency('vitest', '^4.0.10');
 		sv.devDependency('playwright', '^1.56.0');
 

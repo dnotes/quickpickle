@@ -1,6 +1,6 @@
 {
   "name": "@quickpickle/playwright",
-  "version": "1.5.0",
+  "version": "2.0.0-next.0",
   "description": "Support files for running tests with Playwright using QuickPickle (Gherkin in Vitest).",
   "keywords": [
     "BDD",

@@ -1,6 +1,6 @@
 {
   "name": "@quickpickle/web-spec",
-  "version": "0.0.0",
+  "version": "0.1.0-next.0",
   "description": "An executable glossary and grammar for testing the UI of any web application in Gherkin.",
   "keywords": [
     "BDD",

@@ -1,7 +1,7 @@
 {
 	"name": "@quickpickle/sv",
 	"description": "Svelte CLI community add-on for QuickPickle behavioral testing",
-	"version": "0.13.1",
+	"version": "0.13.2-next.0",
 	"homepage": "https://github.com/dnotes/quickpickle#readme",
 	"bugs": {
 		"url": "https://github.com/dnotes/quickpickle/issues"
