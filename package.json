@@ -14,11 +14,13 @@
     "main": "pnpm --dir packages/main",
     "playwright": "pnpm --dir packages/playwright",
     "browser": "pnpm --dir packages/browser",
+    "cli": "pnpm --dir packages/cli",
+    "gherkinspec": "pnpm --dir packages/gherkinspec",
 
     "changeset": "changeset",
     "changeset:release": "changeset publish",
     "changeset:version": "changeset version",
-    "build": "pnpm -r build",
+    "build": "pnpm --filter gherkinspec build && pnpm --filter quickpickle build && pnpm -r --filter '!gherkinspec' --filter '!quickpickle' build",
     "playwright-install-ci": "pnpm -r playwright-install-ci",
     "test:watch": "vitest",
     "test": "pnpm -r --parallel --filter='./packages/*' test --reporter='dot' -t '^(?:(?!@skip-ci).)+$'"

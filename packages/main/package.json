@@ -31,6 +31,9 @@
     }
   },
   "type": "module",
+  "bin": {
+    "quickpickle": "./bin/quickpickle.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -44,7 +47,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "bin"
   ],
   "scripts": {
     "build": "rollup -c && FORMAT=cjs rollup -c",
@@ -59,7 +63,9 @@
     "@cucumber/gherkin": "^32.1.0",
     "@cucumber/messages": "^27.2.0",
     "@cucumber/tag-expressions": "^6.1.2",
+    "@quickpickle/cli": "workspace:*",
     "buffer": "^6.0.3",
+    "gherkinspec": "workspace:^",
     "image-crop-or-pad": "^1.0.1",
     "js-yaml": "^4.1.1",
     "lodash": "^4.17.23",

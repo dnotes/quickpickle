@@ -1,0 +1,8 @@
+# A GherkinSpec file, for tests/gherkinspec.test.ts.
+layers:
+  - name: api
+    group: behavior
+  - name: desktop
+    group: interaction
+subjects:
+  - Thing

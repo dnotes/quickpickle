@@ -55,7 +55,7 @@ which says everything gherkinspec does, with the details in its feature files.
 ## Test runners
 
 [QuickPickle](https://github.com/dnotes/quickpickle) runs a GherkinSpec's scenarios once in each of
-their layers, when its `spec` setting names the spec's file, and its `quickpickle spec …` command
+their layers, when its `gherkinspec` setting names the spec's file, and its `quickpickle spec …` command
 runs gherkinspec's commands. Other test runners can read the spec's file with
 `parseSpecConfig()`, from `gherkinspec/config`, which doesn't need Node.
 

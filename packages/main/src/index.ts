@@ -17,6 +17,7 @@ import { explodeTags, renderGherkin, parseGherkin, getStepType } from './render.
 import { DataTable } from './models/DataTable.js';
 import { DocString } from './models/DocString.js';
 import { normalizeTags, tagsMatch } from './tags.js';
+import { parseSpecConfig, type SpecConfig } from 'gherkinspec/config';
 
 export {
   setWorldConstructor,
@@ -194,6 +195,8 @@ export type QuickPickleConfigSetting<T = {[key:string]:any}> = Partial<{
   sequentialTags: string|string[]
   explodeTags: string|string[]|string[][]
   stepStyle: StepStyle
+  /** The path of a GherkinSpec's file, _gherkinspec.yml, from the root. See gherkinspec. */
+  gherkinspec: string
   worldConfig: Partial<T>
 }>;
 
@@ -208,6 +211,7 @@ export type QuickPickleConfig<T = {[key:string]:any}> = {
   sequentialTags: string[]
   explodeTags: string[][]
   stepStyle: StepStyle
+  gherkinspec?: string
   worldConfig: Partial<T>
 };
 
@@ -282,6 +286,29 @@ function is2d(arr:string|string[]|string[][]):arr is string[][] {
   return Array.isArray(arr) && arr.every(item => Array.isArray(item))
 }
 
+/**
+ * QuickPickle's config as the plugin uses it: from the vite or vitest config (`test.quickpickle`,
+ * then `quickpickle`), then the options passed to the plugin, then the defaults, all filled in,
+ * with the layers of its GherkinSpec, if it has one, added to its explodeTags.
+ */
+export function resolveQuickPickleConfig(viteConfig:any, passedConfig:QuickPickleConfigSetting = {}, spec?:SpecConfig):QuickPickleConfig {
+  const sources = [get(viteConfig, 'test.quickpickle') || {}, get(viteConfig, 'quickpickle') || {}, passedConfig]
+  const config:QuickPickleConfig = defaultsDeep({}, ...sources, defaultConfig)
+  config.todoTags = normalizeTags(config.todoTags)
+  config.skipTags = normalizeTags(config.skipTags)
+  config.failTags = normalizeTags(config.failTags)
+  config.softFailTags = normalizeTags(config.softFailTags)
+  config.concurrentTags = normalizeTags(config.concurrentTags)
+  config.sequentialTags = normalizeTags(config.sequentialTags)
+  if (is2d(config.explodeTags)) config.explodeTags = config.explodeTags.map(normalizeTags)
+  else config.explodeTags = [normalizeTags(config.explodeTags)]
+  // A spec's layers are a group of their own, so a scenario runs once in each layer it's tagged with.
+  // A layer can also be in another group (see explodeTags).
+  if (spec?.layers.length) config.explodeTags = [...config.explodeTags, spec.layers.map(l => l.name)]
+  if (!config.root) config.root = viteConfig?.root ?? ''
+  return config
+}
+
 export const quickpickle = (conf:Partial<QuickPickleConfigSetting> = {}):Plugin => {
   let config:QuickPickleConfig
   let passedConfig:QuickPickleConfigSetting = {...conf}
@@ -293,22 +320,16 @@ export const quickpickle = (conf:Partial<QuickPickleConfigSetting> = {}):Plugin 
     config(userConfig:any):any {
       if (userConfig?.test?.testTimeout === undefined) return { test: { testTimeout: 30000 } }
     },
-    configResolved(resolvedConfig: ResolvedConfig) {
-      config = defaultsDeep(
-        get(resolvedConfig, 'test.quickpickle') || {},
-        get(resolvedConfig, 'quickpickle') || {},
-        passedConfig,
-        defaultConfig,
-      );
-      config.todoTags = normalizeTags(config.todoTags)
-      config.skipTags = normalizeTags(config.skipTags)
-      config.failTags = normalizeTags(config.failTags)
-      config.softFailTags = normalizeTags(config.softFailTags)
-      config.concurrentTags = normalizeTags(config.concurrentTags)
-      config.sequentialTags = normalizeTags(config.sequentialTags)
-      if (is2d(config.explodeTags)) config.explodeTags = config.explodeTags.map(normalizeTags)
-      else config.explodeTags = [normalizeTags(config.explodeTags)]
-      if (!config.root) config.root = resolvedConfig.root
+    async configResolved(resolvedConfig: ResolvedConfig) {
+      config = resolveQuickPickleConfig(resolvedConfig, passedConfig)
+      // The GherkinSpec's layers. (Node is imported here, so browsers never load it.)
+      if (config.gherkinspec) {
+        const { readFile } = await import('node:fs/promises')
+        const { resolve } = await import('node:path')
+        const file = resolve(config.root, config.gherkinspec)
+        const text = await readFile(file, 'utf8').catch(() => { throw new Error(`QuickPickle gherkinspec: ${file} not found`) })
+        config = resolveQuickPickleConfig(resolvedConfig, passedConfig, parseSpecConfig(text, config.gherkinspec))
+      }
     },
     async transform(src: string, id: string) {
       if (featureRegex.test(id)) {

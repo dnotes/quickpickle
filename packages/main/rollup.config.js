@@ -44,6 +44,7 @@ const build = (name) => ({
     '@cucumber/messages',
     '@cucumber/tag-expressions',
     /^lodash/,
+    /^gherkinspec/,
   ]
 });
 

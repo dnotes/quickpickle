@@ -288,6 +288,36 @@ export const defaultConfig: QuickPickleConfig = {
 }
 ```
 
+### GherkinSpec: layers and the spec's index
+
+Your feature files can also be a readable specification of your app: a
+[GherkinSpec](https://www.npmjs.com/package/gherkinspec). Describe it in a `_gherkinspec.yml` beside
+your features: its subjects, and the layers your scenarios check the app in. QuickPickle runs each
+scenario once for each layer it's tagged with, and `quickpickle spec index` writes an outline of the
+whole spec into a README:
+
+```yaml
+# doc/spec/_gherkinspec.yml
+layers:
+  - { name: api, group: behavior }        # what the app does
+  - { name: desktop, group: interaction } # how people do it
+  - { name: mobile, group: interaction }
+subjects:
+  - Workspace
+```
+
+```ts
+quickpickle({ gherkinspec: 'doc/spec/_gherkinspec.yml' })
+```
+
+```sh
+npx quickpickle spec index           # write the index into doc/spec/README.md
+npx quickpickle spec index --check   # in CI: fail if it's out of date
+```
+
+`quickpickle spec …` runs [gherkinspec](https://www.npmjs.com/package/gherkinspec)'s commands, which
+QuickPickle installs; see it for the spec's file and its index.
+
 ### Step definition file
 
 You'll always need a step definition file, to set up the step defintions and potentially the world
