@@ -142,6 +142,38 @@ describe('explodeTags function', () => {
       ['@js'],
     ])
   })
+  describe('a tag in several groups', () => {
+    const groups = [['@desktop', '@mobile', '@keyboard'], ['@dark', '@light', '@keyboard']]
+    test('is one choice: chosen in one group, it is chosen in every group it is in', () => {
+      expect(explodeTags(groups, ['@desktop', '@mobile', '@keyboard', '@dark', '@light'])).toEqual([
+        ['@desktop', '@dark'],
+        ['@desktop', '@light'],
+        ['@mobile', '@dark'],
+        ['@mobile', '@light'],
+        ['@keyboard'],
+      ])
+    })
+    test('the same, whichever group comes first', () => {
+      expect(explodeTags([groups[1], groups[0]], ['@desktop', '@mobile', '@keyboard', '@dark', '@light'])).toEqual([
+        ['@dark', '@desktop'],
+        ['@dark', '@mobile'],
+        ['@light', '@desktop'],
+        ['@light', '@mobile'],
+        ['@keyboard'],
+      ])
+    })
+    test('a group whose only tags are shared can be left out of a run', () => {
+      expect(explodeTags(groups, ['@mobile', '@keyboard'])).toEqual([['@mobile'], ['@keyboard']])
+      expect(explodeTags(groups, ['@keyboard', '@dark'])).toEqual([['@keyboard'], ['@dark']])
+      expect(explodeTags(groups, ['@keyboard'])).toEqual([['@keyboard']])
+    })
+    test('a test with only the tags of one group explodes in that group alone', () => {
+      expect(explodeTags(groups, ['@other', '@desktop', '@mobile'])).toEqual([['@other', '@desktop'], ['@other', '@mobile']])
+    })
+    test('two groups with the same tags explode as one', () => {
+      expect(explodeTags([['@a', '@b'], ['@a', '@b']], ['@a', '@b'])).toEqual([['@a'], ['@b']])
+    })
+  })
   describe('common playwright setup', () => {
     let explodedTags = [
       ['@nojs', '@js'],

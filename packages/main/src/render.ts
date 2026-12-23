@@ -325,25 +325,44 @@ export function explodeArray(arr: string[][]): string[][] {
  *
  * In that case, the test will be run twice.
  *
+ * A tag can be in several groups, and is then one choice: a run that has it has it in every group
+ * it's in, and runs without the others' tags. With the groups
+ * `[['desktop', 'mobile', 'keyboard'], ['dark', 'light', 'keyboard']]` and all five tags, the
+ * test runs five times: desktop/dark, desktop/light, mobile/dark, mobile/light, and keyboard.
+ * A group whose only tags in the test are in other groups too can be left out of a run, so with
+ * `@mobile @keyboard` alone, the test runs as mobile and as keyboard.
+ *
  * @param explodeTags the 2d array of tags that should be exploded
  * @param testTags the tags to test against
  * @returns a 2d array of all possible combinations of tags
  */
 export function explodeTags(explodeTags:string[][], testTags:string[]):string[][] {
   if (!explodeTags.length) return [testTags]
-  let tagsToTest = [...testTags]
 
-  // gather a 2d array of items that are shared between tags and each array in explodeTags
-  // and then remove those items from the tags array
-  const sharedTags = explodeTags.map(tagList => {
-    let items = tagList.filter(tag => tagsToTest.includes(tag))
-    if (items.length) items.forEach(item => tagsToTest.splice(tagsToTest.indexOf(item), 1))
-    return items
+  // the test's tags in each group, and the tags in no group, which every run has
+  const sharedTags = explodeTags.map(tagList => tagList.filter(tag => testTags.includes(tag)))
+  const otherTags = testTags.filter(tag => !explodeTags.some(tagList => tagList.includes(tag)))
+
+  // all possible combinations of the shared tags, choosing one from each group that has any; a
+  // group can also choose none (null) if all its tags are in other groups too
+  const groups = sharedTags.filter(tags => tags.length)
+  const isShared = (tag:string, i:number) => groups.some((tags, j) => j !== i && tags.includes(tag))
+  let choices:(string|null)[][] = [[]]
+  groups.forEach((tags, i) => {
+    const options:(string|null)[] = tags.every(tag => isShared(tag, i)) ? [...tags, null] : tags
+    choices = choices.flatMap(chosen => options.map(tag => [...chosen, tag]))
   })
 
-  // then, build a 2d array of all possible combinations of the shared tags
-  let combined = explodeArray(sharedTags)
+  // each run has a tag, and a tag chosen in one group is the choice of every group that has it
+  const consistent = choices
+    .filter(chosen => chosen.some(tag => tag !== null))
+    .filter(chosen => chosen.every(tag => tag === null || groups.every((tags, i) => !tags.includes(tag) || chosen[i] === tag)))
+    .map(chosen => chosen.filter((tag):tag is string => tag !== null))
+
+  // a tag chosen in several groups is in the run once, and so is each run
+  const combined = consistent.map(chosen => [...new Set(chosen)])
+  const unique = combined.filter((combo, i) => combined.findIndex(c => c.join() === combo.join()) === i)
 
   // finally, return the list
-  return combined.length ? combined.map(arr => [...tagsToTest, ...arr]) : [testTags]
+  return unique.length ? unique.map(arr => [...otherTags, ...arr]) : [testTags]
 }
