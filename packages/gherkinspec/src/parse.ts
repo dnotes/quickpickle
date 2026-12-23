@@ -1,0 +1,188 @@
+// Reads a GherkinSpec, from its _gherkinspec.yml: its subjects, each with its own feature and its
+// facets, and each feature's rules and scenarios, with what's wrong with it.
+import { readFileSync, existsSync } from 'node:fs'
+import { basename, dirname, relative, resolve, sep } from 'node:path'
+import * as Gherkin from '@cucumber/gherkin'
+import * as Messages from '@cucumber/messages'
+import type { Feature, Scenario } from '@cucumber/messages'
+import { glob } from 'tinyglobby'
+import { parseSpecConfig, type SpecConfig, type SpecIssue } from './config.js'
+
+/**
+ * An image, file or link named in a description, in the order it was written. Images and files are
+ * local files, unless they're URLs; links are always URLs.
+ */
+export type SpecMedia = {
+  type:'image'|'file'|'link'
+  /** Its text, if it was written in Markdown. */
+  text?:string
+  /** A path from the feature file, or a URL. A link with no protocol gets `//`: `//example.com`. */
+  uri:string
+  /** A local file's absolute path. */
+  path?:string
+}
+
+/** A scenario, or a Scenario Outline. */
+export type SpecScenario = {
+  name:string
+  /** Its line in its feature file. */
+  line:number
+  /** Whether it's a Scenario Outline: it has Examples. */
+  outline:boolean
+  /** Its layers, as tags: `@api`. Tagged on it, its rule, its feature, or an Outline's Examples. */
+  layers:string[]
+  media:SpecMedia[]
+}
+
+export type SpecRule = {
+  name:string
+  line:number
+  media:SpecMedia[]
+  scenarios:SpecScenario[]
+}
+
+export type SpecFeature = {
+  /** "Lifecycle", for "Accounts: Lifecycle"; '' for a subject's own feature, "Accounts". */
+  facet:string
+  /** Its file's absolute path. */
+  path:string
+  feature:Feature
+  media:SpecMedia[]
+  /** Its scenarios outside of rules. */
+  scenarios:SpecScenario[]
+  rules:SpecRule[]
+}
+
+export type SpecSubject = {
+  /** As its first feature spells it. */
+  name:string
+  /** Whether the spec's file lists it. */
+  declared:boolean
+  /** Its own feature, named just for it. */
+  feature?:SpecFeature
+  /** Its features named "Subject: Facet", in the order of their files. */
+  facets:SpecFeature[]
+}
+
+export type Spec = {
+  /** The absolute path of the spec's directory, which its paths are from. */
+  dir:string
+  config:SpecConfig
+  /** The subjects that have features: the spec's file's, in its order, then the others. */
+  subjects:SpecSubject[]
+  /** What's wrong with the spec. */
+  errors:SpecIssue[]
+  /** What should be fixed, but doesn't stop the spec from being indexed. */
+  warnings:SpecIssue[]
+}
+
+/** Paths in natural order ("2" before "10"), with "Posts" before "posts". */
+const byPath = new Intl.Collator('en', { numeric: true, caseFirst: 'upper' }).compare
+
+/**
+ * The images and links in a description: lines like `Image: shot.png` or `Links: [ADR 29](adr.md)`,
+ * or a line like `Images:` with one on each of the more indented lines under it. Each is a path or
+ * URL, or a Markdown image or link.
+ */
+export function descriptionMedia(description:string) {
+  const items:SpecMedia[] = []
+  const lines = description.split('\n')
+  for (let i = 0; i < lines.length; i++) {
+    const match = lines[i].match(/^(\s*)(images?|files?|links?):\s*(.*)$/i)
+    if (!match) continue
+    const type = match[2].toLowerCase().replace(/s$/, '') as SpecMedia['type']
+    const values = match[3].trim() ? [match[3].trim()] : []
+    while (i + 1 < lines.length && lines[i + 1].trim() && lines[i + 1].search(/\S/) > match[1].length) {
+      values.push(lines[++i].trim())
+    }
+    for (const value of values) {
+      const markdown = value.match(/^!?\[([^\]]*)\]\((.+)\)$/)
+      let uri = markdown ? markdown[2].trim() : value
+      if (type === 'link' && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(uri)) uri = `//${uri}`
+      items.push(markdown ? { type, text: markdown[1], uri } : { type, uri })
+    }
+  }
+  return items
+}
+
+/** Reads a spec from its _gherkinspec.yml. Throws a SpecConfigError if that file is wrong. */
+export async function parseSpec(file:string):Promise<Spec> {
+  const dir = dirname(resolve(file))
+  const config = parseSpecConfig(readFileSync(file, 'utf8'), basename(file))
+  const errors:SpecIssue[] = []
+  const warnings:SpecIssue[] = []
+  const where = (path:string, line?:number) => relative(dir, path).split(sep).join('/') + (line ? `:${line}` : '')
+
+  /** A description's images and links, with their files found. */
+  const mediaOf = (description:string, featurePath:string, line:number) => descriptionMedia(description).map(item => {
+    // Links, URLs and places within the page aren't files.
+    if (item.type === 'link' || /^([a-z][a-z0-9+.-]*:|#|\/)/i.test(item.uri)) return item
+    const path = resolve(dirname(featurePath), item.uri.replace(/[?#].*$/, ''))
+    if (!existsSync(path)) errors.push({ type: 'Missing file', message: `${where(featurePath, line)}: Missing file: ${item.uri}` })
+    return { ...item, path }
+  })
+
+  const scenariosOf = (scenarios:Scenario[], tags:string[], featurePath:string):SpecScenario[] => scenarios.map(scenario => {
+    const scenarioTags = [...tags, ...scenario.tags.map(t => t.name), ...scenario.examples.flatMap(e => e.tags.map(t => t.name))]
+    const layers = config.layers.map(l => l.name).filter(name => scenarioTags.some(tag => tag.toLowerCase() === name.toLowerCase()))
+    if (config.layers.length && !layers.length) {
+      errors.push({ type: 'Missing layer', message: `${where(featurePath, scenario.location.line)}: Missing layer in Scenario "${scenario.name}": tag it with one of ${config.layers.map(l => l.name).join(', ')}` })
+    }
+    return { name: scenario.name, line: scenario.location.line, outline: scenario.examples.length > 0, layers, media: mediaOf(scenario.description, featurePath, scenario.location.line) }
+  })
+
+  const paths = (await glob(config.features, { cwd: dir, ignore: ['**/node_modules/**'], absolute: true })).sort(byPath)
+  const subjects:SpecSubject[] = []
+  for (const path of paths) {
+    let feature:Feature|undefined
+    try {
+      // A new parser and matcher each time: a reused Markdown matcher ignores later files' Feature lines.
+      const matcher = path.endsWith('.md') ? new Gherkin.GherkinInMarkdownTokenMatcher() : new Gherkin.GherkinClassicTokenMatcher()
+      feature = new Gherkin.Parser(new Gherkin.AstBuilder(Messages.IdGenerator.uuid()), matcher).parse(readFileSync(path, 'utf8')).feature
+    }
+    catch (e:any) {
+      errors.push({ type: 'Invalid feature', message: `${where(path)}: Invalid feature: ${e.message}` })
+      continue
+    }
+    if (!feature) continue
+
+    const [name, ...facet] = feature.name.split(':')
+    const specFeature:SpecFeature = {
+      facet: facet.join(':').trim(),
+      path,
+      feature,
+      media: mediaOf(feature.description, path, feature.location.line),
+      scenarios: scenariosOf(feature.children.filter(c => c.scenario).map(c => c.scenario!), feature.tags.map(t => t.name), path),
+      rules: feature.children.filter(c => c.rule).map(({ rule }) => ({
+        name: rule!.name,
+        line: rule!.location.line,
+        media: mediaOf(rule!.description, path, rule!.location.line),
+        scenarios: scenariosOf(rule!.children.filter(c => c.scenario).map(c => c.scenario!), [...feature!.tags, ...rule!.tags].map(t => t.name), path),
+      })),
+    }
+    const same = (s:SpecSubject) => s.name.toLowerCase() === name.trim().toLowerCase()
+    let subject = subjects.find(same)
+    if (!specFeature.facet && subject?.feature) {
+      warnings.push({ type: 'Duplicate subject', message: `${where(path)}: Duplicate subject: "${name.trim()}" also has ${where(subject.feature.path)}` })
+      subject = undefined
+    }
+    if (!subject) {
+      const declared = config.subjects.some(s => s.toLowerCase() === name.trim().toLowerCase())
+      if (!declared && !subjects.some(same)) {
+        warnings.push({ type: 'Undeclared subject', message: `${where(path)}: Undeclared subject: add "${name.trim()}" to subjects: in ${basename(file)}` })
+      }
+      subjects.push(subject = { name: name.trim(), declared, facets: [] })
+    }
+    if (specFeature.facet) subject.facets.push(specFeature)
+    else subject.feature = specFeature
+  }
+
+  // The spec's file's subjects in its order, then the others, in the order of their files.
+  const order = (s:SpecSubject) => {
+    const i = config.subjects.findIndex(d => d.toLowerCase() === s.name.toLowerCase())
+    return i < 0 ? config.subjects.length : i
+  }
+  subjects.sort((a, b) => order(a) - order(b))
+
+  return { dir, config, subjects, errors, warnings }
+}

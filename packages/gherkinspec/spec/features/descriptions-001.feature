@@ -1,0 +1,290 @@
+Feature: Descriptions
+
+In Gherkin, any feature, rule, scenario or example may have arbitrary
+descriptive text after the declaration line. A GherkinSpec extends
+these arbitrary descriptions in the following ways:
+
+  Background:
+    Given the file "example.png"
+    And the file "example-2.png"
+    And the file "example.json"
+
+  Rule: Writing Gherkin descriptions
+
+    @api
+    Scenario: Descriptions can have any text
+      Given an "Example" scenario with the following description text:
+        ```
+        Arbitrary description text, on as many lines as it needs.
+
+        Even with blank lines, *Markdown*, or: colons.
+        ```
+      Then the spec should parse
+
+    @cli
+    Scenario Outline: ...which does not show in the index
+      Given an "Example" <structure> with the following description text:
+        ```
+        Arbitrary description text.
+        ```
+      Then the output should not contain "Arbitrary description text."
+
+      Examples:
+        | structure |
+        | feature   |
+        | rule      |
+        | scenario  |
+        | example   |
+
+  Rule: Using images
+
+    @api
+    Scenario: Using images
+      Given an "Example" scenario with the following description text:
+        ```
+        Image: example.png
+        ```
+      Then the "Example" scenario should have the following media:
+        | image | example.png |
+
+    @api
+    Scenario: ...with a line break
+      Given an "Example" scenario with the following description text:
+        ```
+        Image:
+          example.png
+        ```
+      Then the "Example" scenario should have the following media:
+        | image | example.png |
+
+    @cli
+    Scenario: ...results in lines of their own
+      Given an "Example" scenario with the following description text:
+        ```
+        Image: example.png
+        ```
+      Then the output should contain:
+        ```md
+        - Example
+          <br>![Example](./example.png)
+        ```
+
+  Rule: Using files
+
+    @api
+    Scenario: Using files
+      Given an "Example" scenario with the following description text:
+        ```
+        File: example.json
+        ```
+      Then the "Example" scenario should have the following media:
+        | file | example.json |
+
+    @cli
+    Scenario: ...results in lines of their own
+      Given an "Example" scenario with the following description text:
+        ```
+        File: example.json
+        ```
+      Then the output should contain:
+        ```md
+        - Example
+          <br>[example.json](./example.json)
+        ```
+
+  Rule: Using links
+
+    A link is always a URL, not a file.
+
+    @api
+    Scenario: Using links
+      Given an "Example" scenario with the following description text:
+        ```
+        Link: example.com
+        ```
+      Then the "Example" scenario should have the following media:
+        | link | //example.com |
+
+    @cli
+    Scenario: ...results in lines of their own
+      Given an "Example" scenario with the following description text:
+        ```
+        Link: example.com
+        ```
+      Then the output should contain:
+        ```md
+        - Example
+          <br>[example.com](//example.com)
+        ```
+
+  Rule: Showing multiple images, files or links
+
+    Each is on a line of its own, indented under "Images:", "Files:" or "Links:".
+
+    @api
+    Scenario: Several can be named on the lines under them
+      Given an "Example" scenario with the following description text:
+        ```
+        Images:
+          example-2.png
+          example.png
+        Files:
+          example.json
+        Links:
+          example.com
+          example.org
+        ```
+      Then the "Example" scenario should have the following media:
+        | image | example-2.png |
+        | image | example.png   |
+        | file  | example.json  |
+        | link  | //example.com |
+        | link  | //example.org |
+
+  Rule: Ordering the assets
+
+    @api
+    Scenario: Assets are stored in the order they were written
+      Given an "Example" scenario with the following description text:
+        ```
+        Link: [Example link](example.com)
+        Image: ![First screenshot](example.png)
+        File: [Example output](example.json)
+        Image: ![Second screenshot](example-2.png)
+        ```
+      Then the "Example" scenario should have the following media:
+        | type  | uri           | text              |
+        | link  | //example.com | Example link      |
+        | image | example.png   | First screenshot  |
+        | file  | example.json  | Example output    |
+        | image | example-2.png | Second screenshot |
+
+    @cli
+    Scenario: ...and appear in that order in the spec
+      Given an "Example" scenario with the following description text:
+        ```
+        Link: [Example link](example.com)
+        Image: ![First screenshot](example.png)
+        File: [Example output](example.json)
+        Image: ![Second screenshot](example-2.png)
+        ```
+      Then the output should contain:
+        ```md
+        - Example
+          <br>[Example link](//example.com)
+          <br>![First screenshot](./example.png)
+          <br>[Example output](./example.json)
+          <br>![Second screenshot](./example-2.png)
+        ```
+
+  Rule: Using Markdown
+
+    @api
+    Scenario: Markdown can give them text
+      Given an "Example" scenario with the following description text:
+        ```
+        Image: ![An example](example.png)
+        File:  [A snapshot](example.json)
+        Link:  [the docs](example.com)
+        ```
+      Then the "Example" scenario should have the following media:
+        | type  | uri           | text       |
+        | image | example.png   | An example |
+        | file  | example.json  | A snapshot |
+        | link  | //example.com | the docs   |
+
+    @cli
+    Scenario: ...which is used as it is
+      Given an "Example" scenario with the following description text:
+        ```
+        Image: ![An example](example.png)
+        ```
+      Then the output should contain:
+        ```md
+        - Example
+          <br>![An example](./example.png)
+        ```
+
+  Rule: Writing relative paths
+
+    @api
+    Scenario: Paths are written relative to the feature file
+      Given the file "images/example.png"
+      And an "Example" feature in "features/Example.feature"
+      And an "Example" scenario with the following description text:
+        ```
+        Image: ../images/example.png
+        ```
+      Then the image "../images/example.png" should be the file "images/example.png"
+
+    @cli
+    Scenario: ...and rendered relative to the README in the index
+      Given the file "images/example.png"
+      And an "Example" feature in "features/Example.feature"
+      And an "Example" scenario with the following description text:
+        ```
+        Image: ../images/example.png
+        ```
+      Then the output should contain:
+        ```md
+        - Example
+          <br>![Example](./images/example.png)
+        ```
+
+  Rule: Using a specific link protocol
+
+    @api
+    Scenario: Using a specific link protocol
+      Given an "Example" scenario with the following description text:
+        ```
+        Link: http://example.com
+        ```
+      Then the "Example" scenario should have the following media:
+        | link | http://example.com |
+
+  Rule: Scenarios condensed in the index show all of their images and links
+
+    @cli
+    Scenario: Scenarios condensed in the index show all of their images and links
+      Given an "Example" scenario with the following description text:
+        ```
+        Image: example-2.png
+        ```
+      And an "Example" scenario with the following description text:
+        ```
+        Image: example.png
+        ```
+      Then the output should contain:
+        ```md
+        - Example
+          <br>![Example](./example-2.png)
+          <br>![Example](./example.png)
+        ```
+
+  Rule: Linked files must exist
+
+    @api
+    Scenario Outline: <filetype> must exist
+      Given an "Example" scenario with the following description text:
+        ```
+        <filetype>: missing.png
+        ```
+      Then the spec should have a "Missing file" error
+
+      Examples:
+        | filetype |
+        | Images   |
+        | Files    |
+
+    @cli
+    Scenario Outline: ...or it is a "Missing file" error
+      Given an "Example" scenario with the following description text:
+        ```
+        <filetype>: missing.png
+        ```
+      Then I should see "✗ Default.feature:2: Missing file: missing.png"
+
+      Examples:
+        | filetype |
+        | Images   |
+        | Files    |

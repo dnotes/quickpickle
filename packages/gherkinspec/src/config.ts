@@ -1,0 +1,75 @@
+// A GherkinSpec's file, _gherkinspec.yml, and the layers it defines. Nothing here may import Node
+// modules: test runners like QuickPickle use it in browsers too (`import … from 'gherkinspec/config'`).
+import yaml from 'js-yaml'
+
+/**
+ * The groups a layer can be in, with what they describe. Every spec has these two, for now:
+ * behavior layers check what the app does; interaction layers check how people do it.
+ */
+export const LAYER_GROUPS = {
+  behavior: 'what it does',
+  interaction: 'how to do it',
+} as const
+
+export type LayerGroup = keyof typeof LAYER_GROUPS
+
+export type SpecLayer = {
+  /** The layer's tag: `@api`. (In the file, with or without the "@".) */
+  name: string
+  group: LayerGroup
+  /** Shown after the layer in the spec's list of layers. */
+  description?: string
+}
+
+/** A _gherkinspec.yml file, filled in and checked. Its paths are from the file's directory. */
+export type SpecConfig = {
+  /** The Markdown file the spec's index is written into. Default: README.md */
+  readme: string
+  /** The spec's feature files, as globs. Default: every .feature and .feature.md file. */
+  features: string[]
+  /** The spec's layers. Scenarios are checked in each layer they're tagged with. */
+  layers: SpecLayer[]
+  /** The spec's subjects, in the order they're indexed. */
+  subjects: string[]
+}
+
+/** A tag, with its "@". */
+const tag = (name:string) => name.startsWith('@') ? name : `@${name}`
+
+/** What's wrong with a spec. Its message includes its type: `Foo.feature: Undeclared subject "Foo"…` */
+export type SpecIssue = { type:string, message:string }
+
+/** A spec's file that's wrong. */
+export class SpecConfigError extends Error implements SpecIssue {
+  constructor(public type:string, message:string) { super(message) }
+}
+
+/** A _gherkinspec.yml file's contents, filled in and checked. Throws a SpecConfigError when they're wrong. */
+export function parseSpecConfig(text:string, file = '_gherkinspec.yml'):SpecConfig {
+  const data:any = yaml.load(text) ?? {}
+  /** Throws an error whose message starts with its type: `Invalid config: …` or `Missing group for @api: …`. */
+  const fail = (type:string, message:string):never => { throw new SpecConfigError(type, `${file}: ${message}`) }
+  if (typeof data !== 'object' || Array.isArray(data)) fail('Invalid config', 'Invalid config: it should be a mapping, with subjects: and layers:')
+
+  const subjects = data.subjects ?? []
+  if (!Array.isArray(subjects) || subjects.some((d:unknown) => typeof d !== 'string')) fail('Invalid config', 'Invalid config: subjects: should be a list of names')
+
+  const layers:SpecLayer[] = (data.layers ?? []).map((layer:any) => ({ ...layer, name: layer?.name ? tag(String(layer.name)) : '' }))
+  const seen = new Set<string>()
+  const groups = Object.keys(LAYER_GROUPS).join(', ')
+  for (const layer of layers) {
+    if (!layer.name) fail('Missing name', 'Missing name: every layer needs a name')
+    if (layer.group == null) fail('Missing group', `Missing group for ${layer.name}: give it one of: ${groups}`)
+    if (!(layer.group in LAYER_GROUPS)) fail('Invalid group', `Invalid group for ${layer.name}: "${layer.group}" is not one of: ${groups}`)
+    if (seen.has(layer.name.toLowerCase())) fail('Duplicate layer', `Duplicate layer: there are two layers named ${layer.name}`)
+    seen.add(layer.name.toLowerCase())
+  }
+
+  const features = data.features ?? ['**/*.feature', '**/*.feature.md']
+  return {
+    readme: data.readme ?? 'README.md',
+    features: Array.isArray(features) ? features : [features],
+    layers,
+    subjects,
+  }
+}

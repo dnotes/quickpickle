@@ -1,0 +1,17 @@
+# gherkinspec's own spec, a GherkinSpec. QuickPickle runs its features as tests (vitest.config.ts),
+# once in each layer they're tagged with, and `pnpm spec` writes its index into README.md.
+readme: README.md
+features: features/**/*.feature
+layers:
+  - name: api
+    group: behavior
+    description: gherkinspec's functions, called in Node
+  - name: cli
+    group: interaction
+    description: the gherkinspec command
+subjects:
+  - subjects
+  - layers
+  - features
+  - descriptions
+  - CLI

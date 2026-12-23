@@ -1,0 +1,78 @@
+{
+  "name": "gherkinspec",
+  "version": "0.1.0",
+  "description": "A specification of an app, written in Gherkin: its index, layers, and the gherkinspec command.",
+  "keywords": [
+    "BDD",
+    "gherkin",
+    "specification",
+    "documentation",
+    "cucumber"
+  ],
+  "homepage": "https://github.com/dnotes/quickpickle/tree/main/packages/gherkinspec#readme",
+  "bugs": {
+    "url": "https://github.com/dnotes/quickpickle/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dnotes/quickpickle",
+    "directory": "packages/gherkinspec"
+  },
+  "author": "David Hunt",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "bin": {
+    "gherkinspec": "./dist/bin.mjs"
+  },
+  "types": "./dist/index.d.mts",
+  "typesVersions": {
+    "*": {
+      "config": [
+        "./dist/config.d.mts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./config": {
+      "types": "./dist/config.d.mts",
+      "default": "./dist/config.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "type-check": "tsc",
+    "prepublishOnly": "pnpm build",
+    "spec": "node dist/bin.mjs index spec",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@cucumber/gherkin": "^32.1.0",
+    "@cucumber/messages": "^27.2.0",
+    "cac": "^7.1.1",
+    "js-yaml": "^4.1.1",
+    "tinyglobby": "^0.2.15"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.15.17",
+    "quickpickle": "workspace:*",
+    "tsdown": "^0.21.7",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
