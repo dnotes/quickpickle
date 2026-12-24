@@ -31,6 +31,21 @@ export type SpecConfig = {
   layers: SpecLayer[]
   /** The spec's subjects, in the order they're indexed. */
   subjects: string[]
+  /** How the index is written in Markdown. */
+  markdown: MarkdownConfig
+}
+
+export type MarkdownConfig = {
+  /**
+   * The index's list of layers: `full` with a sentence about the groups, `list` (the default) only
+   * the list, or `none`.
+   */
+  showLayers: 'full' | 'list' | 'none'
+  /**
+   * Which lines have blank lines around them: 0 none; 1 subjects; 2 (the default) facets too;
+   * 3 a blank line before rules too; 4 after them too; 5 everything.
+   */
+  spacing: 0 | 1 | 2 | 3 | 4 | 5
 }
 
 /** A tag, with its "@". */
@@ -65,11 +80,19 @@ export function parseSpecConfig(text:string, file = '_gherkinspec.yml'):SpecConf
     seen.add(layer.name.toLowerCase())
   }
 
+  const markdown = data.markdown ?? {}
+  if (typeof markdown !== 'object' || Array.isArray(markdown)) fail('Invalid config', 'Invalid config: markdown: should be a mapping, with showLayers: and spacing:')
+  const showLayers = markdown.showLayers ?? 'list'
+  if (!['full', 'list', 'none'].includes(showLayers)) fail('Invalid config', `Invalid config: markdown.showLayers "${showLayers}" is not one of: full, list, none`)
+  const spacing = markdown.spacing ?? 2
+  if (![0, 1, 2, 3, 4, 5].includes(spacing)) fail('Invalid config', `Invalid config: markdown.spacing "${spacing}" is not a number from 0 to 5`)
+
   const features = data.features ?? ['**/*.feature', '**/*.feature.md']
   return {
     readme: data.readme ?? 'README.md',
     features: Array.isArray(features) ? features : [features],
     layers,
     subjects,
+    markdown: { showLayers, spacing },
   }
 }

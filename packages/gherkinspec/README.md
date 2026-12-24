@@ -32,6 +32,10 @@ layers:                           # the ways its scenarios check the app
 subjects:                         # what the app is about, in the order they're indexed
   - Workspace
   - Budget
+markdown:                         # how the index is written
+  showLayers: list                # full (with a sentence about the groups) | list | none (default: list)
+  spacing: 2                      # blank lines (default: 2): 0 none, 1 around subjects, 2 facets too,
+                                  #   3 before rules too, 4 after them too, 5 everywhere
 ```
 
 Each feature is about a subject: `Feature: Workspace` is the subject's own, and

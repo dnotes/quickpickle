@@ -3,6 +3,7 @@
 // `pnpm build` first. Thens read the spec, or run `gherkinspec index`, if nothing has yet.
 import { Before, After, Given, When, Then, DataTable, defineParameterType, type QuickPickleWorld } from 'quickpickle'
 import { expect } from 'vitest'
+import yaml from 'js-yaml'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -15,8 +16,8 @@ type SpecWorld = QuickPickleWorld & { data: {
   checked?:boolean
   /** The feature the last Given wrote, and whether it ends in a rule. */
   feature?:{ path:string, inRule:boolean }
-  /** The layers the Givens declared, as YAML. */
-  layers?:string[]
+  /** The spec's file, as the Givens have set it so far. */
+  config?:any
   run?:{ status:number|null, out:string, err:string }
 } }
 
@@ -82,10 +83,22 @@ function add(world:SpecWorld, text:string, layer?:string) {
   if (text.startsWith('Rule:')) world.data.feature!.inRule = true
 }
 
-/** Declares a layer: _gherkinspec.yml is rewritten with every layer declared so far. */
+/** Sets a setting of the spec's file, by its path: "markdown.spacing". */
+function config(world:SpecWorld, path:string, value:unknown) {
+  const keys = path.split('.')
+  let at = world.data.config ??= {}
+  for (const key of keys.slice(0, -1)) at = at[key] ??= {}
+  at[keys[keys.length - 1]] = value
+  write(world, '_gherkinspec.yml', yaml.dump(world.data.config))
+}
 function layer(world:SpecWorld, name:string, group?:string) {
-  (world.data.layers ??= []).push(`{ name: "${name}"${group ? `, group: ${group}` : ''} }`)
-  write(world, '_gherkinspec.yml', `layers:\n${world.data.layers.map(l => `  - ${l}\n`).join('')}`)
+  config(world, 'layers', [...world.data.config?.layers ?? [], { name, ...group ? { group } : {} }])
+}
+
+/** The README, after writing the index if nothing has. */
+async function readme(world:SpecWorld) {
+  if (!existsSync(file(world, 'README.md'))) await index(world, false)
+  return read(world, 'README.md')
 }
 
 /**
@@ -114,14 +127,19 @@ defineParameterType({ name: 'layergroup', regexp: /behavior|interaction/ })
 // Its keyword: Feature, Rule, Scenario or Example.
 defineParameterType({ name: 'gherkinstructure', regexp: /feature|rule|scenario|example/, transformer: (s:string) => s[0].toUpperCase() + s.slice(1) })
 
-Given('the following config:', (world:SpecWorld, yaml:string) => write(world, '_gherkinspec.yml', yaml))
+Given('the following config:', (world:SpecWorld, text:string) => {
+  world.data.config = yaml.load(String(text)) ?? {}
+  write(world, '_gherkinspec.yml', text)
+})
+// The value is YAML: "full", "3".
+Given('the {string} config is {string}', (world:SpecWorld, path:string, value:string) => config(world, path, yaml.load(value)))
 // "@api" or "api": both name the same layer.
 Given('a(n) {string} {layergroup} layer', (world:SpecWorld, name:string, group:string) => layer(world, name, group))
 Given('a(n) {string} layer in a(n) {string} group', (world:SpecWorld, name:string, group:string) => layer(world, name, group))
 Given('a(n) {string} layer with no group', (world:SpecWorld, name:string) => layer(world, name))
 // A table with no header: name | group
 Given('the following layers:', (world:SpecWorld, table:DataTable) => table.raw().forEach(([name, group]) => layer(world, name, group)))
-Given('no layers are configured', (world:SpecWorld) => write(world, '_gherkinspec.yml', ''))
+Given('no layers are configured', (world:SpecWorld) => config(world, 'layers', []))
 // "Accounts: Lifecycle" is in Accounts-Lifecycle.feature, unless it's given a file.
 Given('a(n) {string} feature', (world:SpecWorld, name:string) => {
   world.data.feature = { path: `${name.replace(/:\s*/g, '-')}.feature`, inRule: false }
@@ -215,6 +233,7 @@ Then('the output should not contain {string}', (world:SpecWorld, text:string) =>
 })
 Then('the README should contain:', (world:SpecWorld, text:string) => expect(read(world, 'README.md')).toContain(String(text)))
 Then('the README should start with:', (world:SpecWorld, text:string) => expect(read(world, 'README.md').startsWith(String(text))).toBe(true))
+Then('the README should end with:', (world:SpecWorld, text:string) => expect(read(world, 'README.md').trimEnd().endsWith(String(text).trimEnd())).toBe(true))
 Then('the README should not contain {string}', (world:SpecWorld, text:string) => expect(read(world, 'README.md')).not.toContain(text))
 Then('the file {string} should contain:', (world:SpecWorld, path:string, text:string) => expect(read(world, path)).toContain(String(text)))
 Then('there should be no README', (world:SpecWorld) => expect(existsSync(file(world, 'README.md'))).toBe(false))
@@ -232,4 +251,36 @@ Then('I should see {string}', (world:SpecWorld, text:string) => {
 Then('I should see a(n) {string} {word}', (world:SpecWorld, type:string, kind:string) => {
   const mark = kind === 'warning' ? '⚠' : '✗'
   expect(ran(world).err.split('\n').filter(line => line.startsWith(mark))).toContainEqual(expect.stringContaining(type))
+})
+
+/**
+ * Checks the blank lines around a kind of line in the index: its levels are 1 subjects (##),
+ * 2 subheadings (###), 3 and 4 list items, by indent. A blank line between two lines is checked
+ * only from the shallower one: before a rule, the blank after its last scenario is the rule's.
+ */
+async function spaced(world:SpecWorld, level:number, spacing:string) {
+  const text = await readme(world)
+  const lines = text.slice(text.search(/<!-- GherkinSpec\b/), text.search(/<!-- \/GherkinSpec/)).split('\n').slice(1)
+  const levelOf = (line:string) => line.startsWith('### ') ? 2 : line.startsWith('## ') ? 1 : line.match(/^( *)- /) ? 3 + line.match(/^ */)![0].length / 2 : 0
+  const items = lines.flatMap((line, i) => line.trim() ? [{ i, level: levelOf(line) }] : [])
+  const checked = items.filter(item => item.level === level)
+  expect(checked.length).toBeGreaterThan(0)
+  for (const item of checked) {
+    const at = items.indexOf(item), prev = items[at - 1], next = items[at + 1]
+    if (prev && prev.level >= level) expect(prev.i < item.i - 1, `blank line before "${lines[item.i]}"`).toBe(spacing.startsWith('before'))
+    if (next && next.level >= level) expect(next.i > item.i + 1, `blank line after "${lines[item.i]}"`).toBe(spacing.endsWith('after'))
+  }
+}
+defineParameterType({ name: 'spacing', regexp: /tight|before and after|before|after/ })
+Then('subjects are spaced {spacing}', (world:SpecWorld, spacing:string) => spaced(world, 1, spacing))
+Then('subheadings are spaced {spacing}', (world:SpecWorld, spacing:string) => spaced(world, 2, spacing))
+Then('level {int} listitems are spaced {spacing}', (world:SpecWorld, level:number, spacing:string) => spaced(world, level + 2, spacing))
+
+defineParameterType({ name: 'showhide', regexp: /show|hide/ })
+Then('the README should {showhide} the layer paragraph', async (world:SpecWorld, show:string) => {
+  expect((await readme(world)).includes('This Gherkin Spec addresses application functionality')).toBe(show === 'show')
+})
+Then('the README should {showhide} the layer list', async (world:SpecWorld, show:string) => {
+  expect((await readme(world)).includes('## Layers\n')).toBe(show === 'show')
+  expect((await readme(world)).includes('* Behavior\n  * `@api`')).toBe(show === 'show')
 })

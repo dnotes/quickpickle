@@ -22,7 +22,6 @@ appear in the GherkinSpec index.
       ## [Posts](Posts.feature)
 
       - Reading a post
-
       - Writing a post
         - Writing a draft
 
@@ -68,9 +67,7 @@ appear in the GherkinSpec index.
       Then the output should contain:
       ```md
       - Reading a post
-
       - Reading a draft
-
       - Reading a post
 
       <!-- /GherkinSpec -->
@@ -95,7 +92,6 @@ appear in the GherkinSpec index.
       Then the output should contain:
       ```md
       - Writing <n> posts
-
       - Writing <n> posts
 
       <!-- /GherkinSpec -->

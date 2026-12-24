@@ -19,14 +19,11 @@ conventions and extensions to facilitate:
 * Maintaining shared code libraries for common domains, like web applications running in a browser
 
 This program is a library of tools and an associated CLI for parsing Gherkin feature files as a 
-Gherkin Spec.
+Gherkin Spec. It is demonstrated and tested in the following layers:
 
-<!-- GherkinSpec v1.0-next.0 index generated on 2026-12-23 -->
+<!-- GherkinSpec v1.0-next.0 index generated on 2026-12-25 -->
 
 ## Layers
-
-This Gherkin Spec addresses application functionality in the following layers
-of behavior (what it does) and interaction (how to do it):
 
 * Behavior
   * `@api`: gherkinspec's functions, called in Node
@@ -36,23 +33,17 @@ of behavior (what it does) and interaction (how to do it):
 ## [Subjects](features/subjects-001.feature)
 
 - Using a subject in a feature
-  - _...results in a level 2 heading_
-
+  - ...results in a level 2 heading
 - Subjects should be unique
-  - Subjects must be unique
-  - _...or it is a "Duplicate subject" warning_
-
+  - ...or it is a "Duplicate subject" warning
 - Subjects should be declared
   - Undeclared subjects still parse
-  - _...with an "Undeclared subject" warning_
-
+  - ...with an "Undeclared subject" warning
 - Subjects are indexed in the configured order
-  - _...and output in that order_
-
+  - ...and output in that order
 - Undeclared subjects are indexed at the end
-
 - Using arbitrary facets on subjects
-  - _...results in a level 3 heading_
+  - ...results in a level 3 heading
   - Facets don't require declaration
   - Facets are ordered according to filename
   - Facets may be duplicate
@@ -62,113 +53,87 @@ of behavior (what it does) and interaction (how to do it):
 - Declaring layers
   - ...in the config
   - Layers may be written with or without the @ symbol
-  - _Layers are listed at the start of the index_
-
+  - Layers are listed at the start of the index
 - Declaring layer groups - behavior or interaction
   - ...in the config
-
 - A layer with no group is invalid
-  - _...and the output shows the error_
-
+  - ...and the output shows the error
 - A layer with a non-existent group is invalid
-  - _...and the output shows the error_
-
+  - ...and the output shows the error
 - Layers must have different names
   - ...or it is a "Duplicate layer" error
-
 - If layers are configured, every scenario must have one
   - ...or it is a "Missing layer" error
-  - _...which says where it is_
-
+  - ...and it names the scenario
 - If layers are not configured, they are not required
-
 - A scenario inherits the layers of its rule, just like tags
   - A scenario has the layers of its rule
 
-- _Scenarios condensed in the index show all of their layers_
-
-- _Rules and scenarios with only interaction layers are highlighted_
-  - _...unless the spec has no behavior layers_
-
-- _A scenario in only some of a group's layers shows them_
-
 ## [Features](features/features-001.feature)
 
-- _Rules and scenarios become a two-level list_
-
-- _Adjacent scenarios with the same name are merged_
-  - _...even into their rule_
-  - _...ignoring case_
-  - _...but not with other scenarios between them_
-
-- _A Scenario Outline may also be merged_
-  - _...if it has no parameters in the name_
-  - _Otherwise, Scenario Outlines are not merged_
+- Rules and scenarios become a two-level list
+- Adjacent scenarios with the same name are merged
+  - ...even into their rule
+  - ...ignoring case
+  - ...but not with other scenarios between them
+- A Scenario Outline may also be merged
+  - ...if it has no parameters in the name
+  - Otherwise, Scenario Outlines are not merged
 
 ## [Descriptions](features/descriptions-001.feature)
 
 - Writing Gherkin descriptions
   - Descriptions can have any text
-  - _...which does not show in the index_
-
+  - ...which does not show in the index
 - Using images
   - ...with a line break
-  - _...results in lines of their own_
-
+  - ...results in lines of their own
 - Using files
-  - _...results in lines of their own_
-
+  - ...results in lines of their own
 - Using links
-  - _...results in lines of their own_
-
+  - ...results in lines of their own
 - Showing multiple images, files or links
   - Several can be named on the lines under them
-
 - Ordering the assets
   - Assets are stored in the order they were written
-  - _...and appear in that order in the spec_
-
+  - ...and appear in that order in the spec
 - Using Markdown
   - Markdown can give them text
-  - _...which is used as it is_
-
+  - ...which is used as it is
 - Writing relative paths
   - Paths are written relative to the feature file
-  - _...and rendered relative to the README in the index_
-
+  - ...and rendered relative to the README in the index
 - Using a specific link protocol
-
-- _Scenarios condensed in the index show all of their images and links_
-
+- Scenarios condensed in the index show all of their images and links
 - Linked files must exist
   - <filetype> must exist
-  - _...or it is a "Missing file" error_
+  - ...or it is a "Missing file" error
 
 ## [CLI](features/cli-001.feature)
 
-- _The command finds the spec_
-  - _...or is given its file or directory_
-  - _...and must be given one when there are several_
-
-- _Errors fail the command_
-  - _...and warnings do not_
+- The command finds the spec
+  - ...or is given its file or directory
+  - ...and must be given one when there are several
+- Errors fail the command
+  - ...and warnings do not
 
 ### [gherkinspec index](features/cli-index-001.feature)
 
 - The index is written into the spec's README
-  - _...by "gherkinspec index"_
+  - ...by `gherkinspec index`
   - ...which can be anywhere
-
 - The index is written between its markers
   - ...replacing any older index
   - ...or at the end of a README without them
   - ...but not without the end marker
-
 - The index is dated
   - ...and the date changes only when the index does
-
 - Checking the index writes nothing
   - ...and passes when the index is up to date
-  - _...and says what to do_
+  - ...and says what to do
+- Setting spacing
+  - Spacing <int>: <spacing>
+- The markdown showLayers setting says how the layers are listed
+  - showLayers: <setting> should <par> the layer paragraph and <list> the layer list
 
 <!-- /GherkinSpec -->

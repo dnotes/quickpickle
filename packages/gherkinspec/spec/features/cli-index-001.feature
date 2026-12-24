@@ -1,14 +1,20 @@
 Feature: CLI: gherkinspec index
 
 `gherkinspec index` writes the spec's index into its README, and with
-`--check`, checks that it is up to date.
+`--check`, checks that it is up to date. The `markdown:` settings in the
+spec's file say how the index is written.
 
   Background:
-    Given the following config:
-    ```yaml
-    subjects: [posts]
+    Given the following feature in "example-001-subheading.feature":
+    ```gherkin
+    Feature: Example: Subheading
+      Rule: One
+        Scenario: 1.1
+        Scenario: 1.2
+      Rule: Two
+        Scenario: 2.1
+        Scenario: 2.2
     ```
-    And a "Posts" feature
 
   Rule: The index is written into the spec's README
 
@@ -17,29 +23,28 @@ Feature: CLI: gherkinspec index
       When the index is written
       Then the README should contain:
       ```md
-      ## [Posts](Posts.feature)
+      ### [Subheading](example-001-subheading.feature)
       ```
 
     @cli
-    Scenario: ...by "gherkinspec index"
+    Scenario: ...by `gherkinspec index`
       When I run "gherkinspec index"
       Then I should see "Wrote README.md"
       And the README should contain:
       ```md
-      ## [Posts](Posts.feature)
+      ### [Subheading](example-001-subheading.feature)
       ```
 
     @api
     Scenario: ...which can be anywhere
       Given the following config:
       ```yaml
-      subjects: [posts]
       readme: docs/SPEC.md
       ```
       When the index is written
       Then the file "docs/SPEC.md" should contain:
       ```md
-      ## [Posts](../Posts.feature)
+      ### [Subheading](../example-001-subheading.feature)
       ```
 
   Rule: The index is written between its markers
@@ -50,7 +55,7 @@ Feature: CLI: gherkinspec index
     Scenario: The index is written between its markers
       Given the README:
       ```md
-      # Posts app
+      # Example app
 
       <!-- GherkinSpec -->
       <!-- /GherkinSpec -->
@@ -60,14 +65,12 @@ Feature: CLI: gherkinspec index
       When the index is written
       Then the README should start with:
       ```md
-      # Posts app
+      # Example app
 
-      <!-- GherkinSpec v
+      <!-- GherkinSpec
       ```
-      And the README should contain:
+      And the README should end with:
       ```md
-      ## [Posts](Posts.feature)
-
       <!-- /GherkinSpec -->
 
       The end.
@@ -88,12 +91,12 @@ Feature: CLI: gherkinspec index
     Scenario: ...or at the end of a README without them
       Given the README:
       ```md
-      # Posts app
+      # Example app
       ```
       When the index is written
       Then the README should start with:
       ```md
-      # Posts app
+      # Example app
 
       <!-- GherkinSpec v
       ```
@@ -145,3 +148,39 @@ Feature: CLI: gherkinspec index
       When I run "gherkinspec index --check"
       Then the command should fail
       And I should see "README.md is out of date: run gherkinspec index"
+
+  Rule: Setting spacing
+
+    @api
+    Scenario Outline: Spacing <int>: <spacing>
+      Given the "markdown.spacing" config is "<int>"
+      Then subjects are spaced <subjectSpacing>
+      And subheadings are spaced <subheadingSpacing>
+      And level 1 listitems are spaced <level1Spacing>
+      And level 2 listitems are spaced <level2Spacing>
+
+    Examples:
+      | spacing       | int | subjectSpacing   | subheadingSpacing | level1Spacing    | level2Spacing    |
+      | none          |  0  | tight            | tight             | tight            | tight            |
+      | subjects      |  1  | before and after | tight             | tight            | tight            |
+      | subheadings   |  2  | before and after | before and after  | tight            | tight            |  
+      | before rules  |  3  | before and after | before and after  | before           | tight            |
+      | around rules  |  4  | before and after | before and after  | before and after | tight            |
+      | everywhere    |  5  | before and after | before and after  | before and after | before and after |
+
+  Rule: The markdown showLayers setting says how the layers are listed
+
+    @api
+    Scenario Outline: showLayers: <setting> should <par> the layer paragraph and <list> the layer list
+      Given an "@api" behavior layer
+      And a "@ui" interaction layer
+      When the "markdown.showLayers" config is "<setting>"
+      Then the README should <par> the layer paragraph
+      And the README should <list> the layer list
+  
+    Examples:
+      | setting | par  | list |
+      | none    | hide | hide |
+      | list    | hide | show |
+      | full    | show | show |
+

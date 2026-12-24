@@ -43,9 +43,6 @@ QuickPickle runs each scenario once in each of its layers.
         ```md
         ## Layers
 
-        This Gherkin Spec addresses application functionality in the following layers
-        of behavior (what it does) and interaction (how to do it):
-
         * Behavior
           * `@api`: the app's API
         * Interaction
@@ -113,7 +110,7 @@ QuickPickle runs each scenario once in each of its layers.
       Then the spec should have a "Missing layer" error
 
     @cli
-    Scenario: ...which says where it is
+    Scenario: ...and it names the scenario
       Then I should see 'Missing layer in Scenario "Example"'
 
   Rule: If layers are not configured, they are not required
@@ -136,56 +133,3 @@ QuickPickle runs each scenario once in each of its layers.
       Then the "Example scenario" scenario should be in the following layers:
       | @api |
       | @ui |
-
-  @cli
-  Rule: Scenarios condensed in the index show all of their layers
-
-    Scenario: Scenarios condensed in the index show all of their layers
-
-      Given the following layers:
-      | @api     | behavior |
-      | @domain  | behavior |
-      | @desktop | interaction |
-      | @mobile  | interaction |
-      And a "Example" @api scenario
-      And a "Example" @desktop scenario
-      Then the output should contain:
-      ```md
-      - Example `api` `desktop`
-      ```
-
-  @cli
-  Rule: Rules and scenarios with only interaction layers are highlighted
-
-    Scenario:
-      Given the following layers:
-      | @api  | behavior |
-      | @ui   | interaction |
-      And an "Example" rule
-      And an "Implementation" @ui scenario
-      Then the output should contain:
-      ```md
-      - _Example_
-        - _Implementation_
-      ```
-
-    Scenario: ...unless the spec has no behavior layers
-      Given a "@ui" interaction layer
-      And an "Example" @ui scenario
-      Then the output should contain:
-      ```md
-      - Example
-      ```
-
-  @cli
-  Rule: A scenario in only some of a group's layers shows them
-
-    Scenario: A scenario in only some of a group's layers shows them
-      Given the following layers:
-      | @desktop  | interaction |
-      | @mobile   | interaction |
-      Given an "Example" @mobile scenario
-      Then the output should contain:
-      ```md
-      - Example `mobile`
-      ```

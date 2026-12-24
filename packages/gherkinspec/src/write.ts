@@ -14,16 +14,15 @@ const startPattern = /<!-- GherkinSpec\b[^>]*-->/
 const endPattern = /<!-- \/GherkinSpec\s*-->/
 
 /** A bullet of the index: a rule, or a scenario, or the scenarios of the same name condensed into it. */
-type Bullet = { name:string, layers:string[], behavior:boolean, media:SpecMedia[], children:Bullet[], alone?:boolean }
+type Bullet = { name:string, media:SpecMedia[], children:Bullet[], alone?:boolean }
 
 /** A spec's index, in Markdown, with its links from `readme`, the absolute path of its README. */
 export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.readme)) {
-  const { layers } = spec.config
-  const isBehavior = (layer:string) => layers.some(l => l.name === layer && l.group === 'behavior')
+  const { layers, markdown } = spec.config
 
   /**
    * A scenario named like the bullet just above it (ignoring case) is condensed into it: the one
-   * before it, or for a rule's first scenario, the rule's. It adds its layers, images and links.
+   * before it, or for a rule's first scenario, the rule's. It adds its images, files and links.
    * A scenario with no name is condensed into the bullet above it, whatever that's named. A Scenario
    * Outline with parameters in its name, like "Writing <n> posts", stays on its own.
    */
@@ -33,10 +32,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
       const alone = scenario.outline && /<[^>]+>/.test(scenario.name)
       const above = out.length ? out[out.length - 1] : rule
       let bullet = !alone && above && !above.alone && (!scenario.name || above.name.toLowerCase() === scenario.name.toLowerCase()) ? above : undefined
-      if (!bullet) out.push(bullet = { name: scenario.name, layers: [], behavior: false, media: [], children: [], alone })
-      for (const layer of scenario.layers) if (!bullet.layers.includes(layer)) bullet.layers.push(layer)
-      if (scenario.layers.some(isBehavior)) bullet.behavior = true
-      if (rule && scenario.layers.some(isBehavior)) rule.behavior = true
+      if (!bullet) out.push(bullet = { name: scenario.name, media: [], children: [], alone })
       for (const item of scenario.media) if (!bullet.media.some(m => m.type === item.type && m.uri === item.uri)) bullet.media.push(item)
     }
     return out
@@ -44,7 +40,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   const featureBullets = (f:SpecFeature) => [
     ...bullets(f.scenarios),
     ...f.rules.map(rule => {
-      const bullet:Bullet = { name: rule.name, layers: [], behavior: false, media: [...rule.media], children: [] }
+      const bullet:Bullet = { name: rule.name, media: [...rule.media], children: [] }
       bullet.children = bullets(rule.scenarios, bullet)
       return bullet
     }),
@@ -65,53 +61,51 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
     return `[${text ?? uri.replace(/^([a-z][a-z0-9+.-]*:)?\/\//i, '').replace(/\/$/, '')}](${uri})`
   }
 
-  const groups = Object.keys(LAYER_GROUPS).map(group => layers.filter(l => l.group === group).map(l => l.name))
-  const hasBehavior = layers.some(l => l.group === 'behavior')
   /**
-   * A line's text: italic with no behavior layer (if the spec has any), and naming its layers in any
-   * group it's in only some of.
+   * The index's blocks, each at its level: 1 a subject, 2 a facet, 3 a rule or a scenario not in a
+   * rule, 4 a scenario in a rule. A block's parts, like a heading and its feature's images, are
+   * apart like blocks after it.
    */
-  const lineText = (line:Bullet) => {
-    const name = !hasBehavior || line.behavior ? line.name : `_${line.name}_`
-    const badges = groups.flatMap(group => {
-      const mine = group.filter(layer => line.layers.includes(layer))
-      return mine.length < group.length ? mine.map(l => ` \`${l.slice(1)}\``) : []
-    })
-    return name + badges.join('')
+  const blocks:{ level:number, parts:string[][] }[] = []
+  const bullet = (line:Bullet, level:number) => {
+    const indent = level > 3 ? '  ' : ''
+    // A description's images, files and links each on a line of their own, after the line's name.
+    blocks.push({ level, parts: [[`${indent}- ${line.name}`, ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`)]] })
+    for (const child of line.children) bullet(child, level + 1)
   }
-  // A description's images, files and links each on a line of their own, apart from the line's name and layers.
-  const lines = (line:Bullet, indent:string):string[] => [
-    `${indent}- ${lineText(line)}`,
-    ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`),
-    ...line.children.flatMap(child => lines(child, indent + '  ')),
-  ]
-  const feature = (heading:string, f:SpecFeature, name:string) => {
-    const out = [`${heading} [${name}](${link(f.path)})`, '']
-    if (f.media.length) out.push(f.media.map(item => media(item, name)).join('<br>\n'), '')
-    for (const line of featureBullets(f)) out.push(...lines(line, ''), '')
-    return out
+  const feature = (level:number, f:SpecFeature, name:string) => {
+    const heading = `${'#'.repeat(level + 1)} [${name}](${link(f.path)})`
+    blocks.push({ level, parts: [[heading], ...f.media.length ? [f.media.map((item, i, all) => media(item, name) + (i < all.length - 1 ? '<br>' : ''))] : []] })
+    for (const line of featureBullets(f)) bullet(line, 3)
   }
 
-  const out:string[] = []
-  if (layers.length) {
+  if (layers.length && markdown.showLayers !== 'none') {
     const groups = Object.keys(LAYER_GROUPS) as (keyof typeof LAYER_GROUPS)[]
-    out.push(
-      '## Layers', '',
+    const sentence = [
       'This Gherkin Spec addresses application functionality in the following layers',
-      `of ${groups.map(g => `${g} (${LAYER_GROUPS[g]})`).join(' and ')}:`, '',
-    )
+      `of ${groups.map(g => `${g} (${LAYER_GROUPS[g]})`).join(' and ')}:`,
+    ]
     const layerLine = (l:SpecLayer) => `  * \`${l.name}\`${l.description ? `: ${l.description}` : ''}`
-    for (const group of groups) {
+    const list = groups.flatMap(group => {
       const mine = layers.filter(l => l.group === group)
-      if (mine.length) out.push(`* ${group[0].toUpperCase()}${group.slice(1)}`, ...mine.map(layerLine))
-    }
-    out.push('')
+      return mine.length ? [`* ${group[0].toUpperCase()}${group.slice(1)}`, ...mine.map(layerLine)] : []
+    })
+    blocks.push({ level: 1, parts: [['## Layers'], ...markdown.showLayers === 'full' ? [sentence] : [], list] })
   }
   for (const subject of spec.subjects) {
-    out.push(...subject.feature ? feature('##', subject.feature, subject.name) : [`## ${subject.name}`, ''])
-    for (const facet of subject.facets) out.push(...feature('###', facet, facet.facet))
+    if (subject.feature) feature(1, subject.feature, subject.name)
+    else blocks.push({ level: 1, parts: [[`## ${subject.name}`]] })
+    for (const facet of subject.facets) feature(2, facet, facet.facet)
   }
-  return out.join('\n')
+
+  // A blank line goes before every block down to the `before` level, and after every one down to
+  // `after`: 3 puts one before rules but not between a rule and its first scenario.
+  const before = [0, 1, 2, 3, 3, 4][markdown.spacing], after = [0, 1, 2, 2, 3, 4][markdown.spacing]
+  return blocks.map((block, i) => {
+    const text = block.parts.map(part => part.join('\n')).join(block.level <= after ? '\n\n' : '\n')
+    const blank = i > 0 && (block.level <= before || blocks[i - 1].level <= after)
+    return (blank ? '\n' : '') + text
+  }).join('\n')
 }
 
 export type SpecIndex = {
@@ -140,7 +134,8 @@ export async function writeIndex({ file, check = false }:{ file:string, check?:b
   const current = existsSync(path) ? readFileSync(path, 'utf8') : ''
   const now = new Date()
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
-  const block = [startMarker(today), '', renderIndex(spec, path), END_MARKER].join('\n')
+  const index = renderIndex(spec, path)
+  const block = [startMarker(today), '', ...index ? [index, ''] : [], END_MARKER].join('\n')
 
   let text:string
   const start = current.search(startPattern)

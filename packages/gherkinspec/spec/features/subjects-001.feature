@@ -44,7 +44,7 @@ characteristics (adjectives) that describe the subject.
       And a "posts" feature in "posts-2.feature"
 
     @api
-    Scenario: Subjects must be unique
+    Scenario: Subjects should be unique
       Then the following subjects should exist:
       | Posts |
       | posts |
