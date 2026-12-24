@@ -122,7 +122,8 @@ Before(async (world:SpecWorld) => {
 })
 After(async (world:SpecWorld) => rmSync(world.data.dir, { recursive: true, force: true }))
 
-defineParameterType({ name: 'layer', regexp: /@[\w-]+(?: @[\w-]+)*/ })
+// Tags: a layer, or others like @spec:merge.
+defineParameterType({ name: 'layer', regexp: /@[\w:-]+(?: @[\w:-]+)*/ })
 defineParameterType({ name: 'layergroup', regexp: /behavior|interaction/ })
 // Its keyword: Feature, Rule, Scenario or Example.
 defineParameterType({ name: 'gherkinstructure', regexp: /feature|rule|scenario|example/, transformer: (s:string) => s[0].toUpperCase() + s.slice(1) })
@@ -162,9 +163,14 @@ Given('a(n) {string} {gherkinstructure} with the following description text:', (
   world.data.feature = { path: `${name.replace(/:\s*/g, '-')}.feature`, inRule: false }
   write(world, world.data.feature.path, `Feature: ${name}\n${description}\n`)
 })
-Given('a(n) {string} scenario outline', (world:SpecWorld, name:string) => {
-  add(world, `Scenario Outline: ${name}\n  Examples:\n    | n |\n    | 1 |`)
-})
+/** A Scenario Outline whose examples are n: 1, 2, 3… */
+const outline = (world:SpecWorld, name:string, count = 1, tags?:string) => {
+  const rows = Array.from({ length: count }, (_, i) => `\n    | ${i + 1} |`).join('')
+  add(world, `Scenario Outline: ${name}\n  Examples:\n    | n |${rows}`, tags)
+}
+Given('a(n) {string} scenario outline', (world:SpecWorld, name:string) => outline(world, name))
+Given('a(n) {string} scenario outline with {int} examples', (world:SpecWorld, name:string, count:number) => outline(world, name, count))
+Given('a(n) {string} {layer} scenario outline with {int} examples', (world:SpecWorld, name:string, tags:string, count:number) => outline(world, name, count, tags))
 Given('the following feature:', (world:SpecWorld, text:string) => {
   const name = String(text).match(/Feature:\s*(.+)/)![1].trim()
   write(world, `${name.replace(/:\s*/g, '-')}.feature`, text)
@@ -226,6 +232,10 @@ Then('the spec should have a(n) {string} error', async (world:SpecWorld, type:st
 Then('the output should contain:', (world:SpecWorld, text:string) => {
   ran(world)
   expect(read(world, 'README.md')).toContain(String(text))
+})
+Then('the output should not/NOT contain:', (world:SpecWorld, text:string) => {
+  ran(world)
+  expect(read(world, 'README.md')).not.toContain(String(text))
 })
 Then('the output should not contain {string}', (world:SpecWorld, text:string) => {
   ran(world)

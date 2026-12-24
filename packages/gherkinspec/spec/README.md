@@ -76,8 +76,9 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
   - ...even into their rule
   - ...ignoring case
   - ...but not with other scenarios between them
-- A Scenario Outline may also be merged
+- A Scenario Outline may be merged
   - ...if it has no parameters in the name
+  - ...or if it is tagged with `@spec:merge`
   - Otherwise, Scenario Outlines are not merged
 - Converting Gherkin to Markdown
   - Scenario Outline parameters show as code
@@ -112,7 +113,8 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
 - Using a specific link protocol
 - Scenarios condensed in the index show all of their images and links
 - Linked files must exist
-  - `<filetype>` must exist
+  - Images must exist
+  - Files must exist
   - ...or it is a "Missing file" error
 
 ## [CLI](features/cli-001.feature)
@@ -138,8 +140,15 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
   - ...and passes when the index is up to date
   - ...and says what to do
 - Setting spacing
-  - Spacing `<int>`: `<spacing>`
+  - Spacing 0: none
+  - Spacing 1: subjects
+  - Spacing 2: subheadings
+  - Spacing 3: before rules
+  - Spacing 4: around rules
+  - Spacing 5: everywhere
 - The markdown showLayers setting says how the layers are listed
-  - showLayers: `<setting>` should `<par>` the layer paragraph and `<list>` the layer list
+  - showLayers: none should hide the layer paragraph and hide the layer list
+  - showLayers: list should hide the layer paragraph and show the layer list
+  - showLayers: full should show the layer paragraph and show the layer list
 
 <!-- /GherkinSpec -->

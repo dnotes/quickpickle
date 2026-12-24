@@ -74,34 +74,40 @@ appear in the GherkinSpec index.
       ```
 
   @cli
-  Rule: A Scenario Outline may also be merged
+  Rule: A Scenario Outline may be merged
 
     Scenario: ...if it has no parameters in the name
-      Given a "Writing a post" scenario
-      And a "Writing a post" scenario outline
+      Given an "Example with no parameters" scenario outline with 3 examples
       Then the output should contain:
       ```md
-      - Writing a post
+      - Example with no parameters
+      ```
 
-      <!-- /GherkinSpec -->
+    Scenario: ...or if it is tagged with `@spec:merge`
+      Given an "Example with <n> parameters" @spec:merge scenario outline with 3 examples
+      Then the output should contain:
+      ```md
+      - Example with `<n>` parameters
+      ```
+      And the output should NOT contain:
+      ```md
+      - Example with 1 parameters
       ```
 
     Scenario: Otherwise, Scenario Outlines are not merged
-      Given a "Writing <n> posts" scenario outline
-      And a "Writing <n> posts" scenario outline
+      Given an "Example with <n> parameters" scenario outline with 3 examples
       Then the output should contain:
       ```md
-      - Writing `<n>` posts
-      - Writing `<n>` posts
-
-      <!-- /GherkinSpec -->
+      - Example with 1 parameters
+      - Example with 2 parameters
+      - Example with 3 parameters
       ```
 
   @cli
   Rule: Converting Gherkin to Markdown
 
     Scenario: Scenario Outline parameters show as code
-      Given a "Writing <n> posts" scenario outline
+      Given a "Writing <n> posts" @spec:merge scenario outline with 3 examples
       Then the output should contain:
       ```md
       - Writing `<n>` posts

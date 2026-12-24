@@ -29,8 +29,11 @@ export function markdownText(name:string, { outline = false, link = false, bulle
   return text
 }
 
-/** A bullet of the index: a rule, or a scenario, or the scenarios of the same name condensed into it. */
-type Bullet = { name:string, media:SpecMedia[], children:Bullet[], alone?:boolean }
+/**
+ * A bullet of the index: a rule, or a scenario, or the scenarios of the same name condensed into it.
+ * An Outline's line keeps its parameters: "Writing <n> posts".
+ */
+type Bullet = { name:string, media:SpecMedia[], children:Bullet[], outline?:boolean }
 
 /** A spec's index, in Markdown, with its links from `readme`, the absolute path of its README. */
 export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.readme)) {
@@ -40,16 +43,23 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
    * A scenario named like the bullet just above it (ignoring case) is condensed into it: the one
    * before it, or for a rule's first scenario, the rule's. It adds its images, files and links.
    * A scenario with no name is condensed into the bullet above it, whatever that's named. A Scenario
-   * Outline with parameters in its name, like "Writing <n> posts", stays on its own.
+   * Outline with parameters in its name, like "Writing <n> posts", is a line for each of its
+   * examples, with their values in its name, unless it's tagged @spec:merge.
    */
   const bullets = (scenarios:SpecScenario[], rule?:Bullet) => {
     const out:Bullet[] = []
     for (const scenario of scenarios) {
-      const alone = scenario.outline && /<[^>]+>/.test(scenario.name)
-      const above = out.length ? out[out.length - 1] : rule
-      let bullet = !alone && above && !above.alone && (!scenario.name || above.name.toLowerCase() === scenario.name.toLowerCase()) ? above : undefined
-      if (!bullet) out.push(bullet = { name: scenario.name, media: [], children: [], alone })
-      for (const item of scenario.media) if (!bullet.media.some(m => m.type === item.type && m.uri === item.uri)) bullet.media.push(item)
+      const params = scenario.outline && /<[^>]+>/.test(scenario.name)
+      const merged = params && scenario.tags.some(tag => tag.toLowerCase() === '@spec:merge')
+      const names = params && !merged
+        ? scenario.examples.map(row => scenario.name.replace(/<([^<>]+)>/g, (param, name) => row[name] ?? param))
+        : [scenario.name]
+      for (const name of names) {
+        const above = out.length ? out[out.length - 1] : rule
+        let bullet = above && (!name || above.name.toLowerCase() === name.toLowerCase()) ? above : undefined
+        if (!bullet) out.push(bullet = { name, media: [], children: [], outline: merged })
+        for (const item of scenario.media) if (!bullet.media.some(m => m.type === item.type && m.uri === item.uri)) bullet.media.push(item)
+      }
     }
     return out
   }
@@ -88,7 +98,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   const bullet = (line:Bullet, level:number) => {
     const indent = level > 3 ? '  ' : ''
     // A description's images, files and links each on a line of their own, after the line's name.
-    blocks.push({ level, parts: [[`${indent}- ${markdownText(line.name, { outline: line.alone, bullet: true })}`, ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`)]] })
+    blocks.push({ level, parts: [[`${indent}- ${markdownText(line.name, { outline: line.outline, bullet: true })}`, ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`)]] })
     for (const child of line.children) bullet(child, level + 1)
   }
   const feature = (level:number, f:SpecFeature, name:string) => {

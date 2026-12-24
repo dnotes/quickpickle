@@ -29,6 +29,10 @@ export type SpecScenario = {
   line:number
   /** Whether it's a Scenario Outline: it has Examples. */
   outline:boolean
+  /** An Outline's examples, from all its Examples tables: `{ n: '1' }`. */
+  examples:Record<string, string>[]
+  /** Its tags, and those of its rule, its feature, and an Outline's Examples. */
+  tags:string[]
   /** Its layers, as tags: `@api`. Tagged on it, its rule, its feature, or an Outline's Examples. */
   layers:string[]
   media:SpecMedia[]
@@ -128,7 +132,12 @@ export async function parseSpec(file:string):Promise<Spec> {
     if (config.layers.length && !layers.length) {
       errors.push({ type: 'Missing layer', message: `${where(featurePath, scenario.location.line)}: Missing layer in Scenario "${scenario.name}": tag it with one of ${config.layers.map(l => l.name).join(', ')}` })
     }
-    return { name: scenario.name, line: scenario.location.line, outline: scenario.examples.length > 0, layers, media: mediaOf(scenario.description, featurePath, scenario.location.line) }
+    const examples = scenario.examples.flatMap(table => table.tableBody.map(row =>
+      Object.fromEntries(row.cells.map((cell, i) => [table.tableHeader?.cells[i]?.value ?? '', cell.value]))))
+    return {
+      name: scenario.name, line: scenario.location.line, outline: scenario.examples.length > 0, examples,
+      tags: scenarioTags, layers, media: mediaOf(scenario.description, featurePath, scenario.location.line),
+    }
   })
 
   const paths = (await glob(config.features, { cwd: dir, ignore: ['**/node_modules/**'], absolute: true })).sort(byPath)
