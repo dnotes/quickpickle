@@ -91,8 +91,52 @@ appear in the GherkinSpec index.
       And a "Writing <n> posts" scenario outline
       Then the output should contain:
       ```md
-      - Writing <n> posts
-      - Writing <n> posts
+      - Writing `<n>` posts
+      - Writing `<n>` posts
 
       <!-- /GherkinSpec -->
+      ```
+
+  @cli
+  Rule: Converting Gherkin to Markdown
+
+    Scenario: Scenario Outline parameters show as code
+      Given a "Writing <n> posts" scenario outline
+      Then the output should contain:
+      ```md
+      - Writing `<n>` posts
+      ```
+
+    Scenario: HTML elements are escaped
+      Given a "Showing <b>bold</b> text" scenario
+      Then the output should contain:
+      ```md
+      - Showing \<b>bold\</b> text
+      ```
+
+    Scenario Outline: List delineators are escaped
+      Given a "<char> Reading a post" scenario
+      Then the output should contain:
+      ```md
+      - \<char> Reading a post
+      ```
+
+      Examples:
+        | char |
+        | - |
+        | * |
+        | + |
+
+    Scenario: Numbered lists are escaped
+      Given a "1. Reading a post" scenario
+      Then the output should contain:
+      ```md
+      - 1\. Reading a post
+      ```
+
+    Scenario: Thematic breaks are escaped
+      Given a "---" scenario
+      Then the output should contain:
+      ```md
+      - \---
       ```

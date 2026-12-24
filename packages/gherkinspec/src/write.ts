@@ -13,6 +13,22 @@ export const END_MARKER = '<!-- /GherkinSpec -->'
 const startPattern = /<!-- GherkinSpec\b[^>]*-->/
 const endPattern = /<!-- \/GherkinSpec\s*-->/
 
+/**
+ * A name as Markdown, so it shows as it was written. Outside its code spans, a `<` is escaped, so
+ * `<b>` isn't read as HTML, and so is a `]` in a link's text. A Scenario Outline's parameters show
+ * as code: `<n>`. A bullet's name is escaped if it starts like Markdown that would replace it: a list
+ * item, blockquote or heading (`- `, `1. `, `> `, `# `), a thematic break (`---`) or a code fence.
+ */
+export function markdownText(name:string, { outline = false, link = false, bullet = false } = {}) {
+  const outsideCode = (text:string, f:(part:string) => string) => text.split(/(`[^`]*`)/).map((part, i) => i % 2 ? part : f(part)).join('')
+  let text = outline ? outsideCode(name, part => part.replace(/<[^<>]+>/g, '`$&`')) : name
+  text = outsideCode(text, part => part.replace(link ? /[<\]]/g : /</g, '\\$&'))
+  if (bullet) text = text
+    .replace(/^(\d+)([.)])(?=\s|$)/, '$1\\$2')
+    .replace(/^([-+*>#])(?=\s|$)|^(?=([-*_])(?:\s*\2){2,}\s*$)|^(?=`{3}|~{3})/, '\\$1')
+  return text
+}
+
 /** A bullet of the index: a rule, or a scenario, or the scenarios of the same name condensed into it. */
 type Bullet = { name:string, media:SpecMedia[], children:Bullet[], alone?:boolean }
 
@@ -56,9 +72,11 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
       const local = link(path)
       uri = (local.startsWith('../') ? local : `./${local}`) + (uri.match(/[?#].*$/)?.[0] ?? '')
     }
-    if (type === 'image') return `![${text ?? name}](${uri})`
-    if (type === 'file') return `[${text ?? basename(uri.replace(/[?#].*$/, ''))}](${uri})`
-    return `[${text ?? uri.replace(/^([a-z][a-z0-9+.-]*:)?\/\//i, '').replace(/\/$/, '')}](${uri})`
+    // Text written in the description is Markdown already.
+    const label = (fallback:string) => text ?? markdownText(fallback, { link: true })
+    if (type === 'image') return `![${label(name)}](${uri})`
+    if (type === 'file') return `[${label(basename(uri.replace(/[?#].*$/, '')))}](${uri})`
+    return `[${label(uri.replace(/^([a-z][a-z0-9+.-]*:)?\/\//i, '').replace(/\/$/, ''))}](${uri})`
   }
 
   /**
@@ -70,11 +88,11 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   const bullet = (line:Bullet, level:number) => {
     const indent = level > 3 ? '  ' : ''
     // A description's images, files and links each on a line of their own, after the line's name.
-    blocks.push({ level, parts: [[`${indent}- ${line.name}`, ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`)]] })
+    blocks.push({ level, parts: [[`${indent}- ${markdownText(line.name, { outline: line.alone, bullet: true })}`, ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`)]] })
     for (const child of line.children) bullet(child, level + 1)
   }
   const feature = (level:number, f:SpecFeature, name:string) => {
-    const heading = `${'#'.repeat(level + 1)} [${name}](${link(f.path)})`
+    const heading = `${'#'.repeat(level + 1)} [${markdownText(name, { link: true })}](${link(f.path)})`
     blocks.push({ level, parts: [[heading], ...f.media.length ? [f.media.map((item, i, all) => media(item, name) + (i < all.length - 1 ? '<br>' : ''))] : []] })
     for (const line of featureBullets(f)) bullet(line, 3)
   }
@@ -85,7 +103,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
       'This Gherkin Spec addresses application functionality in the following layers',
       `of ${groups.map(g => `${g} (${LAYER_GROUPS[g]})`).join(' and ')}:`,
     ]
-    const layerLine = (l:SpecLayer) => `  * \`${l.name}\`${l.description ? `: ${l.description}` : ''}`
+    const layerLine = (l:SpecLayer) => `  * \`${l.name}\`${l.description ? `: ${markdownText(l.description)}` : ''}`
     const list = groups.flatMap(group => {
       const mine = layers.filter(l => l.group === group)
       return mine.length ? [`* ${group[0].toUpperCase()}${group.slice(1)}`, ...mine.map(layerLine)] : []
@@ -94,7 +112,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   }
   for (const subject of spec.subjects) {
     if (subject.feature) feature(1, subject.feature, subject.name)
-    else blocks.push({ level: 1, parts: [[`## ${subject.name}`]] })
+    else blocks.push({ level: 1, parts: [[`## ${markdownText(subject.name)}`]] })
     for (const facet of subject.facets) feature(2, facet, facet.facet)
   }
 
