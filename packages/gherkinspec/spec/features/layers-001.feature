@@ -37,7 +37,7 @@ QuickPickle runs each scenario once in each of its layers.
         | @api  | behavior |
         | @ui   | interaction |
 
-    @cli
+    @markdown
     Scenario: Layers are listed at the start of the index
       Then the output should contain:
         ```md

@@ -29,21 +29,22 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
   * `@api`: gherkinspec's functions, called in Node
 * Interaction
   * `@cli`: the gherkinspec command
+  * `@markdown`: the index, as it's written in Markdown
 
 ## [Subjects](features/subjects-001.feature)
 
 - Using a subject in a feature
-  - ...results in a level 2 heading
+  - ...results in a level 2 heading `@markdown`
 - Subjects should be unique
-  - ...or it is a "Duplicate subject" warning
+  - ...or it is a "Duplicate subject" warning `@cli`
 - Subjects should be declared
   - Undeclared subjects still parse
-  - ...with an "Undeclared subject" warning
+  - ...with an "Undeclared subject" warning `@cli`
 - Subjects are indexed in the configured order
-  - ...and output in that order
+  - ...and output in that order `@markdown`
 - Undeclared subjects are indexed at the end
 - Using arbitrary facets on subjects
-  - ...results in a level 3 heading
+  - ...results in a level 3 heading `@markdown`
   - Facets don't require declaration
   - Facets are ordered according to filename
   - Facets may be duplicate
@@ -53,82 +54,82 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
 - Declaring layers
   - ...in the config
   - Layers may be written with or without the @ symbol
-  - Layers are listed at the start of the index
+  - Layers are listed at the start of the index `@markdown`
 - Declaring layer groups - behavior or interaction
   - ...in the config
 - A layer with no group is invalid
-  - ...and the output shows the error
+  - ...and the output shows the error `@cli`
 - A layer with a non-existent group is invalid
-  - ...and the output shows the error
+  - ...and the output shows the error `@cli`
 - Layers must have different names
-  - ...or it is a "Duplicate layer" error
+  - ...or it is a "Duplicate layer" error `@cli`
 - If layers are configured, every scenario must have one
   - ...or it is a "Missing layer" error
-  - ...and it names the scenario
+  - ...and it names the scenario `@cli`
 - If layers are not configured, they are not required
 - A scenario inherits the layers of its rule, just like tags
   - A scenario has the layers of its rule
 
 ## [Features](features/features-001.feature)
 
-- Rules and scenarios become a two-level list
-- Adjacent scenarios with the same name are merged
-  - ...even into their rule
-  - ...ignoring case
-  - ...but not with other scenarios between them
+- Rules and scenarios become a two-level list `@markdown`
+- Adjacent scenarios with the same name are merged `@markdown`
+  - ...even into their rule `@markdown`
+  - ...ignoring case `@markdown`
+  - ...but not with other scenarios between them `@markdown`
 - A Scenario Outline may be merged
-  - ...if it has no parameters in the name
-  - ...or if it is tagged with `@spec:merge`
-  - Otherwise, Scenario Outlines are not merged
+  - ...if it has no parameters in the name `@markdown`
+  - ...or if it is tagged with `@spec:merge` `@markdown`
+  - Otherwise, Scenario Outlines are not merged `@markdown`
 - Converting Gherkin to Markdown
-  - Scenario Outline parameters show as code
-  - HTML elements are escaped
-  - List delineators are escaped
-  - Numbered lists are escaped
-  - Thematic breaks are escaped
+  - Scenario Outline parameters show as code `@markdown`
+  - HTML elements are escaped `@markdown`
+  - List delineators are escaped `@markdown`
+  - Numbered lists are escaped `@markdown`
+  - Thematic breaks are escaped `@markdown`
 
 ## [Descriptions](features/descriptions-001.feature)
 
 - Writing Gherkin descriptions
   - Descriptions can have any text
-  - ...which does not show in the index
+  - ...which does not show in the index `@markdown`
 - Using images
   - ...with a line break
-  - ...results in lines of their own
+  - ...results in lines of their own `@markdown`
 - Using files
-  - ...results in lines of their own
+  - ...results in lines of their own `@markdown`
 - Using links
-  - ...results in lines of their own
+  - ...results in lines of their own `@markdown`
 - Showing multiple images, files or links
   - Several can be named on the lines under them
 - Ordering the assets
   - Assets are stored in the order they were written
-  - ...and appear in that order in the spec
+  - ...and appear in that order in the spec `@markdown`
 - Using Markdown
   - Markdown can give them text
-  - ...which is used as it is
+  - ...which is used as it is `@markdown`
 - Writing relative paths
   - Paths are written relative to the feature file
-  - ...and rendered relative to the README in the index
+  - ...and rendered relative to the README in the index `@markdown`
 - Using a specific link protocol
-- Scenarios condensed in the index show all of their images and links
+- Scenarios condensed in the index show all of their images and links `@markdown`
 - Linked files must exist
   - Images must exist
   - Files must exist
-  - ...or it is a "Missing file" error
+  - ...or it is a "Missing file" error `@cli`
 
 ## [CLI](features/cli-001.feature)
 
-- The command finds the spec
-  - ...or is given its file or directory
-  - ...and must be given one when there are several
-- Errors fail the command
-  - ...and warnings do not
+- The command finds the spec `@cli`
+  - ...or is given its file or directory `@cli`
+  - ...and must be given one when there are several `@cli`
+- Errors fail the command `@cli`
+  - ...and warnings do not `@cli`
 
 ### [gherkinspec index](features/cli-001-index.feature)
 
 - The index is written into the spec's README
-  - ...by `gherkinspec index`
+  - ...by `gherkinspec index` `@cli`
   - ...which can be anywhere
 - The index is written between its markers
   - ...replacing any older index
@@ -138,32 +139,32 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
   - ...and the date changes only when the index does
 - Checking the index writes nothing
   - ...and passes when the index is up to date
-  - ...and says what to do
+  - ...and says what to do `@cli`
 - Setting spacing
-  - Spacing 0: none
-  - Spacing 1: subjects
-  - Spacing 2: subheadings
-  - Spacing 3: before rules
-  - Spacing 4: around rules
-  - Spacing 5: everywhere
+  - Spacing 0: none `@markdown`
+  - Spacing 1: subjects `@markdown`
+  - Spacing 2: subheadings `@markdown`
+  - Spacing 3: before rules `@markdown`
+  - Spacing 4: around rules `@markdown`
+  - Spacing 5: everywhere `@markdown`
 - Showing a spec's layers
-  - showLayers: none should hide the layer paragraph and hide the layer list
-  - showLayers: list should hide the layer paragraph and show the layer list
-  - showLayers: full should show the layer paragraph and show the layer list
+  - showLayers: none should hide the layer paragraph and hide the layer list `@markdown`
+  - showLayers: list should hide the layer paragraph and show the layer list `@markdown`
+  - showLayers: full should show the layer paragraph and show the layer list `@markdown`
 - Showing a scenario's layers
-  - showScenarioLayers: none shows no scenario layers
-  - showScenarioLayers: partial shows scenarios with only some of a group's layers
-  - showScenarioLayers: all shows all scenario layers
+  - showScenarioLayers: none shows no scenario layers `@markdown`
+  - showScenarioLayers: partial shows scenarios with only some of a group's layers `@markdown`
+  - showScenarioLayers: all shows all scenario layers `@markdown`
 - Highlighting layer groups
-  - interaction
-  - behavior
-  - italic
-  - bold
-  - bold italic
-  - blockquote
-  - custom prefix
-  - scenarios without the group are not highlighted
-  - scenarios with both groups are not highlighted
-  - Nothing is highlighted in a spec with only one group's layers
+  - interaction `@markdown`
+  - behavior `@markdown`
+  - italic `@markdown`
+  - bold `@markdown`
+  - bold italic `@markdown`
+  - blockquote `@markdown`
+  - custom prefix `@markdown`
+  - scenarios without the group are not highlighted `@markdown`
+  - scenarios with both groups are not highlighted `@markdown`
+  - Nothing is highlighted in a spec with only one group's layers `@markdown`
 
 <!-- /GherkinSpec -->

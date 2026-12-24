@@ -21,7 +21,7 @@ these arbitrary descriptions in the following ways:
         ```
       Then the spec should parse
 
-    @cli
+    @markdown
     Scenario Outline: ...which does not show in the index
       Given an "Example" <structure> with the following description text:
         ```
@@ -57,7 +57,7 @@ these arbitrary descriptions in the following ways:
       Then the "Example" scenario should have the following media:
         | image | example.png |
 
-    @cli
+    @markdown
     Scenario: ...results in lines of their own
       Given an "Example" scenario with the following description text:
         ```
@@ -80,7 +80,7 @@ these arbitrary descriptions in the following ways:
       Then the "Example" scenario should have the following media:
         | file | example.json |
 
-    @cli
+    @markdown
     Scenario: ...results in lines of their own
       Given an "Example" scenario with the following description text:
         ```
@@ -105,7 +105,7 @@ these arbitrary descriptions in the following ways:
       Then the "Example" scenario should have the following media:
         | link | //example.com |
 
-    @cli
+    @markdown
     Scenario: ...results in lines of their own
       Given an "Example" scenario with the following description text:
         ```
@@ -159,7 +159,7 @@ these arbitrary descriptions in the following ways:
         | file  | example.json  | Example output    |
         | image | example-2.png | Second screenshot |
 
-    @cli
+    @markdown
     Scenario: ...and appear in that order in the spec
       Given an "Example" scenario with the following description text:
         ```
@@ -193,7 +193,7 @@ these arbitrary descriptions in the following ways:
         | file  | example.json  | A snapshot |
         | link  | //example.com | the docs   |
 
-    @cli
+    @markdown
     Scenario: ...which is used as it is
       Given an "Example" scenario with the following description text:
         ```
@@ -217,7 +217,7 @@ these arbitrary descriptions in the following ways:
         ```
       Then the image "../images/example.png" should be the file "images/example.png"
 
-    @cli
+    @markdown
     Scenario: ...and rendered relative to the README in the index
       Given the file "images/example.png"
       And an "Example" feature in "features/Example.feature"
@@ -244,7 +244,7 @@ these arbitrary descriptions in the following ways:
 
   Rule: Scenarios condensed in the index show all of their images and links
 
-    @cli
+    @markdown
     Scenario: Scenarios condensed in the index show all of their images and links
       Given an "Example" scenario with the following description text:
         ```

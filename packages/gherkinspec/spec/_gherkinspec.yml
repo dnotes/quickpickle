@@ -9,6 +9,9 @@ layers:
   - name: cli
     group: interaction
     description: the gherkinspec command
+  - name: markdown
+    group: interaction
+    description: the index, as it's written in Markdown
 subjects:
   - subjects
   - layers

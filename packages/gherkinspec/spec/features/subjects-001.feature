@@ -26,9 +26,8 @@ characteristics (adjectives) that describe the subject.
       Then the following subjects should exist:
       | Accounts |
 
-    @cli
+    @markdown
     Scenario: ...results in a level 2 heading
-      When I run "gherkinspec index"
       Then the output should contain:
       ```md
       ## [Accounts](Accounts.feature)
@@ -96,7 +95,7 @@ characteristics (adjectives) that describe the subject.
       | Posts |
       | Accounts |
       
-    @cli
+    @markdown
     Scenario: ...and output in that order
       Then the output should contain:
       ```md
@@ -127,7 +126,7 @@ characteristics (adjectives) that describe the subject.
       | Accounts |
       | Accounts: Lifecycle |
 
-    @cli
+    @markdown
     Scenario: ...results in a level 3 heading
       Then the output should contain:
       ```md

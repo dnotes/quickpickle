@@ -151,7 +151,7 @@ spec's file say how the index is written.
 
   Rule: Setting spacing
 
-    @api
+    @markdown
     Scenario Outline: Spacing <int>: <spacing>
       Given the "markdown.spacing" config is "<int>"
       Then subjects are spaced <subjectSpacing>
@@ -170,7 +170,7 @@ spec's file say how the index is written.
 
   Rule: Showing a spec's layers
 
-    @api
+    @markdown
     Scenario Outline: showLayers: <setting> should <par> the layer paragraph and <list> the layer list
       Given an "@api" behavior layer
       And a "@ui" interaction layer
@@ -189,7 +189,7 @@ spec's file say how the index is written.
     By default, scenarios with some but not all of a group's layers
     will show which of that group's layers they are in.
 
-    @api
+    @markdown
     Scenario Outline: showScenarioLayers: <setting> shows <description>
       Given an "@api" behavior layer
       And a "@desktop" interaction layer
@@ -212,7 +212,7 @@ spec's file say how the index is written.
     or "__" for bold, "***" for both, ">" for a blockquote, or any other text to
     write before the name.
 
-    @api
+    @markdown
     Scenario Outline: <description>
       Given an "@api" behavior layer
       And a "@ui" interaction layer
@@ -229,10 +229,10 @@ spec's file say how the index is written.
       | interaction | ***   | @ui      | ***Example*** | bold italic  |
       | interaction | >     | @ui      | > Example     | blockquote   |
       | interaction | ↳     | @ui      | ↳ Example     | custom prefix  |
-      | interaction | **    | @ui      | Example       | scenarios without the group are not highlighted |
+      | interaction | **    | @api     | Example       | scenarios without the group are not highlighted |
       | interaction | **    | @api @ui | Example       | scenarios with both groups are not highlighted |
 
-    @api
+    @markdown
     Scenario: Nothing is highlighted in a spec with only one group's layers
       Given a "@ui" interaction layer
       And an "Example" @ui scenario

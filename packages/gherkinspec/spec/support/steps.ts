@@ -1,6 +1,6 @@
 // The steps of gherkinspec's own spec. Each scenario has a spec of its own, in a temporary directory.
-// @api steps call gherkinspec's functions; @cli steps run the built command (dist/bin.mjs), so
-// `pnpm build` first. Thens read the spec, or run `gherkinspec index`, if nothing has yet.
+// @api and @markdown steps call gherkinspec's functions; @cli steps run the built command
+// (dist/bin.mjs), so `pnpm build` first. Thens read the spec, or run `gherkinspec index`, if nothing has yet.
 import { Before, After, Given, When, Then, DataTable, defineParameterType, type QuickPickleWorld } from 'quickpickle'
 import { expect } from 'vitest'
 import yaml from 'js-yaml'
@@ -14,6 +14,8 @@ type SpecWorld = QuickPickleWorld & { data: {
   dir:string
   parsed?:{ config?:SpecConfig, subjects?:SpecSubject[], errors:SpecIssue[], warnings:SpecIssue[] }
   checked?:boolean
+  /** Whether the index has been written. */
+  written?:boolean
   /** The feature the last Given wrote, and whether it ends in a rule. */
   feature?:{ path:string, inRule:boolean }
   /** The spec's file, as the Givens have set it so far. */
@@ -50,6 +52,7 @@ function ran(world:SpecWorld, command = world.data.run ? '' : 'gherkinspec index
 async function index(world:SpecWorld, check:boolean) {
   if (world.info.tags.includes('@cli')) return ran(world, `gherkinspec index${check ? ' --check' : ''}`)
   const result = await writeIndex({ file: file(world, '_gherkinspec.yml'), check })
+  world.data.written ||= !check
   world.data.parsed = { ...result.spec, errors: result.errors }
   world.data.checked = !result.changed && !result.errors.length
 }
@@ -95,9 +98,10 @@ function layer(world:SpecWorld, name:string, group?:string) {
   config(world, 'layers', [...world.data.config?.layers ?? [], { name, ...group ? { group } : {} }])
 }
 
-/** The README, after writing the index if nothing has. */
+/** The README, after writing the index if it hasn't been: with the command in @cli. */
 async function readme(world:SpecWorld) {
-  if (!existsSync(file(world, 'README.md'))) await index(world, false)
+  if (world.info.tags.includes('@cli')) ran(world)
+  else if (!world.data.written) await index(world, false)
   return read(world, 'README.md')
 }
 
@@ -229,17 +233,14 @@ Then('the spec should have a(n) {string} error', async (world:SpecWorld, type:st
   expect((await parsed(world)).errors.map(i => i.type)).toContain(type)
 })
 
-Then('the output should contain:', (world:SpecWorld, text:string) => {
-  ran(world)
-  expect(read(world, 'README.md')).toContain(String(text))
+Then('the output should contain:', async (world:SpecWorld, text:string) => {
+  expect(await readme(world)).toContain(String(text))
 })
-Then('the output should not/NOT contain:', (world:SpecWorld, text:string) => {
-  ran(world)
-  expect(read(world, 'README.md')).not.toContain(String(text))
+Then('the output should not/NOT contain:', async (world:SpecWorld, text:string) => {
+  expect(await readme(world)).not.toContain(String(text))
 })
-Then('the output should not contain {string}', (world:SpecWorld, text:string) => {
-  ran(world)
-  expect(read(world, 'README.md')).not.toContain(text)
+Then('the output should not contain {string}', async (world:SpecWorld, text:string) => {
+  expect(await readme(world)).not.toContain(text)
 })
 Then('the README should contain:', (world:SpecWorld, text:string) => expect(read(world, 'README.md')).toContain(String(text)))
 Then('the README should start with:', (world:SpecWorld, text:string) => expect(read(world, 'README.md').startsWith(String(text))).toBe(true))
