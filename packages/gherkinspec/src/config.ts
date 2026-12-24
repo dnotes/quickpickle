@@ -42,6 +42,11 @@ export type MarkdownConfig = {
    */
   showLayers: 'full' | 'list' | 'none'
   /**
+   * The layers after a rule's or scenario's name: `partial` (the default) those of any group it's
+   * in only some of, `all` every one, or `none`.
+   */
+  showScenarioLayers: 'partial' | 'all' | 'none'
+  /**
    * Which lines have blank lines around them: 0 none; 1 subjects; 2 (the default) facets too;
    * 3 a blank line before rules too; 4 after them too; 5 everything.
    */
@@ -84,6 +89,8 @@ export function parseSpecConfig(text:string, file = '_gherkinspec.yml'):SpecConf
   if (typeof markdown !== 'object' || Array.isArray(markdown)) fail('Invalid config', 'Invalid config: markdown: should be a mapping, with showLayers: and spacing:')
   const showLayers = markdown.showLayers ?? 'list'
   if (!['full', 'list', 'none'].includes(showLayers)) fail('Invalid config', `Invalid config: markdown.showLayers "${showLayers}" is not one of: full, list, none`)
+  const showScenarioLayers = markdown.showScenarioLayers ?? 'partial'
+  if (!['partial', 'all', 'none'].includes(showScenarioLayers)) fail('Invalid config', `Invalid config: markdown.showScenarioLayers "${showScenarioLayers}" is not one of: partial, all, none`)
   const spacing = markdown.spacing ?? 2
   if (![0, 1, 2, 3, 4, 5].includes(spacing)) fail('Invalid config', `Invalid config: markdown.spacing "${spacing}" is not a number from 0 to 5`)
 
@@ -93,6 +100,6 @@ export function parseSpecConfig(text:string, file = '_gherkinspec.yml'):SpecConf
     features: Array.isArray(features) ? features : [features],
     layers,
     subjects,
-    markdown: { showLayers, spacing },
+    markdown: { showLayers, showScenarioLayers, spacing },
   }
 }

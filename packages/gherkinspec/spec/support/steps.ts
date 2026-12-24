@@ -286,6 +286,12 @@ Then('subjects are spaced {spacing}', (world:SpecWorld, spacing:string) => space
 Then('subheadings are spaced {spacing}', (world:SpecWorld, spacing:string) => spaced(world, 2, spacing))
 Then('level {int} listitems are spaced {spacing}', (world:SpecWorld, level:number, spacing:string) => spaced(world, level + 2, spacing))
 
+// Its bullet in the index, without the "- ": "Example `@mobile`".
+Then('the {string} scenario should show as {string}', async (world:SpecWorld, name:string, shown:string) => {
+  const bullet = (await readme(world)).split('\n').find(line => line.replace(/^\s*- /, '').startsWith(name))
+  expect(bullet?.replace(/^\s*- /, '')).toBe(shown)
+})
+
 defineParameterType({ name: 'showhide', regexp: /show|hide/ })
 Then('the README should {showhide} the layer paragraph', async (world:SpecWorld, show:string) => {
   expect((await readme(world)).includes('This Gherkin Spec addresses application functionality')).toBe(show === 'show')

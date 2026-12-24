@@ -168,7 +168,7 @@ spec's file say how the index is written.
       | around rules  |  4  | before and after | before and after  | before and after | tight            |
       | everywhere    |  5  | before and after | before and after  | before and after | before and after |
 
-  Rule: The markdown showLayers setting says how the layers are listed
+  Rule: Showing a spec's layers
 
     @api
     Scenario Outline: showLayers: <setting> should <par> the layer paragraph and <list> the layer list
@@ -184,3 +184,24 @@ spec's file say how the index is written.
       | list    | hide | show |
       | full    | show | show |
 
+  Rule: Showing a scenario's layers
+
+    By default, scenarios with some but not all of a group's layers
+    will show which of that group's layers they are in.
+
+    @api
+    Scenario Outline: showScenarioLayers: <setting> shows <description>
+      Given an "@api" behavior layer
+      And a "@desktop" interaction layer
+      And a "@mobile" interaction layer
+      And an "Example" <tags> scenario
+      When the "markdown.showScenarioLayers" config is "<setting>"
+      Then the "Example" scenario should show as "<shown>"
+
+    Examples:
+      | setting | tags                  | shown                    | description |
+      | none    | @api @mobile          | Example                  | no scenario layers |
+      | partial | @api @mobile          | Example `@mobile`        | scenarios with only some of a group's layers |
+      | partial | @api @desktop @mobile | Example                  | scenarios with only some of a group's layers |
+      | partial | @mobile               | Example `@mobile`        | scenarios with only some of a group's layers |
+      | all     | @api @mobile          | Example `@api` `@mobile` | all scenario layers |

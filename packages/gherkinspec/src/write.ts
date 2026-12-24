@@ -33,7 +33,7 @@ export function markdownText(name:string, { outline = false, link = false, bulle
  * A bullet of the index: a rule, or a scenario, or the scenarios of the same name condensed into it.
  * An Outline's line keeps its parameters: "Writing <n> posts".
  */
-type Bullet = { name:string, media:SpecMedia[], children:Bullet[], outline?:boolean }
+type Bullet = { name:string, layers:string[], media:SpecMedia[], children:Bullet[], outline?:boolean }
 
 /** A spec's index, in Markdown, with its links from `readme`, the absolute path of its README. */
 export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.readme)) {
@@ -41,7 +41,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
 
   /**
    * A scenario named like the bullet just above it (ignoring case) is condensed into it: the one
-   * before it, or for a rule's first scenario, the rule's. It adds its images, files and links.
+   * before it, or for a rule's first scenario, the rule's. It adds its layers, images, files and links.
    * A scenario with no name is condensed into the bullet above it, whatever that's named. A Scenario
    * Outline with parameters in its name, like "Writing <n> posts", is a line for each of its
    * examples, with their values in its name, unless it's tagged @spec:merge.
@@ -57,7 +57,8 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
       for (const name of names) {
         const above = out.length ? out[out.length - 1] : rule
         let bullet = above && (!name || above.name.toLowerCase() === name.toLowerCase()) ? above : undefined
-        if (!bullet) out.push(bullet = { name, media: [], children: [], outline: merged })
+        if (!bullet) out.push(bullet = { name, layers: [], media: [], children: [], outline: merged })
+        for (const layer of scenario.layers) if (!bullet.layers.includes(layer)) bullet.layers.push(layer)
         for (const item of scenario.media) if (!bullet.media.some(m => m.type === item.type && m.uri === item.uri)) bullet.media.push(item)
       }
     }
@@ -66,7 +67,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   const featureBullets = (f:SpecFeature) => [
     ...bullets(f.scenarios),
     ...f.rules.map(rule => {
-      const bullet:Bullet = { name: rule.name, media: [...rule.media], children: [] }
+      const bullet:Bullet = { name: rule.name, layers: [], media: [...rule.media], children: [] }
       bullet.children = bullets(rule.scenarios, bullet)
       return bullet
     }),
@@ -90,6 +91,17 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   }
 
   /**
+   * A rule's or scenario's layers, after its name: with `partial`, those of any group it's in only
+   * some of. In the spec's order.
+   */
+  const scenarioLayers = (line:Bullet) => layers.map(l => l.name).filter(name => {
+    if (!line.layers.includes(name) || markdown.showScenarioLayers === 'none') return false
+    if (markdown.showScenarioLayers === 'all') return true
+    const group = layers.filter(l => l.group === layers.find(l => l.name === name)!.group)
+    return group.some(l => !line.layers.includes(l.name))
+  }).map(name => ` \`${name}\``).join('')
+
+  /**
    * The index's blocks, each at its level: 1 a subject, 2 a facet, 3 a rule or a scenario not in a
    * rule, 4 a scenario in a rule. A block's parts, like a heading and its feature's images, are
    * apart like blocks after it.
@@ -98,7 +110,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   const bullet = (line:Bullet, level:number) => {
     const indent = level > 3 ? '  ' : ''
     // A description's images, files and links each on a line of their own, after the line's name.
-    blocks.push({ level, parts: [[`${indent}- ${markdownText(line.name, { outline: line.outline, bullet: true })}`, ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`)]] })
+    blocks.push({ level, parts: [[`${indent}- ${markdownText(line.name, { outline: line.outline, bullet: true })}${scenarioLayers(line)}`, ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`)]] })
     for (const child of line.children) bullet(child, level + 1)
   }
   const feature = (level:number, f:SpecFeature, name:string) => {

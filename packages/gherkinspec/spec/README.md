@@ -125,7 +125,7 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
 - Errors fail the command
   - ...and warnings do not
 
-### [gherkinspec index](features/cli-index-001.feature)
+### [gherkinspec index](features/cli-001-index.feature)
 
 - The index is written into the spec's README
   - ...by `gherkinspec index`
@@ -146,9 +146,13 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
   - Spacing 3: before rules
   - Spacing 4: around rules
   - Spacing 5: everywhere
-- The markdown showLayers setting says how the layers are listed
+- Showing a spec's layers
   - showLayers: none should hide the layer paragraph and hide the layer list
   - showLayers: list should hide the layer paragraph and show the layer list
   - showLayers: full should show the layer paragraph and show the layer list
+- Showing a scenario's layers
+  - showScenarioLayers: none shows no scenario layers
+  - showScenarioLayers: partial shows scenarios with only some of a group's layers
+  - showScenarioLayers: all shows all scenario layers
 
 <!-- /GherkinSpec -->
