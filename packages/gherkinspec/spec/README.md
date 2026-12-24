@@ -154,5 +154,16 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
   - showScenarioLayers: none shows no scenario layers
   - showScenarioLayers: partial shows scenarios with only some of a group's layers
   - showScenarioLayers: all shows all scenario layers
+- Highlighting layer groups
+  - interaction
+  - behavior
+  - italic
+  - bold
+  - bold italic
+  - blockquote
+  - custom prefix
+  - scenarios without the group are not highlighted
+  - scenarios with both groups are not highlighted
+  - Nothing is highlighted in a spec with only one group's layers
 
 <!-- /GherkinSpec -->

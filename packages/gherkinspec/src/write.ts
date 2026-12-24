@@ -18,11 +18,13 @@ const endPattern = /<!-- \/GherkinSpec\s*-->/
  * `<b>` isn't read as HTML, and so is a `]` in a link's text. A Scenario Outline's parameters show
  * as code: `<n>`. A bullet's name is escaped if it starts like Markdown that would replace it: a list
  * item, blockquote or heading (`- `, `1. `, `> `, `# `), a thematic break (`---`) or a code fence.
+ * `escape` is more characters to escape: the `*` of a name in `*…*`.
  */
-export function markdownText(name:string, { outline = false, link = false, bullet = false } = {}) {
+export function markdownText(name:string, { outline = false, link = false, bullet = false, escape = '' } = {}) {
   const outsideCode = (text:string, f:(part:string) => string) => text.split(/(`[^`]*`)/).map((part, i) => i % 2 ? part : f(part)).join('')
   let text = outline ? outsideCode(name, part => part.replace(/<[^<>]+>/g, '`$&`')) : name
-  text = outsideCode(text, part => part.replace(link ? /[<\]]/g : /</g, '\\$&'))
+  const special = new Set(['<', ...link ? [']'] : [], ...escape])
+  text = outsideCode(text, part => [...part].map(c => special.has(c) ? `\\${c}` : c).join(''))
   if (bullet) text = text
     .replace(/^(\d+)([.)])(?=\s|$)/, '$1\\$2')
     .replace(/^([-+*>#])(?=\s|$)|^(?=([-*_])(?:\s*\2){2,}\s*$)|^(?=`{3}|~{3})/, '\\$1')
@@ -102,6 +104,22 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   }).map(name => ` \`${name}\``).join('')
 
   /**
+   * A rule's or scenario's name, highlighted if it and everything in it are in only one group's
+   * layers, and the spec has another group's: `_Example_`, `> Example`, `↳ Example`.
+   */
+  const allLayers = (line:Bullet):string[] => [...line.layers, ...line.children.flatMap(allLayers)]
+  const groupOf = (layer:string) => layers.find(l => l.name === layer)!.group
+  const bulletName = (line:Bullet) => {
+    const mine = allLayers(line)
+    const group = mine.length && mine.every(l => groupOf(l) === groupOf(mine[0])) ? groupOf(mine[0]) : undefined
+    const style = group && layers.some(l => l.group !== group) ? markdown.highlight[group] : undefined
+    const text = (prefix = '', escape = '') => markdownText(prefix + line.name, { outline: line.outline, bullet: true, escape })
+    if (!style) return text()
+    if (['*', '_', '**', '__', '***'].includes(style)) return style + text('', style[0]) + style
+    return style === '>' ? `> ${text()}` : text(`${style} `)
+  }
+
+  /**
    * The index's blocks, each at its level: 1 a subject, 2 a facet, 3 a rule or a scenario not in a
    * rule, 4 a scenario in a rule. A block's parts, like a heading and its feature's images, are
    * apart like blocks after it.
@@ -110,7 +128,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   const bullet = (line:Bullet, level:number) => {
     const indent = level > 3 ? '  ' : ''
     // A description's images, files and links each on a line of their own, after the line's name.
-    blocks.push({ level, parts: [[`${indent}- ${markdownText(line.name, { outline: line.outline, bullet: true })}${scenarioLayers(line)}`, ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`)]] })
+    blocks.push({ level, parts: [[`${indent}- ${bulletName(line)}${scenarioLayers(line)}`, ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`)]] })
     for (const child of line.children) bullet(child, level + 1)
   }
   const feature = (level:number, f:SpecFeature, name:string) => {

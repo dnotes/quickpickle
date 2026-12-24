@@ -47,6 +47,12 @@ export type MarkdownConfig = {
    */
   showScenarioLayers: 'partial' | 'all' | 'none'
   /**
+   * How the rules and scenarios in only one group's layers are highlighted, by group: `*` or `_`
+   * italic, `**` or `__` bold, `***` both, `>` a blockquote, or any other text before the name.
+   * Nothing is highlighted by default, or in a spec with only one group's layers.
+   */
+  highlight: Partial<Record<LayerGroup, string>>
+  /**
    * Which lines have blank lines around them: 0 none; 1 subjects; 2 (the default) facets too;
    * 3 a blank line before rules too; 4 after them too; 5 everything.
    */
@@ -91,6 +97,12 @@ export function parseSpecConfig(text:string, file = '_gherkinspec.yml'):SpecConf
   if (!['full', 'list', 'none'].includes(showLayers)) fail('Invalid config', `Invalid config: markdown.showLayers "${showLayers}" is not one of: full, list, none`)
   const showScenarioLayers = markdown.showScenarioLayers ?? 'partial'
   if (!['partial', 'all', 'none'].includes(showScenarioLayers)) fail('Invalid config', `Invalid config: markdown.showScenarioLayers "${showScenarioLayers}" is not one of: partial, all, none`)
+  const highlight = markdown.highlight ?? {}
+  if (typeof highlight !== 'object' || Array.isArray(highlight)) fail('Invalid config', `Invalid config: markdown.highlight: should be a mapping, with ${groups}`)
+  for (const [group, style] of Object.entries(highlight)) {
+    if (!(group in LAYER_GROUPS)) fail('Invalid config', `Invalid config: markdown.highlight.${group}: "${group}" is not one of: ${groups}`)
+    if (typeof style !== 'string' || !style) fail('Invalid config', `Invalid config: markdown.highlight.${group} should be text, like "_" (quote * and > in YAML)`)
+  }
   const spacing = markdown.spacing ?? 2
   if (![0, 1, 2, 3, 4, 5].includes(spacing)) fail('Invalid config', `Invalid config: markdown.spacing "${spacing}" is not a number from 0 to 5`)
 
@@ -100,6 +112,6 @@ export function parseSpecConfig(text:string, file = '_gherkinspec.yml'):SpecConf
     features: Array.isArray(features) ? features : [features],
     layers,
     subjects,
-    markdown: { showLayers, showScenarioLayers, spacing },
+    markdown: { showLayers, showScenarioLayers, highlight, spacing },
   }
 }

@@ -288,7 +288,7 @@ Then('level {int} listitems are spaced {spacing}', (world:SpecWorld, level:numbe
 
 // Its bullet in the index, without the "- ": "Example `@mobile`".
 Then('the {string} scenario should show as {string}', async (world:SpecWorld, name:string, shown:string) => {
-  const bullet = (await readme(world)).split('\n').find(line => line.replace(/^\s*- /, '').startsWith(name))
+  const bullet = (await readme(world)).split('\n').find(line => /^\s*- /.test(line) && line.includes(name))
   expect(bullet?.replace(/^\s*- /, '')).toBe(shown)
 })
 

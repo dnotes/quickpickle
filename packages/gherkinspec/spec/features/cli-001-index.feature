@@ -205,3 +205,36 @@ spec's file say how the index is written.
       | partial | @api @desktop @mobile | Example                  | scenarios with only some of a group's layers |
       | partial | @mobile               | Example `@mobile`        | scenarios with only some of a group's layers |
       | all     | @api @mobile          | Example `@api` `@mobile` | all scenario layers |
+
+  Rule: Highlighting layer groups
+
+    Nothing is highlighted by default. A style is "*" or "_" for italic, "**"
+    or "__" for bold, "***" for both, ">" for a blockquote, or any other text to
+    write before the name.
+
+    @api
+    Scenario Outline: <description>
+      Given an "@api" behavior layer
+      And a "@ui" interaction layer
+      And an "Example" <tags> scenario
+      When the "markdown.highlight.<group>" config is "'<style>'"
+      Then the "Example" scenario should show as "<shown>"
+
+    Examples:
+      | group       | style | tags     | shown         | description  |
+      | interaction | _     | @ui      | _Example_     | interaction  |
+      | behavior    | __    | @api     | __Example__   | behavior     |
+      | interaction | *     | @ui      | *Example*     | italic       |
+      | interaction | **    | @ui      | **Example**   | bold         |
+      | interaction | ***   | @ui      | ***Example*** | bold italic  |
+      | interaction | >     | @ui      | > Example     | blockquote   |
+      | interaction | ↳     | @ui      | ↳ Example     | custom prefix  |
+      | interaction | **    | @ui      | Example       | scenarios without the group are not highlighted |
+      | interaction | **    | @api @ui | Example       | scenarios with both groups are not highlighted |
+
+    @api
+    Scenario: Nothing is highlighted in a spec with only one group's layers
+      Given a "@ui" interaction layer
+      And an "Example" @ui scenario
+      When the "markdown.highlight.interaction" config is "_"
+      Then the "Example" scenario should show as "Example"
