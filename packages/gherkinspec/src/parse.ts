@@ -22,6 +22,15 @@ export type SpecMedia = {
   path?:string
 }
 
+/**
+ * A description, as it was written, without its indentation: its lines of text, and in their places,
+ * its images, files and links, a list for each `Image:` line or `Images:` with lines under it.
+ */
+export type SpecDescription = (string | SpecMedia[])[]
+
+/** Whether a description has text, not only images, files and links. */
+export const hasText = (description:SpecDescription) => description.some(part => typeof part === 'string' && part.trim())
+
 /** A scenario, or a Scenario Outline. */
 export type SpecScenario = {
   name:string
@@ -31,16 +40,21 @@ export type SpecScenario = {
   outline:boolean
   /** An Outline's examples, from all its Examples tables: `{ n: '1' }`. */
   examples:Record<string, string>[]
+  /** An Outline's Examples tables, each with its description and its examples. */
+  examplesTables:{ description:SpecDescription, examples:Record<string, string>[] }[]
+  description:SpecDescription
   /** Its tags, and those of its rule, its feature, and an Outline's Examples. */
   tags:string[]
   /** Its layers, as tags: `@api`. Tagged on it, its rule, its feature, or an Outline's Examples. */
   layers:string[]
+  /** The images, files and links in its description, and its Examples tables'. */
   media:SpecMedia[]
 }
 
 export type SpecRule = {
   name:string
   line:number
+  description:SpecDescription
   media:SpecMedia[]
   scenarios:SpecScenario[]
 }
@@ -51,6 +65,7 @@ export type SpecFeature = {
   /** Its file's absolute path. */
   path:string
   feature:Feature
+  description:SpecDescription
   media:SpecMedia[]
   /** Its scenarios outside of rules. */
   scenarios:SpecScenario[]
@@ -84,30 +99,37 @@ export type Spec = {
 const byPath = new Intl.Collator('en', { numeric: true, caseFirst: 'upper' }).compare
 
 /**
- * The images and links in a description: lines like `Image: shot.png` or `Links: [ADR 29](adr.md)`,
- * or a line like `Images:` with one on each of the more indented lines under it. Each is a path or
- * URL, or a Markdown image or link.
+ * A description, with its images, files and links: lines like `Image: shot.png` or
+ * `Links: [ADR 29](adr.md)`, or a line like `Images:` with one on each of the more indented lines
+ * under it. Each is a path or URL, or a Markdown image or link.
  */
-export function descriptionMedia(description:string) {
-  const items:SpecMedia[] = []
-  const lines = description.split('\n')
+export function parseDescription(description:string):SpecDescription {
+  const lines = description.replace(/^\s*\n|\s+$/g, '').split('\n')
+  const indent = Math.min(...lines.filter(line => line.trim()).map(line => line.search(/\S/)))
+  const parts:SpecDescription = []
   for (let i = 0; i < lines.length; i++) {
     const match = lines[i].match(/^(\s*)(images?|files?|links?):\s*(.*)$/i)
-    if (!match) continue
+    if (!match) {
+      parts.push(lines[i].slice(indent).trimEnd())
+      continue
+    }
     const type = match[2].toLowerCase().replace(/s$/, '') as SpecMedia['type']
     const values = match[3].trim() ? [match[3].trim()] : []
     while (i + 1 < lines.length && lines[i + 1].trim() && lines[i + 1].search(/\S/) > match[1].length) {
       values.push(lines[++i].trim())
     }
-    for (const value of values) {
+    parts.push(values.map(value => {
       const markdown = value.match(/^!?\[([^\]]*)\]\((.+)\)$/)
       let uri = markdown ? markdown[2].trim() : value
       if (type === 'link' && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(uri)) uri = `//${uri}`
-      items.push(markdown ? { type, text: markdown[1], uri } : { type, uri })
-    }
+      return markdown ? { type, text: markdown[1], uri } : { type, uri }
+    }))
   }
-  return items
+  return description.trim() ? parts : []
 }
+
+/** The images, files and links in a description, in order. */
+export const descriptionMedia = (description:string) => parseDescription(description).filter(part => typeof part !== 'string').flat()
 
 /** Reads a spec from its _gherkinspec.yml. Throws a SpecConfigError if that file is wrong. */
 export async function parseSpec(file:string):Promise<Spec> {
@@ -117,14 +139,17 @@ export async function parseSpec(file:string):Promise<Spec> {
   const warnings:SpecIssue[] = []
   const where = (path:string, line?:number) => relative(dir, path).split(sep).join('/') + (line ? `:${line}` : '')
 
-  /** A description's images and links, with their files found. */
-  const mediaOf = (description:string, featurePath:string, line:number) => descriptionMedia(description).map(item => {
+  /** A description, with its images' and files' paths found. */
+  const describe = (description:string, featurePath:string, line:number) => parseDescription(description)
+    .map(part => typeof part === 'string' ? part : part.map(item => withPath(item, featurePath, line)))
+  const mediaOf = (description:SpecDescription) => description.filter(part => typeof part !== 'string').flat()
+  const withPath = (item:SpecMedia, featurePath:string, line:number) => {
     // Links, URLs and places within the page aren't files.
     if (item.type === 'link' || /^([a-z][a-z0-9+.-]*:|#|\/)/i.test(item.uri)) return item
     const path = resolve(dirname(featurePath), item.uri.replace(/[?#].*$/, ''))
     if (!existsSync(path)) errors.push({ type: 'Missing file', message: `${where(featurePath, line)}: Missing file: ${item.uri}` })
     return { ...item, path }
-  })
+  }
 
   const scenariosOf = (scenarios:Scenario[], tags:string[], featurePath:string):SpecScenario[] => scenarios.map(scenario => {
     const scenarioTags = [...tags, ...scenario.tags.map(t => t.name), ...scenario.examples.flatMap(e => e.tags.map(t => t.name))]
@@ -132,11 +157,15 @@ export async function parseSpec(file:string):Promise<Spec> {
     if (config.layers.length && !layers.length) {
       errors.push({ type: 'Missing layer', message: `${where(featurePath, scenario.location.line)}: Missing layer in Scenario "${scenario.name}": tag it with one of ${config.layers.map(l => l.name).join(', ')}` })
     }
-    const examples = scenario.examples.flatMap(table => table.tableBody.map(row =>
-      Object.fromEntries(row.cells.map((cell, i) => [table.tableHeader?.cells[i]?.value ?? '', cell.value]))))
+    const examplesTables = scenario.examples.map(table => ({
+      description: describe(table.description, featurePath, table.location.line),
+      examples: table.tableBody.map(row => Object.fromEntries(row.cells.map((cell, i) => [table.tableHeader?.cells[i]?.value ?? '', cell.value]))),
+    }))
+    const description = describe(scenario.description, featurePath, scenario.location.line)
     return {
-      name: scenario.name, line: scenario.location.line, outline: scenario.examples.length > 0, examples,
-      tags: scenarioTags, layers, media: mediaOf(scenario.description, featurePath, scenario.location.line),
+      name: scenario.name, line: scenario.location.line, outline: scenario.examples.length > 0,
+      examples: examplesTables.flatMap(t => t.examples), examplesTables, tags: scenarioTags, layers,
+      description, media: [...mediaOf(description), ...examplesTables.flatMap(t => mediaOf(t.description))],
     }
   })
 
@@ -156,18 +185,24 @@ export async function parseSpec(file:string):Promise<Spec> {
     if (!feature) continue
 
     const [name, ...facet] = feature.name.split(':')
+    const description = describe(feature.description, path, feature.location.line)
     const specFeature:SpecFeature = {
       facet: facet.join(':').trim(),
       path,
       feature,
-      media: mediaOf(feature.description, path, feature.location.line),
+      description,
+      media: mediaOf(description),
       scenarios: scenariosOf(feature.children.filter(c => c.scenario).map(c => c.scenario!), feature.tags.map(t => t.name), path),
-      rules: feature.children.filter(c => c.rule).map(({ rule }) => ({
-        name: rule!.name,
-        line: rule!.location.line,
-        media: mediaOf(rule!.description, path, rule!.location.line),
-        scenarios: scenariosOf(rule!.children.filter(c => c.scenario).map(c => c.scenario!), [...feature!.tags, ...rule!.tags].map(t => t.name), path),
-      })),
+      rules: feature.children.filter(c => c.rule).map(({ rule }) => {
+        const description = describe(rule!.description, path, rule!.location.line)
+        return {
+          name: rule!.name,
+          line: rule!.location.line,
+          description,
+          media: mediaOf(description),
+          scenarios: scenariosOf(rule!.children.filter(c => c.scenario).map(c => c.scenario!), [...feature!.tags, ...rule!.tags].map(t => t.name), path),
+        }
+      }),
     }
     const same = (s:SpecSubject) => s.name.toLowerCase() === name.trim().toLowerCase()
     let subject = subjects.find(same)

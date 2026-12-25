@@ -4,11 +4,6 @@ In Gherkin, any feature, rule, scenario or example may have arbitrary
 descriptive text after the declaration line. A GherkinSpec extends
 these arbitrary descriptions in the following ways:
 
-  Background:
-    Given the file "example.png"
-    And the file "example-2.png"
-    And the file "example.json"
-
   Rule: Writing Gherkin descriptions
 
     @api
@@ -21,270 +16,90 @@ these arbitrary descriptions in the following ways:
         ```
       Then the spec should parse
 
+  Rule: Choosing which descriptions show
+
+    Background:
+      Given the following feature:
+        ```gherkin
+        Feature: Example
+          Description for Subjects
+        ```
+      And the following feature in "Example-Facet.feature":
+        ```gherkin
+        Feature: Example: Facet
+          Description for Facets / Subheadings
+
+          Scenario: Example top-level scenario
+            Description for top-level Scenarios and Examples
+
+          Rule: Example rule
+            Description for Rules
+
+            Scenario: Example scenario
+              Description for all Scenarios and Examples
+
+            Scenario Outline: Example Outline <n>
+              Description for all Scenario Outlines
+
+              Examples:
+                Description for Example tables
+
+                | n |
+                | 1 |
+                | 2 |
+        ```
+
     @markdown
-    Scenario Outline: ...which does not show in the index
-      Given an "Example" <structure> with the following description text:
-        ```
-        Arbitrary description text.
-        ```
-      Then the output should not contain "Arbitrary description text."
+    Scenario: Descriptions 0: none
+      Given the "markdown.descriptions" config is "0"
+      Then the README should hide "Description for"
+
+    @markdown
+    Scenario Outline: Descriptions <level>: <shown>
+      Given the "markdown.descriptions" config is "<level>"
+      Then the README should <level1> "Description for Subjects"
+      And the README should <level2> "Description for Facets / Subheadings"
+      And the README should <level3> "Description for Rules"
+      And the README should <level4> "Description for top-level Scenarios and Examples"
+      And the README should <level5> "Description for all Scenarios and Examples"
+      And the README should show "Description for <shown>"
 
       Examples:
-        | structure |
-        | feature   |
-        | rule      |
-        | scenario  |
-        | example   |
-
-  Rule: Using images
-
-    @api
-    Scenario: Using images
-      Given an "Example" scenario with the following description text:
-        ```
-        Image: example.png
-        ```
-      Then the "Example" scenario should have the following media:
-        | image | example.png |
-
-    @api
-    Scenario: ...with a line break
-      Given an "Example" scenario with the following description text:
-        ```
-        Image:
-          example.png
-        ```
-      Then the "Example" scenario should have the following media:
-        | image | example.png |
+        | level | shown                             | level1 | level2 | level3 | level4 | level5 |
+        | 1     | Subjects                          | show   | hide   | hide   | hide   | hide   |
+        | 2     | Facets / Subheadings              | show   | show   | hide   | hide   | hide   |
+        | 3     | Rules                             | show   | show   | show   | hide   | hide   |
+        | 4     | top-level Scenarios and Examples  | show   | show   | show   | show   | hide   |
+        | 5     | all Scenarios and Examples        | show   | show   | show   | show   | show   |
+        | 5     | all Scenario Outlines             | show   | show   | show   | show   | show   |
+        | 5     | Example tables                    | show   | show   | show   | show   | show   |
 
     @markdown
-    Scenario: ...results in lines of their own
-      Given an "Example" scenario with the following description text:
-        ```
-        Image: example.png
-        ```
+    Scenario: A feature's description is written under its heading
       Then the output should contain:
         ```md
-        - Example
-          <br>![Example](./example.png)
-        ```
+        ## [Example](Example.feature)
 
-  Rule: Using files
+        Description for Subjects
 
-    @api
-    Scenario: Using files
-      Given an "Example" scenario with the following description text:
         ```
-        File: example.json
-        ```
-      Then the "Example" scenario should have the following media:
-        | file | example.json |
 
     @markdown
-    Scenario: ...results in lines of their own
-      Given an "Example" scenario with the following description text:
-        ```
-        File: example.json
-        ```
+    Scenario: ...and a rule's or scenario's in its list item
+      Given the "markdown.descriptions" config is "5"
       Then the output should contain:
         ```md
-        - Example
-          <br>[example.json](./example.json)
-        ```
+        - Example rule
 
-  Rule: Using links
+          Description for Rules
 
-    A link is always a URL, not a file.
+          - Example scenario
 
-    @api
-    Scenario: Using links
-      Given an "Example" scenario with the following description text:
+            Description for all Scenarios and Examples
+
         ```
-        Link: example.com
-        ```
-      Then the "Example" scenario should have the following media:
-        | link | //example.com |
 
     @markdown
-    Scenario: ...results in lines of their own
-      Given an "Example" scenario with the following description text:
-        ```
-        Link: example.com
-        ```
-      Then the output should contain:
-        ```md
-        - Example
-          <br>[example.com](//example.com)
-        ```
-
-  Rule: Showing multiple images, files or links
-
-    Each is on a line of its own, indented under "Images:", "Files:" or "Links:".
-
-    @api
-    Scenario: Several can be named on the lines under them
-      Given an "Example" scenario with the following description text:
-        ```
-        Images:
-          example-2.png
-          example.png
-        Files:
-          example.json
-        Links:
-          example.com
-          example.org
-        ```
-      Then the "Example" scenario should have the following media:
-        | image | example-2.png |
-        | image | example.png   |
-        | file  | example.json  |
-        | link  | //example.com |
-        | link  | //example.org |
-
-  Rule: Ordering the assets
-
-    @api
-    Scenario: Assets are stored in the order they were written
-      Given an "Example" scenario with the following description text:
-        ```
-        Link: [Example link](example.com)
-        Image: ![First screenshot](example.png)
-        File: [Example output](example.json)
-        Image: ![Second screenshot](example-2.png)
-        ```
-      Then the "Example" scenario should have the following media:
-        | type  | uri           | text              |
-        | link  | //example.com | Example link      |
-        | image | example.png   | First screenshot  |
-        | file  | example.json  | Example output    |
-        | image | example-2.png | Second screenshot |
-
-    @markdown
-    Scenario: ...and appear in that order in the spec
-      Given an "Example" scenario with the following description text:
-        ```
-        Link: [Example link](example.com)
-        Image: ![First screenshot](example.png)
-        File: [Example output](example.json)
-        Image: ![Second screenshot](example-2.png)
-        ```
-      Then the output should contain:
-        ```md
-        - Example
-          <br>[Example link](//example.com)
-          <br>![First screenshot](./example.png)
-          <br>[Example output](./example.json)
-          <br>![Second screenshot](./example-2.png)
-        ```
-
-  Rule: Using Markdown
-
-    @api
-    Scenario: Markdown can give them text
-      Given an "Example" scenario with the following description text:
-        ```
-        Image: ![An example](example.png)
-        File:  [A snapshot](example.json)
-        Link:  [the docs](example.com)
-        ```
-      Then the "Example" scenario should have the following media:
-        | type  | uri           | text       |
-        | image | example.png   | An example |
-        | file  | example.json  | A snapshot |
-        | link  | //example.com | the docs   |
-
-    @markdown
-    Scenario: ...which is used as it is
-      Given an "Example" scenario with the following description text:
-        ```
-        Image: ![An example](example.png)
-        ```
-      Then the output should contain:
-        ```md
-        - Example
-          <br>![An example](./example.png)
-        ```
-
-  Rule: Writing relative paths
-
-    @api
-    Scenario: Paths are written relative to the feature file
-      Given the file "images/example.png"
-      And an "Example" feature in "features/Example.feature"
-      And an "Example" scenario with the following description text:
-        ```
-        Image: ../images/example.png
-        ```
-      Then the image "../images/example.png" should be the file "images/example.png"
-
-    @markdown
-    Scenario: ...and rendered relative to the README in the index
-      Given the file "images/example.png"
-      And an "Example" feature in "features/Example.feature"
-      And an "Example" scenario with the following description text:
-        ```
-        Image: ../images/example.png
-        ```
-      Then the output should contain:
-        ```md
-        - Example
-          <br>![Example](./images/example.png)
-        ```
-
-  Rule: Using a specific link protocol
-
-    @api
-    Scenario: Using a specific link protocol
-      Given an "Example" scenario with the following description text:
-        ```
-        Link: http://example.com
-        ```
-      Then the "Example" scenario should have the following media:
-        | link | http://example.com |
-
-  Rule: Scenarios condensed in the index show all of their images and links
-
-    @markdown
-    Scenario: Scenarios condensed in the index show all of their images and links
-      Given an "Example" scenario with the following description text:
-        ```
-        Image: example-2.png
-        ```
-      And an "Example" scenario with the following description text:
-        ```
-        Image: example.png
-        ```
-      Then the output should contain:
-        ```md
-        - Example
-          <br>![Example](./example-2.png)
-          <br>![Example](./example.png)
-        ```
-
-  Rule: Linked files must exist
-
-    @api
-    Scenario Outline: <filetype> must exist
-      Given an "Example" scenario with the following description text:
-        ```
-        <filetype>: missing.png
-        ```
-      Then the spec should have a "Missing file" error
-
-      Examples:
-        | filetype |
-        | Images   |
-        | Files    |
-
-    @cli
-    Scenario Outline: ...or it is a "Missing file" error
-      Given an "Example" scenario with the following description text:
-        ```
-        <filetype>: missing.png
-        ```
-      Then I should see "✗ Default.feature:2: Missing file: missing.png"
-
-      Examples:
-        | filetype |
-        | Images   |
-        | Files    |
+    Scenario: A scenario outline's description is only printed once, even if it is expanded
+      Given the "markdown.descriptions" config is "5"
+      Then the README should show "Description for all Scenario Outlines" 1 time

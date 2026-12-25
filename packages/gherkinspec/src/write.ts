@@ -3,7 +3,7 @@
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, relative, resolve, sep } from 'node:path'
 import { LAYER_GROUPS, type SpecIssue, type SpecLayer } from './config.js'
-import { parseSpec, type Spec, type SpecFeature, type SpecMedia, type SpecScenario } from './parse.js'
+import { hasText, parseSpec, type Spec, type SpecDescription, type SpecFeature, type SpecMedia, type SpecScenario } from './parse.js'
 
 export const GHERKINSPEC_VERSION = '1.0-next.0'
 /** The index's start marker, with the date it was generated: `2026-12-22`. */
@@ -35,33 +35,50 @@ export function markdownText(name:string, { outline = false, link = false, bulle
  * A bullet of the index: a rule, or a scenario, or the scenarios of the same name condensed into it.
  * An Outline's line keeps its parameters: "Writing <n> posts".
  */
-type Bullet = { name:string, layers:string[], media:SpecMedia[], children:Bullet[], outline?:boolean }
+type Bullet = { name:string, layers:string[], media:SpecMedia[], descriptions:SpecDescription[], children:Bullet[], outline?:boolean }
 
 /** A spec's index, in Markdown, with its links from `readme`, the absolute path of its README. */
 export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.readme)) {
   const { layers, markdown } = spec.config
 
   /**
+   * Adds a description to a bullet: written in it, if its level is shown and it has text. Otherwise
+   * its images, files and links are, each on a line of its own.
+   */
+  const describe = (bullet:Bullet, description:SpecDescription, level:number) => {
+    if (markdown.descriptions >= level && hasText(description)) return bullet.descriptions.push(description)
+    for (const item of description.filter(part => typeof part !== 'string').flat()) {
+      if (!bullet.media.some(m => m.type === item.type && m.uri === item.uri)) bullet.media.push(item)
+    }
+  }
+
+  /**
    * A scenario named like the bullet just above it (ignoring case) is condensed into it: the one
    * before it, or for a rule's first scenario, the rule's. It adds its layers, images, files and links.
    * A scenario with no name is condensed into the bullet above it, whatever that's named. A Scenario
    * Outline with parameters in its name, like "Writing <n> posts", is a line for each of its
-   * examples, with their values in its name, unless it's tagged @spec:merge.
+   * examples, with their values in its name, unless it's tagged @spec:merge. Then its description is
+   * on its first line, and each Examples table's on the first line of its examples.
    */
   const bullets = (scenarios:SpecScenario[], rule?:Bullet) => {
     const out:Bullet[] = []
     for (const scenario of scenarios) {
       const params = scenario.outline && /<[^>]+>/.test(scenario.name)
       const merged = params && scenario.tags.some(tag => tag.toLowerCase() === '@spec:merge')
-      const names = params && !merged
-        ? scenario.examples.map(row => scenario.name.replace(/<([^<>]+)>/g, (param, name) => row[name] ?? param))
-        : [scenario.name]
-      for (const name of names) {
+      // Each line's name, with the descriptions written on it.
+      const lines:{ name:string, descriptions:SpecDescription[] }[] = params && !merged
+        ? scenario.examplesTables.flatMap((table, t) => table.examples.map((row, i) => ({
+          name: scenario.name.replace(/<([^<>]+)>/g, (param, name) => row[name] ?? param),
+          descriptions: [...!t && !i ? [scenario.description] : [], ...!i ? [table.description] : []],
+        })))
+        : [{ name: scenario.name, descriptions: [scenario.description, ...scenario.examplesTables.map(t => t.description)] }]
+      for (const { name, descriptions } of lines) {
         const above = out.length ? out[out.length - 1] : rule
         let bullet = above && (!name || above.name.toLowerCase() === name.toLowerCase()) ? above : undefined
-        if (!bullet) out.push(bullet = { name, layers: [], media: [], children: [], outline: merged })
+        if (!bullet) out.push(bullet = { name, layers: [], media: [], descriptions: [], children: [], outline: merged })
         for (const layer of scenario.layers) if (!bullet.layers.includes(layer)) bullet.layers.push(layer)
-        for (const item of scenario.media) if (!bullet.media.some(m => m.type === item.type && m.uri === item.uri)) bullet.media.push(item)
+        // A scenario's description is level 4, or 5 in a rule; an Examples table's is level 5.
+        descriptions.forEach(d => describe(bullet!, d, d === scenario.description && !rule ? 4 : 5))
       }
     }
     return out
@@ -69,7 +86,8 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   const featureBullets = (f:SpecFeature) => [
     ...bullets(f.scenarios),
     ...f.rules.map(rule => {
-      const bullet:Bullet = { name: rule.name, layers: [], media: [...rule.media], children: [] }
+      const bullet:Bullet = { name: rule.name, layers: [], media: [], descriptions: [], children: [] }
+      describe(bullet, rule.description, 3)
       bullet.children = bullets(rule.scenarios, bullet)
       return bullet
     }),
@@ -120,20 +138,38 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   }
 
   /**
+   * A description's lines, with its images, files and links in their places: those of one line of it
+   * on lines of their own.
+   */
+  const descriptionLines = (description:SpecDescription, name:string) => description.flatMap(part => typeof part === 'string' ? [part]
+    : part.map((item, i) => media(item, name) + (i < part.length - 1 ? '<br>' : '')))
+
+  /**
    * The index's blocks, each at its level: 1 a subject, 2 a facet, 3 a rule or a scenario not in a
    * rule, 4 a scenario in a rule. A block's parts, like a heading and its feature's images, are
    * apart like blocks after it.
    */
-  const blocks:{ level:number, parts:string[][] }[] = []
+  const blocks:{ level:number, parts:string[][], described?:boolean }[] = []
   const bullet = (line:Bullet, level:number) => {
     const indent = level > 3 ? '  ' : ''
-    // A description's images, files and links each on a line of their own, after the line's name.
-    blocks.push({ level, parts: [[`${indent}- ${bulletName(line)}${scenarioLayers(line)}`, ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`)]] })
+    // Images, files and links not written in a description each on a line of their own, after the
+    // name; then its descriptions, each a paragraph or more of the list item.
+    blocks.push({ level, parts: [[
+      `${indent}- ${bulletName(line)}${scenarioLayers(line)}`,
+      ...line.media.map(item => `${indent}  <br>${media(item, line.name)}`),
+      ...line.descriptions.flatMap(d => ['', ...descriptionLines(d, line.name).map(l => l && `${indent}  ${l}`)]),
+    ]], described: line.descriptions.length > 0 })
     for (const child of line.children) bullet(child, level + 1)
   }
   const feature = (level:number, f:SpecFeature, name:string) => {
     const heading = `${'#'.repeat(level + 1)} [${markdownText(name, { link: true })}](${link(f.path)})`
-    blocks.push({ level, parts: [[heading], ...f.media.length ? [f.media.map((item, i, all) => media(item, name) + (i < all.length - 1 ? '<br>' : ''))] : []] })
+    const shown = markdown.descriptions >= level && hasText(f.description)
+    const assets = shown ? [] : f.media
+    blocks.push({ level, parts: [
+      [heading],
+      ...assets.length ? [assets.map((item, i) => media(item, name) + (i < assets.length - 1 ? '<br>' : ''))] : [],
+      ...shown ? [descriptionLines(f.description, name)] : [],
+    ] })
     for (const line of featureBullets(f)) bullet(line, 3)
   }
 
@@ -157,11 +193,12 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   }
 
   // A blank line goes before every block down to the `before` level, and after every one down to
-  // `after`: 3 puts one before rules but not between a rule and its first scenario.
+  // `after`: 3 puts one before rules but not between a rule and its first scenario. One always goes
+  // after a list item's description.
   const before = [0, 1, 2, 3, 3, 4][markdown.spacing], after = [0, 1, 2, 2, 3, 4][markdown.spacing]
   return blocks.map((block, i) => {
     const text = block.parts.map(part => part.join('\n')).join(block.level <= after ? '\n\n' : '\n')
-    const blank = i > 0 && (block.level <= before || blocks[i - 1].level <= after)
+    const blank = i > 0 && (block.level <= before || blocks[i - 1].level <= after || !!blocks[i - 1].described)
     return (blank ? '\n' : '') + text
   }).join('\n')
 }

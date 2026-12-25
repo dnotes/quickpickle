@@ -297,6 +297,12 @@ defineParameterType({ name: 'showhide', regexp: /show|hide/ })
 Then('the README should {showhide} the layer paragraph', async (world:SpecWorld, show:string) => {
   expect((await readme(world)).includes('This Gherkin Spec addresses application functionality')).toBe(show === 'show')
 })
+Then('the README should show {string} {int} time(s)', async (world:SpecWorld, text:string, int:number) => {
+  expect((await readme(world)).split(text).length - 1).toBe(int)
+})
+Then('the README should {showhide} {string}', async (world:SpecWorld, show:string, text:string) => {
+  expect((await readme(world)).includes(text)).toBe(show === 'show')
+})
 Then('the README should {showhide} the layer list', async (world:SpecWorld, show:string) => {
   expect((await readme(world)).includes('## Layers\n')).toBe(show === 'show')
   expect((await readme(world)).includes('* Behavior\n  * `@api`')).toBe(show === 'show')

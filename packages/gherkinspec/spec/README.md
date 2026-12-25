@@ -33,6 +33,11 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
 
 ## [Subjects](features/subjects-001.feature)
 
+Subjects are the top-level concerns of your application, and the major headings
+in the spec index. Most often they should be nouns, with features describing
+what can be done with them and how to do it (verbs), or different states or
+characteristics (adjectives) that describe the subject.
+
 - Using a subject in a feature
   - ...results in a level 2 heading `@markdown`
 - Subjects should be unique
@@ -50,6 +55,11 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
   - Facets may be duplicate
 
 ## [Layers](features/layers-001.feature)
+
+Layers are the ways a spec's scenarios check the app, named by their tags.
+Behavior layers (like "api") check what the app does; interaction layers
+(like "desktop" or "mobile") check how people do it. A test runner like
+QuickPickle runs each scenario once in each of its layers.
 
 - Declaring layers
   - ...in the config
@@ -72,6 +82,9 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
 
 ## [Features](features/features-001.feature)
 
+Features follow Gherkin syntax; the only difference is how they
+appear in the GherkinSpec index.
+
 - Rules and scenarios become a two-level list `@markdown`
 - Adjacent scenarios with the same name are merged `@markdown`
   - ...even into their rule `@markdown`
@@ -90,9 +103,27 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
 
 ## [Descriptions](features/descriptions-001.feature)
 
+In Gherkin, any feature, rule, scenario or example may have arbitrary
+descriptive text after the declaration line. A GherkinSpec extends
+these arbitrary descriptions in the following ways:
+
 - Writing Gherkin descriptions
   - Descriptions can have any text
-  - ...which does not show in the index `@markdown`
+- Choosing which descriptions show
+  - Descriptions 0: none `@markdown`
+  - Descriptions 1: Subjects `@markdown`
+  - Descriptions 2: Facets / Subheadings `@markdown`
+  - Descriptions 3: Rules `@markdown`
+  - Descriptions 4: top-level Scenarios and Examples `@markdown`
+  - Descriptions 5: all Scenarios and Examples `@markdown`
+  - Descriptions 5: all Scenario Outlines `@markdown`
+  - Descriptions 5: Example tables `@markdown`
+  - A feature's description is written under its heading `@markdown`
+  - ...and a rule's or scenario's in its list item `@markdown`
+  - A scenario outline's description is only printed once, even if it is expanded `@markdown`
+
+### [Assets](features/descriptions-002-assets.feature)
+
 - Using images
   - ...with a line break
   - ...results in lines of their own `@markdown`
@@ -117,8 +148,15 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
   - Images must exist
   - Files must exist
   - ...or it is a "Missing file" error `@cli`
+- Assets in a description with other text are written with it `@markdown`
+  - ...or on lines of their own when it isn't written `@markdown`
+- Assets by themselves are always on lines of their own
+  - ...even when their descriptions are written `@markdown`
 
 ## [CLI](features/cli-001.feature)
+
+The gherkinspec command has tools for working with a spec. Each command is
+a facet of this subject, and `gherkinspec --help` lists them.
 
 - The command finds the spec `@cli`
   - ...or is given its file or directory `@cli`

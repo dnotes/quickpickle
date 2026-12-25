@@ -57,6 +57,12 @@ export type MarkdownConfig = {
    * 3 a blank line before rules too; 4 after them too; 5 everything.
    */
   spacing: 0 | 1 | 2 | 3 | 4 | 5
+  /**
+   * Which descriptions are written, under their headings or in their list items: 0 none;
+   * 1 (the default) subjects' features; 2 facets' too; 3 rules' too; 4 scenarios' not in a rule
+   * too; 5 all scenarios' and Examples tables'.
+   */
+  descriptions: 0 | 1 | 2 | 3 | 4 | 5
 }
 
 /** A tag, with its "@". */
@@ -103,6 +109,8 @@ export function parseSpecConfig(text:string, file = '_gherkinspec.yml'):SpecConf
     if (!(group in LAYER_GROUPS)) fail('Invalid config', `Invalid config: markdown.highlight.${group}: "${group}" is not one of: ${groups}`)
     if (typeof style !== 'string' || !style) fail('Invalid config', `Invalid config: markdown.highlight.${group} should be text, like "_" (quote * and > in YAML)`)
   }
+  const descriptions = markdown.descriptions ?? 1
+  if (![0, 1, 2, 3, 4, 5].includes(descriptions)) fail('Invalid config', `Invalid config: markdown.descriptions "${descriptions}" is not a number from 0 to 5`)
   const spacing = markdown.spacing ?? 2
   if (![0, 1, 2, 3, 4, 5].includes(spacing)) fail('Invalid config', `Invalid config: markdown.spacing "${spacing}" is not a number from 0 to 5`)
 
@@ -112,6 +120,6 @@ export function parseSpecConfig(text:string, file = '_gherkinspec.yml'):SpecConf
     features: Array.isArray(features) ? features : [features],
     layers,
     subjects,
-    markdown: { showLayers, showScenarioLayers, highlight, spacing },
+    markdown: { showLayers, showScenarioLayers, highlight, spacing, descriptions },
   }
 }
