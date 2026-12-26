@@ -357,6 +357,8 @@ export function explodeTags(explodeTags:string[][], testTags:string[]):string[][
   const consistent = choices
     .filter(chosen => chosen.some(tag => tag !== null))
     .filter(chosen => chosen.every(tag => tag === null || groups.every((tags, i) => !tags.includes(tag) || chosen[i] === tag)))
+    // without this line, a tag in two groups would run twice if it were the only tag
+    .filter(chosen => chosen.every((tag, i) => tag !== null || groups[i].every(t => groups.some((tags, j) => j !== i && tags.includes(t) && chosen[j] !== null))))
     .map(chosen => chosen.filter((tag):tag is string => tag !== null))
 
   // a tag chosen in several groups is in the run once, and so is each run

@@ -167,6 +167,11 @@ describe('explodeTags function', () => {
       expect(explodeTags(groups, ['@keyboard', '@dark'])).toEqual([['@keyboard'], ['@dark']])
       expect(explodeTags(groups, ['@keyboard'])).toEqual([['@keyboard']])
     })
+    test('a tag in multiple explodeTags groups does not result in an extra run with no tags from either group', () => {
+      const sizes = [['@mobile', '@tablet'], ['@js', '@nojs', '@tablet'], ['@api', '@html']]
+      expect(explodeTags(sizes, ['@html', '@tablet'])).toEqual([['@tablet', '@html']])
+      expect(explodeTags(sizes, ['@html', '@tablet', '@js', '@nojs'])).toEqual([['@tablet', '@html'], ['@js', '@html'], ['@nojs', '@html']])
+    })
     test('a test with only the tags of one group explodes in that group alone', () => {
       expect(explodeTags(groups, ['@other', '@desktop', '@mobile'])).toEqual([['@other', '@desktop'], ['@other', '@mobile']])
     })
