@@ -58,22 +58,23 @@ is; below them, the rule's name, then the scenario's.
 
     @html
     Scenario: Seeing where you are
-      When I go to "Two" in the Index
-      Then "The subject's description." should be in the "Feature" region
-      And "The subheading's description." should be in the "Subheading" region
+      When I click "Two" in the "Index" region
+      Then "The subject's description." should be in the "Sticky Header" region
+      And "The subheading's description." should be in the "Sticky Header" region
 
     @html @nojs
     Scenario: ...even without JavaScript
-      When I go to "Two" in the Index
-      Then "The subject's description." should be in the "Feature" region
-      And "The subheading's description." should be in the "Subheading" region
+      When I click "Two" in the "Index" region
+      Then "The subject's description." should be in the "Sticky Header" region
+      And "The subheading's description." should be in the "Sticky Header" region
 
     @html @mobile
     Scenario: ...with their descriptions in the Feature screen, on small screens
-      When I go to "Two" in the Index
+      When I click "Index" in the "Footer" menu
+      And I click "Two" in the "Index" region
       Then "The subheading's description." should not be on the page
-      When I check the "Feature" radio
-      Then "The subheading's description." should be in the "Subheading" region
+      When I click "Feature" in the "Footer" menu
+      Then "The subheading's description." should be in the "Sticky Header" region
 
     @html @tablet @desktop
     Scenario: ...with the scenario's name right below its rule's
@@ -96,5 +97,5 @@ is; below them, the rule's name, then the scenario's.
             And I do another thing
             And I do one thing
       ```
-      When I go to "Three" in the Index
+      When I click "Three" in the "Index" region
       Then the "Three" scenario's name should stick right below its rule's

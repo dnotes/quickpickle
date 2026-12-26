@@ -49,7 +49,7 @@ its own name, but not their keywords.
 
     @html
     Scenario: Reading Gherkin as in an IDE
-      When I go to "Doing 1 things" in the Index
+      When I click "Doing 1 things" in the "Index" region
       Then the "Doing <n> things" heading should be in a fixed-width font
 
     @html
@@ -58,6 +58,6 @@ its own name, but not their keywords.
 
     @html
     Scenario: ...naming rules and scenarios without their keywords
-      When I go to "Two" in the Index
-      Then "Scenario:" should not be in the "Scenario" region
-      And "Rule:" should not be in the "Rule" region
+      When I click "Two" in the "Index" region
+      Then "Scenario:" should not be in the "Current Scenario" region
+      And "Rule:" should not be in the "Current Rule" region

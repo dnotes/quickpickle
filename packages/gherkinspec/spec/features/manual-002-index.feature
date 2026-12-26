@@ -50,45 +50,44 @@ Index follows along, marking the scenario being read.
 
     @html @desktop @tablet
     Scenario: Going to a scenario
-      When I click "Two" in the "Index" navigation
+      When I click "Two" in the "Index" region
       Then the "Two" scenario should be scrolled to
 
     @html @mobile
     Scenario: ...from the Index screen, on small screens
-      When I check the "Index" radio
-      And I click "Two" in the "Index" navigation
+      When I click "Index" in the "Footer" menu
+      And I click "Two" in the "Index" region
       Then the "Two" scenario should be scrolled to
-      And the "Index" navigation should be hidden
+      And the "Index" region should be hidden
 
     @html @mobile @nojs
     Scenario: ...even without JavaScript
-      When I check the "Index" radio
-      And I click "Two" in the "Index" navigation
-      And I check the "Scenario" radio
+      When I click "Index" in the "Footer" menu
+      And I click "Two" in the "Index" region
+      And I click "Scenario" in the "Footer" menu
       Then the "Two" scenario should be scrolled to
 
   Rule: Following along
 
     @html
     Scenario: Following along
-      When I go to "Doing 1 things" in the Index
+      When I click "Doing 1 things" in the "Index" region
       Then the "Doing 1 things" link should be current
-      When I go to "Two" in the Index
+      When I click "Two" in the "Index" region
       Then the "Two" link should be current
       And the "Doing 1 things" link should not be current
 
     @html
     Scenario: ...marking the top scenario, even when the next is short
-      When I go to "Another" in the Index
-      And the page has stopped scrolling
+      When I click "Another" in the "Index" region
       Then the "Another" link should be current
       And the "Doing 1 things" link should not be current
 
     @html
     Scenario: ...or the rule, for the scenario merged into it
-      When I go to "One" in the Index
+      When I click "One" in the "Index" region
       Then the "One" link should be current
-      When I go to "Another" in the Index
+      When I click "Another" in the "Index" region
       Then the "Another" link should be current
       And the "One" link should not be current
 
@@ -96,7 +95,7 @@ Index follows along, marking the scenario being read.
 
     @html @nojs
     Scenario: Collapsing subjects and facets
-      When I collapse "Subheading" in the Index
+      When I click the "Subheading" section in the "Index" region
       Then the "Two" link should be hidden
       But the "Subheading" link should be visible
 

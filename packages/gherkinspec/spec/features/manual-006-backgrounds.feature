@@ -56,34 +56,34 @@ while the rule is read; elsewhere, it's above them, collapsed.
 
     @html
     Scenario: Seeing a rule's Background
-      When I go to "Another" in the Index
-      Then "Given a feature background" should be in the "Background" region
-      And "Given a rule background" should be in the "Background" region
+      When I click "Another" in the "Index" region
+      Then "Given a feature background" should be in the "Current Background" region
+      And "Given a rule background" should be in the "Current Background" region
 
     @html
     Scenario: ...or only its feature's, when the rule has none
-      When I go to "Two" in the Index
-      Then "Given a feature background" should be in the "Background" region
-      But "Given a rule background" should not be in the "Background" region
+      When I click "Two" in the "Index" region
+      Then "Given a feature background" should be in the "Current Background" region
+      But "Given a rule background" should not be in the "Current Background" region
 
     @html @nojs
     Scenario: ...collapsed in the rule, without JavaScript
-      When I go to "Another" in the Index
-      Then "Given a rule background" should not be in the "Background" region
-      When I click "Background" in the "Background" region
-      Then "Given a rule background" should be in the "Background" region
+      When I click "Another" in the "Index" region
+      Then "Given a rule background" should not be in the "Current Background" region
+      When I click "Background" in the "Current Background" region
+      Then "Given a rule background" should be in the "Current Background" region
 
   Rule: Reading beside the Background
 
     @html @desktop @widescreen
     Scenario: Reading beside the Background
-      When I go to "Doing 1 things" in the Index
+      When I click "Doing 1 things" in the "Index" region
       Then the Background should be beside the scenarios
       And the "Doing <n> things" scenario should be marked
 
     @html @desktop @widescreen
     Scenario: ...which changes from rule to rule
-      When I go to "Subheading" in the Index
+      When I click "Subheading" in the "Index" region
       Then the "One" rule's Background should be shown
       But the "Two" rule's Background should be hidden
 
@@ -130,7 +130,7 @@ while the rule is read; elsewhere, it's above them, collapsed.
           Scenario: Three again
             When I do another thing
       ```
-      When I go to "Three again" in the Index
+      When I click "Three again" in the "Index" region
       Then the "Three" rule's Background should be shown
       And the "Three" rule should end with its scenarios
 
@@ -144,12 +144,12 @@ while the rule is read; elsewhere, it's above them, collapsed.
           Scenario: Three
             When I do one thing
       ```
-      When I go to "Three" in the Index
-      Then "No Background." should be in the "Rule" region
+      When I click "Three" in the "Index" region
+      Then "No Background." should be in the "Current Rule" region
 
     @html @desktop @widescreen
     Scenario: ...or is above them, with the "Background beside" button
-      When I go to "Another" in the Index
+      When I click "Another" in the "Index" region
       And I click the "Background beside" button
       Then the Background should be above the scenarios
       When I click the "Background beside" button
@@ -157,8 +157,8 @@ while the rule is read; elsewhere, it's above them, collapsed.
 
     @html @desktop
     Scenario: ...or fills the screen
-      When I go to "Another" in the Index
-      And I click "Full screen" in the "Background" region
+      When I click "Another" in the "Index" region
+      And I click "Full screen" in the "Current Background" region
       Then the Background should fill the screen
       When I press Escape
       Then the Background should not fill the screen
@@ -168,13 +168,13 @@ while the rule is read; elsewhere, it's above them, collapsed.
     Where the page is narrow, the Background sticks above the scenarios,
     collapsed, and opens to at most 5 lines.
 
-    @html @tablet @mobile
+    @html @tablet
     Scenario: Reading below the Background
-      When I go to "Another" in the Index
+      When I click "Another" in the "Index" region
       Then the Background should be above the scenarios
-      And "Given a rule background" should not be in the "Background" region
-      When I click "Background" in the "Background" region
-      Then "Given a rule background" should be in the "Background" region
+      And "Given a rule background" should not be in the "Current Background" region
+      When I click "Background" in the "Current Background" region
+      Then "Given a rule background" should be in the "Current Background" region
       And the Background should be at most 5 lines tall
 
     @html @mobile
@@ -200,14 +200,16 @@ while the rule is read; elsewhere, it's above them, collapsed.
           Scenario: Three
             When I do one thing
       ```
-      When I go to "Three" in the Index
-      And I click "Background" in the "Background" region
+      When I click "Index" in the "Footer" menu
+      And I click "Three" in the "Index" region
+      And I click "Background" in the "Current Background" region
       Then the Background should show there's more below
 
     @html @mobile
     Scenario: ...or fills the Background screen
-      When I go to "Another" in the Index
-      And I check the "Background" radio
+      When I click "Index" in the "Footer" menu
+      And I click "Another" in the "Index" region
+      And I click "Background" in the "Footer" menu
       Then the Background should fill the screen
 
     @html @mobile
@@ -219,7 +221,8 @@ while the rule is read; elsewhere, it's above them, collapsed.
         Scenario: Three
           When I do one thing
       ```
-      When I go to "Three" in the Index
+      When I click "Index" in the "Footer" menu
+      And I click "Three" in the "Index" region
       Then the "Background" radio should be disabled
 
   Rule: Resizing the Background
@@ -229,8 +232,8 @@ while the rule is read; elsewhere, it's above them, collapsed.
 
     @html @desktop @widescreen
     Scenario: Resizing the Background
-      When I go to "Another" in the Index
+      When I click "Another" in the "Index" region
       And I press ArrowLeft on the divider
       Then the divider should be at 48%
-      When I go to "Two" in the Index
+      When I click "Two" in the "Index" region
       Then every rule's scenarios should be the same width

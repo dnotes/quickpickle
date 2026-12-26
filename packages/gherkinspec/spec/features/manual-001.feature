@@ -63,8 +63,8 @@ the application.
       On mobile devices and small screens, the index is an overlay shown from
       a button in the footer.
 
-      When I click "Index" in the "Footer" navigation
-      Then I should see the "Index" navigation
+      When I click "Index" in the "Footer" menu
+      Then I should see the "Index" region
 
     @html @tablet @desktop @widescreen @js @nojs
     Scenario: ...on larger screens
@@ -73,9 +73,9 @@ the application.
       It is shown by default but may be hidden.
 
       When I click "Hide Sidebar"
-      Then I should not see the "Index" navigation
+      Then I should not see the "Index" region
       When I click "Show Sidebar"
-      Then I should see the "Index" navigation
+      Then I should see the "Index" region
 
   Rule: Readme file text
 

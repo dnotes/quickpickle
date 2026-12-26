@@ -1,16 +1,43 @@
 // The steps of gherkinspec's own spec. Each scenario has a spec of its own, in a temporary directory.
 // @api and @markdown steps call gherkinspec's functions; @cli steps run the built command
-// (dist/bin.mjs), so `pnpm build` first. Thens read the spec, or run `gherkinspec index`, if nothing has yet.
-import { Before, After, Given, When, Then, DataTable, defineParameterType, type QuickPickleWorld } from 'quickpickle'
+// (dist/bin.mjs), so `pnpm build` first; @html scenarios open the manual in Playwright at their first step that isn't a Given.
+// Thens read the spec, or run `gherkinspec index`, if nothing has yet.
+// The steps are in the order of the spec's index: those every subject uses, then each subject's.
+import { Before, BeforeStep, After, Given, When, Then, DataTable, defineParameterType, setWorldConstructor } from 'quickpickle'
 import { expect } from 'vitest'
 import yaml from 'js-yaml'
+import MarkdownIt from 'markdown-it'
+import { PlaywrightWorld, type Locator, type Page } from '@quickpickle/playwright'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
-import { parseSpec, writeIndex, type SpecIssue, type SpecFeature, type SpecSubject, type SpecConfig, type SpecMedia } from '../../src/index'
+import { parseSpec, writeIndex, writeHtml, specJson, type SpecIssue, type SpecFeature, type SpecSubject, type SpecConfig, type SpecMedia } from '../../src/index'
 
-type SpecWorld = QuickPickleWorld & { data: {
+// ===========================================================================
+// The world: each scenario's spec, and the manual's names for its screen
+// ===========================================================================
+
+// The manual's names for the parts of its screen, which every web-spec step understands, as in `I click
+// "Two" in the "Index" region` or `I click "Index" in the "Footer" menu`.
+const parts:Record<string, string> = {
+  'Index region': 'nav[aria-label="Index"]',
+  'Footer menu': 'nav[aria-label="Footer"]',
+  'Settings menu': 'nav .settings',
+  'Manual region': 'main',
+}
+// ...and the parts of what's being read: the scenario the manual's script marks as current, or without
+// JavaScript, the one linked to; or else the top one, the first whose bottom is below what sticks.
+// Each is found from the scenario's group: it and the scenarios that share its name.
+const current:Record<string, (group:string) => string> = {
+  'Current Scenario region': group => `${group} > article.scenario`,
+  'Current Rule region': group => `.rule:has(${group})`,
+  'Current Background region': group => `.rule:has(${group}) > :is(section.background, .no-background)`,
+  'Sticky Header region': group => `.subject:has(${group}) > .banner, .facet:has(${group}) > .banner`,
+}
+
+class SpecWorld extends PlaywrightWorld {
+  declare data:{
   dir:string
   parsed?:{ config?:SpecConfig, subjects?:SpecSubject[], errors:SpecIssue[], warnings:SpecIssue[] }
   checked?:boolean
@@ -21,7 +48,51 @@ type SpecWorld = QuickPickleWorld & { data: {
   /** The spec's file, as the Givens have set it so far. */
   config?:any
   run?:{ status:number|null, out:string, err:string }
-} }
+  /** Whether the manual has been opened, in @html. */
+  opened?:boolean
+  /** Whether the manual has stopped scrolling, in this step. */
+  settled?:boolean
+  /** The spec, as `gherkinspec json` writes it. */
+  json?:any
+}
+
+  // `the "Example" section` is the triangle before a subject's or facet's name in the Index.
+  protected locatorsFor(el:Locator|Page, identifier:string, word:string, includeHidden:boolean) {
+    const part = word === 'section' ? `li:is(.subject, .facet):has(> a:text-is(${JSON.stringify(identifier)})) > details > summary` : parts[`${identifier} ${word}`]
+    if (!part) return super.locatorsFor(el, identifier, word, includeHidden)
+    const locator = el.locator(part)
+    return { partial: locator, exact: locator }
+  }
+
+  // Whatever's found, it's found once the manual has stopped scrolling, after following a link.
+  async getTarget(el:Locator|Page, identifier:string, role:string, text:string|null = null, options:{ wait?:boolean|'try', includeHidden?:boolean } = {}) {
+    if (!this.data.settled) {
+      // (polled from here, since the page can't run timers without JavaScript)
+      for (let last = -1, still = 0; still < 5; await this.fullPage.waitForTimeout(16)) {
+        const now = await this.fullPage.evaluate(() => scrollY)
+        still = now === last ? still + 1 : 0
+        last = now
+      }
+      this.data.settled = true
+    }
+    const part = current[`${identifier} ${role}`]
+    if (!part) return super.getTarget(el, identifier, role, text, options)
+    const [group, nth] = await this.fullPage.locator('article.scenario').evaluateAll(scenarios => {
+      // With JavaScript, it's the one the script marks; without, the one linked to, since the page can't
+      // always scroll that to the top. Or else it's the one at the top, below its group's scroll margin.
+      const target = document.querySelector('main :target')
+      const marked = document.documentElement.classList.contains('js')
+        ? document.querySelector('article.scenario.current')
+        : target && (target.closest('article.scenario') ?? target.querySelector('article.scenario'))
+      const top = marked ?? scenarios.filter(el => el.checkVisibility())
+        .find(el => el.getBoundingClientRect().bottom > parseFloat(getComputedStyle(el.parentElement!).scrollMarginTop) + 8) ?? scenarios[0]
+      return [top.parentElement!.id, [...top.parentElement!.children].filter(el => el.matches('article.scenario')).indexOf(top)] as const
+    })
+    const found = el.locator(part(`[id="${group}"]`))
+    return role === 'region' && identifier === 'Current Scenario' ? found.nth(nth) : found
+  }
+}
+setWorldConstructor(SpecWorld)
 
 const file = (world:SpecWorld, path:string) => join(world.data.dir, path)
 const read = (world:SpecWorld, path:string) => readFileSync(file(world, path), 'utf8')
@@ -57,11 +128,10 @@ async function index(world:SpecWorld, check:boolean) {
   world.data.checked = !result.changed && !result.errors.length
 }
 
-/** The spec's rules and scenarios, in every feature. */
+/** The spec's features, and a scenario in any of them. */
 async function features(world:SpecWorld) {
   return ((await parsed(world)).subjects ?? []).flatMap(s => [s.feature, ...s.facets]).filter((f): f is SpecFeature => !!f)
 }
-const rule = async (world:SpecWorld, name:string) => (await features(world)).flatMap(f => f.rules).find(r => r.name === name)!
 const scenario = async (world:SpecWorld, name:string) => (await features(world))
   .flatMap(f => [...f.scenarios, ...f.rules.flatMap(r => r.scenarios)]).find(s => s.name === name)!
 
@@ -94,30 +164,41 @@ function config(world:SpecWorld, path:string, value:unknown) {
   at[keys[keys.length - 1]] = value
   write(world, '_gherkinspec.yml', yaml.dump(world.data.config))
 }
-function layer(world:SpecWorld, name:string, group?:string) {
-  config(world, 'layers', [...world.data.config?.layers ?? [], { name, ...group ? { group } : {} }])
-}
 
 /** The README, after writing the index if it hasn't been: with the command in @cli. */
 async function readme(world:SpecWorld) {
+  if (world.info.tags.includes('@html')) throw new Error(`"${world.info.step}" checks the Markdown index: tag its scenario @markdown, not @html`)
   if (world.info.tags.includes('@cli')) ran(world)
   else if (!world.data.written) await index(world, false)
   return read(world, 'README.md')
 }
 
-/**
- * A feature's, rule's or scenario's images, files and links, as the table's rows. A header row names
- * their fields; without one, the rows are `type | uri`.
- */
-function expectMedia(media:SpecMedia[], table:DataTable) {
-  const raw = table.raw()
-  const [header, ...rows] = raw[0][0] === 'type' ? raw : [['type', 'uri'], ...raw]
-  expect(media.map(m => header.map(field => (m as any)[field] ?? ''))).toEqual(rows)
+/** Writes or checks the manual, with writeHtml(); returns its path. */
+async function manual(world:SpecWorld, check = false) {
+  const { path, spec, errors, changed } = await writeHtml({ file: file(world, '_gherkinspec.yml'), check })
+  world.data.parsed = { ...spec, errors }
+  world.data.written ||= !check
+  world.data.checked = !changed && !errors.length
+  return path
 }
 
-const today = () => {
-  const now = new Date()
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+/** In @html, opens the web page, after writing it if it hasn't been. */
+async function page(world:SpecWorld) {
+  if (!world.data.opened) {
+    await world.page!.goto(`file://${await manual(world)}`)
+    world.data.opened = true
+  }
+  return world.page!
+}
+
+/** The output's text: the README's, or in @html, the web page's, without its script and styles. */
+async function output(world:SpecWorld) {
+  if (!world.info.tags.includes('@html')) return readme(world)
+  return (await page(world)).evaluate(() => {
+    const body = document.body.cloneNode(true) as HTMLElement
+    body.querySelectorAll('script, style').forEach(el => el.remove())
+    return body.textContent!
+  })
 }
 
 Before(async (world:SpecWorld) => {
@@ -125,12 +206,19 @@ Before(async (world:SpecWorld) => {
   write(world, '_gherkinspec.yml', '')
 })
 After(async (world:SpecWorld) => rmSync(world.data.dir, { recursive: true, force: true }))
+// In @html, the manual opens at the first step that isn't a Given, once they've written the spec.
+// Each step looks for what it names once the manual has stopped scrolling.
+BeforeStep(async (world:SpecWorld) => {
+  world.data.settled = false
+  if (world.info.tags.includes('@html') && world.info.stepType !== 'Context') await page(world)
+})
+
+// ===========================================================================
+// Steps every subject uses
+// ===========================================================================
 
 // Tags: a layer, or others like @spec:merge.
 defineParameterType({ name: 'layer', regexp: /@[\w:-]+(?: @[\w:-]+)*/ })
-defineParameterType({ name: 'layergroup', regexp: /behavior|interaction/ })
-// Its keyword: Feature, Rule, Scenario or Example.
-defineParameterType({ name: 'gherkinstructure', regexp: /feature|rule|scenario|example/, transformer: (s:string) => s[0].toUpperCase() + s.slice(1) })
 
 Given('the following config:', (world:SpecWorld, text:string) => {
   world.data.config = yaml.load(String(text)) ?? {}
@@ -138,13 +226,6 @@ Given('the following config:', (world:SpecWorld, text:string) => {
 })
 // The value is YAML: "full", "3".
 Given('the {string} config is {string}', (world:SpecWorld, path:string, value:string) => config(world, path, yaml.load(value)))
-// "@api" or "api": both name the same layer.
-Given('a(n) {string} {layergroup} layer', (world:SpecWorld, name:string, group:string) => layer(world, name, group))
-Given('a(n) {string} layer in a(n) {string} group', (world:SpecWorld, name:string, group:string) => layer(world, name, group))
-Given('a(n) {string} layer with no group', (world:SpecWorld, name:string) => layer(world, name))
-// A table with no header: name | group
-Given('the following layers:', (world:SpecWorld, table:DataTable) => table.raw().forEach(([name, group]) => layer(world, name, group)))
-Given('no layers are configured', (world:SpecWorld) => config(world, 'layers', []))
 // "Accounts: Lifecycle" is in Accounts-Lifecycle.feature, unless it's given a file.
 Given('a(n) {string} feature', (world:SpecWorld, name:string) => {
   world.data.feature = { path: `${name.replace(/:\s*/g, '-')}.feature`, inRule: false }
@@ -159,22 +240,6 @@ Given('a(n) {string} rule', (world:SpecWorld, name:string) => add(world, `Rule: 
 Given('a(n) {string} {layer} rule', (world:SpecWorld, name:string, layer:string) => add(world, `Rule: ${name}`, layer))
 Given('a(n) {string} scenario( with no layer)', (world:SpecWorld, name:string) => add(world, `Scenario: ${name}`))
 Given('a(n) {string} {layer} scenario', (world:SpecWorld, name:string, layer:string) => add(world, `Scenario: ${name}`, layer))
-Given('a(n) {string} example', (world:SpecWorld, name:string) => add(world, `Example: ${name}`))
-Given('a(n) {string} {layer} example', (world:SpecWorld, name:string, layer:string) => add(world, `Example: ${name}`, layer))
-Given('a(n) {string} {gherkinstructure} with the following description text:', (world:SpecWorld, name:string, keyword:string, text:string) => {
-  const description = String(text).split('\n').map(line => line && `  ${line}`).join('\n')
-  if (keyword !== 'Feature') return add(world, `${keyword}: ${name}\n${description}`)
-  world.data.feature = { path: `${name.replace(/:\s*/g, '-')}.feature`, inRule: false }
-  write(world, world.data.feature.path, `Feature: ${name}\n${description}\n`)
-})
-/** A Scenario Outline whose examples are n: 1, 2, 3… */
-const outline = (world:SpecWorld, name:string, count = 1, tags?:string) => {
-  const rows = Array.from({ length: count }, (_, i) => `\n    | ${i + 1} |`).join('')
-  add(world, `Scenario Outline: ${name}\n  Examples:\n    | n |${rows}`, tags)
-}
-Given('a(n) {string} scenario outline', (world:SpecWorld, name:string) => outline(world, name))
-Given('a(n) {string} scenario outline with {int} examples', (world:SpecWorld, name:string, count:number) => outline(world, name, count))
-Given('a(n) {string} {layer} scenario outline with {int} examples', (world:SpecWorld, name:string, tags:string, count:number) => outline(world, name, count, tags))
 Given('the following feature:', (world:SpecWorld, text:string) => {
   const name = String(text).match(/Feature:\s*(.+)/)![1].trim()
   write(world, `${name.replace(/:\s*/g, '-')}.feature`, text)
@@ -182,20 +247,89 @@ Given('the following feature:', (world:SpecWorld, text:string) => {
 Given('the following feature in {string}:', (world:SpecWorld, path:string, text:string) => write(world, path, text))
 Given('the file {string}', (world:SpecWorld, path:string) => write(world, path, ''))
 Given('the README:', (world:SpecWorld, text:string) => write(world, 'README.md', text))
-Given('the index was generated on {string}', async (world:SpecWorld, date:string) => {
-  await writeIndex({ file: file(world, '_gherkinspec.yml') })
-  write(world, 'README.md', read(world, 'README.md').replace(/generated on \S+/, `generated on ${date}`))
+
+// Warnings don't stop a spec from parsing.
+Then('the spec should parse', async (world:SpecWorld) => {
+  expect((await parsed(world)).errors.map(i => i.message)).toEqual([])
+})
+Then('the spec should have a(n) {string} error', async (world:SpecWorld, type:string) => {
+  expect((await parsed(world)).errors.map(i => i.type)).toContain(type)
 })
 
-When('I run {string}', (world:SpecWorld, command:string) => { ran(world, command) })
-When('the index is written', (world:SpecWorld) => index(world, false))
-When('the index is checked', (world:SpecWorld) => index(world, true))
+/**
+ * HTML as blocks of text, to compare a web page with the Markdown expected of the index: each
+ * heading's, paragraph's and list item's own text (not its Gherkin keyword), split at its line breaks, and
+ * each image as `img:example.png`. Without `html`, the page's.
+ */
+async function blocks(world:SpecWorld, html?:string) {
+  return (await page(world)).evaluate(html => {
+    const root = html ? new DOMParser().parseFromString(html, 'text/html').body : document.body
+    const inner = new Set(['UL', 'OL', 'P', 'DIV', 'PRE', 'TABLE', 'SECTION', 'ARTICLE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'SCRIPT', 'STYLE'])
+    const out:string[] = []
+    for (const el of root.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li')) {
+      let text = ''
+      const push = () => { if (text.trim()) out.push(text.replace(/\s+/g, ' ').trim()); text = '' }
+      const walk = (node:Node) => node.childNodes.forEach(child => {
+        if (child.nodeType === Node.TEXT_NODE) text += child.textContent
+        else if (child.nodeName === 'BR') push()
+        else if (child.nodeName === 'IMG') { push(); out.push(`img:${(child as Element).getAttribute('src')!.split('/').pop()}`) }
+        else if (!inner.has(child.nodeName) && !(child as Element).classList?.contains('keyword')) walk(child)
+      })
+      walk(el)
+      push()
+    }
+    return out
+  }, html)
+}
+
+/** Whether the Markdown's blocks are in the web page, in order (see blocks()). */
+async function pageContains(world:SpecWorld, markdown:string) {
+  const expected = await blocks(world, new MarkdownIt({ html: true }).render(markdown))
+  const found = await blocks(world)
+  let at = 0
+  for (const block of found) if (block === expected[at]) at++
+  return { contains: at === expected.length, expected, found }
+}
+
+// In @html, the Markdown is compared with the web page as blocks of text, in order (see blocks()).
+Then('the output {should} contain:', async (world:SpecWorld, should:boolean, text:string) => {
+  if (!world.info.tags.includes('@html')) return expect((await readme(world)).includes(String(text))).toBe(should)
+  const { contains, expected, found } = await pageContains(world, String(text))
+  expect(contains, `${JSON.stringify(expected)} ${should ? '' : 'not '}in order in the page's ${JSON.stringify(found)}`).toBe(should)
+})
+
+// ===========================================================================
+// Subjects
+// ===========================================================================
 
 Then('the following subjects should exist:', async (world:SpecWorld, table:DataTable) => {
   const spec = await parsed(world)
   const names = spec.subjects?.flatMap(s => [s.name, ...s.facets.map(f => `${s.name}: ${f.facet}`)])
   expect(names).toEqual(table.raw().map(row => row[0]))
 })
+Then('the spec should parse with a(n) {string} warning', async (world:SpecWorld, type:string) => {
+  const { errors, warnings } = await parsed(world)
+  expect(errors.map(i => i.message)).toEqual([])
+  expect(warnings.map(i => i.type)).toContain(type)
+})
+
+// ===========================================================================
+// Layers
+// ===========================================================================
+
+defineParameterType({ name: 'layergroup', regexp: /behavior|interaction/ })
+
+function layer(world:SpecWorld, name:string, group?:string) {
+  config(world, 'layers', [...world.data.config?.layers ?? [], { name, ...group ? { group } : {} }])
+}
+// "@api" or "api": both name the same layer.
+Given('a(n) {string} {layergroup} layer', (world:SpecWorld, name:string, group:string) => layer(world, name, group))
+Given('a(n) {string} layer in a(n) {string} group', (world:SpecWorld, name:string, group:string) => layer(world, name, group))
+Given('a(n) {string} layer with no group', (world:SpecWorld, name:string) => layer(world, name))
+// A table with no header: name | group
+Given('the following layers:', (world:SpecWorld, table:DataTable) => table.raw().forEach(([name, group]) => layer(world, name, group)))
+Given('no layers are configured', (world:SpecWorld) => config(world, 'layers', []))
+
 // A table with a header row: name, group, and optionally description.
 Then('the following layers should exist:', async (world:SpecWorld, table:DataTable) => {
   const [header, ...rows] = table.raw()
@@ -205,13 +339,54 @@ Then('the following layers should exist:', async (world:SpecWorld, table:DataTab
 Then('the {string} scenario should be in the following layers:', async (world:SpecWorld, name:string, table:DataTable) => {
   expect((await scenario(world, name)).layers).toEqual(table.raw().map(row => row[0]))
 })
-Then('the {string} feature should have the following media:', async (world:SpecWorld, name:string, table:DataTable) => {
-  const subject = (await parsed(world)).subjects!.find(s => s.name === name)!
-  expectMedia(subject.feature!.media, table)
+
+// ===========================================================================
+// Features
+// ===========================================================================
+
+/** A Scenario Outline whose examples are n: 1, 2, 3… */
+const outline = (world:SpecWorld, name:string, count = 1, tags?:string) => {
+  const rows = Array.from({ length: count }, (_, i) => `\n    | ${i + 1} |`).join('')
+  add(world, `Scenario Outline: ${name}\n  Examples:\n    | n |${rows}`, tags)
+}
+Given('a(n) {string} scenario outline with {int} examples', (world:SpecWorld, name:string, count:number) => outline(world, name, count))
+Given('a(n) {string} {layer} scenario outline with {int} examples', (world:SpecWorld, name:string, tags:string, count:number) => outline(world, name, count, tags))
+
+// ===========================================================================
+// Descriptions
+// ===========================================================================
+
+// Its keyword: Feature, Rule, Scenario or Example.
+defineParameterType({ name: 'gherkinstructure', regexp: /feature|rule|scenario|example/, transformer: (s:string) => s[0].toUpperCase() + s.slice(1) })
+
+Given('a(n) {string} {gherkinstructure} with the following description text:', (world:SpecWorld, name:string, keyword:string, text:string) => {
+  const description = String(text).split('\n').map(line => line && `  ${line}`).join('\n')
+  if (keyword !== 'Feature') return add(world, `${keyword}: ${name}\n${description}`)
+  world.data.feature = { path: `${name.replace(/:\s*/g, '-')}.feature`, inRule: false }
+  write(world, world.data.feature.path, `Feature: ${name}\n${description}\n`)
 })
-Then('the {string} rule should have the following media:', async (world:SpecWorld, name:string, table:DataTable) => {
-  expectMedia((await rule(world, name)).media, table)
+
+defineParameterType({ name: 'showhide', regexp: /show|hide/ })
+Then('the README should show {string} {int} time(s)', async (world:SpecWorld, text:string, int:number) => {
+  expect((await output(world)).split(text).length - 1).toBe(int)
 })
+Then('the README should {showhide} {string}', async (world:SpecWorld, show:string, text:string) => {
+  expect((await output(world)).includes(text)).toBe(show === 'show')
+})
+
+// ---------------------------------------------------------------------------
+// Descriptions: Assets
+// ---------------------------------------------------------------------------
+
+/**
+ * A feature's, rule's or scenario's images, files and links, as the table's rows. A header row names
+ * their fields; without one, the rows are `type | uri`.
+ */
+function expectMedia(media:SpecMedia[], table:DataTable) {
+  const raw = table.raw()
+  const [header, ...rows] = raw[0][0] === 'type' ? raw : [['type', 'uri'], ...raw]
+  expect(media.map(m => header.map(field => (m as any)[field] ?? ''))).toEqual(rows)
+}
 Then('the {string} scenario should have the following media:', async (world:SpecWorld, name:string, table:DataTable) => {
   expectMedia((await scenario(world, name)).media, table)
 })
@@ -220,49 +395,53 @@ Then('the image {string} should be the file {string}', async (world:SpecWorld, u
   expect(relative(world.data.dir, media.find(m => m.uri === uri)!.path!)).toBe(path)
 })
 
-// Warnings don't stop a spec from parsing.
-Then('the spec should parse', async (world:SpecWorld) => {
-  expect((await parsed(world)).errors.map(i => i.message)).toEqual([])
+// ===========================================================================
+// CLI
+// ===========================================================================
+
+When('I run {string}', (world:SpecWorld, command:string) => { ran(world, command) })
+
+// Succeeding or passing, or failing.
+defineParameterType({ name: 'outcome', regexp: /succeed|pass|fail/, transformer: (s:string) => s !== 'fail' })
+Then('the command should {outcome}', (world:SpecWorld, ok:boolean) => expect(ran(world).status).toBe(ok ? 0 : 1))
+// The command's output; in @html, Playwright's step: the text on the page.
+Then('I should see {string}', async (world:SpecWorld, text:string) => {
+  if (world.info.tags.includes('@html')) return world.expectText!(world.page!, text, true)
+  const { out, err } = ran(world)
+  expect(out + err).toContain(text)
+}, 1)
+defineParameterType({ name: 'issue', regexp: /warning|error/ })
+Then('I should see a(n) {string} {issue}', (world:SpecWorld, type:string, issue:string) => {
+  const mark = issue === 'warning' ? '⚠' : '✗'
+  expect(ran(world).err.split('\n').filter(line => line.startsWith(mark))).toContainEqual(expect.stringContaining(type))
 })
-Then('the spec should parse with a(n) {string} warning', async (world:SpecWorld, type:string) => {
-  const { errors, warnings } = await parsed(world)
-  expect(errors.map(i => i.message)).toEqual([])
-  expect(warnings.map(i => i.type)).toContain(type)
-})
-Then('the spec should have a(n) {string} error', async (world:SpecWorld, type:string) => {
-  expect((await parsed(world)).errors.map(i => i.type)).toContain(type)
+Then('the file {string} should contain:', (world:SpecWorld, path:string, text:string) => expect(read(world, path)).toContain(String(text)))
+Then('the check should {outcome}', (world:SpecWorld, ok:boolean) => expect(world.data.checked).toBe(ok))
+
+// ---------------------------------------------------------------------------
+// CLI: gherkinspec index
+// ---------------------------------------------------------------------------
+
+Given('the index was generated on {string}', async (world:SpecWorld, date:string) => {
+  await writeIndex({ file: file(world, '_gherkinspec.yml') })
+  write(world, 'README.md', read(world, 'README.md').replace(/generated on \S+/, `generated on ${date}`))
 })
 
-Then('the output should contain:', async (world:SpecWorld, text:string) => {
-  expect(await readme(world)).toContain(String(text))
-})
-Then('the output should not/NOT contain:', async (world:SpecWorld, text:string) => {
-  expect(await readme(world)).not.toContain(String(text))
-})
-Then('the output should not contain {string}', async (world:SpecWorld, text:string) => {
-  expect(await readme(world)).not.toContain(text)
-})
+When('the index is written', (world:SpecWorld) => index(world, false))
+When('the index is checked', (world:SpecWorld) => index(world, true))
+
 Then('the README should contain:', (world:SpecWorld, text:string) => expect(read(world, 'README.md')).toContain(String(text)))
 Then('the README should start with:', (world:SpecWorld, text:string) => expect(read(world, 'README.md').startsWith(String(text))).toBe(true))
 Then('the README should end with:', (world:SpecWorld, text:string) => expect(read(world, 'README.md').trimEnd().endsWith(String(text).trimEnd())).toBe(true))
 Then('the README should not contain {string}', (world:SpecWorld, text:string) => expect(read(world, 'README.md')).not.toContain(text))
-Then('the file {string} should contain:', (world:SpecWorld, path:string, text:string) => expect(read(world, path)).toContain(String(text)))
 Then('there should be no README', (world:SpecWorld) => expect(existsSync(file(world, 'README.md'))).toBe(false))
+
+const today = () => {
+  const now = new Date()
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+}
 Then('the index should be dated today', (world:SpecWorld) => expect(read(world, 'README.md')).toContain(`index generated on ${today()} -->`))
 Then('the index should be dated {string}', (world:SpecWorld, date:string) => expect(read(world, 'README.md')).toContain(`index generated on ${date} -->`))
-Then('the check should pass', (world:SpecWorld) => expect(world.data.checked).toBe(true))
-Then('the check should fail', (world:SpecWorld) => expect(world.data.checked).toBe(false))
-
-Then('the command should succeed', (world:SpecWorld) => expect(ran(world).status).toBe(0))
-Then('the command should fail', (world:SpecWorld) => expect(ran(world).status).toBe(1))
-Then('I should see {string}', (world:SpecWorld, text:string) => {
-  const { out, err } = ran(world)
-  expect(out + err).toContain(text)
-})
-Then('I should see a(n) {string} {word}', (world:SpecWorld, type:string, kind:string) => {
-  const mark = kind === 'warning' ? '⚠' : '✗'
-  expect(ran(world).err.split('\n').filter(line => line.startsWith(mark))).toContainEqual(expect.stringContaining(type))
-})
 
 /**
  * Checks the blank lines around a kind of line in the index: its levels are 1 subjects (##),
@@ -293,17 +472,273 @@ Then('the {string} scenario should show as {string}', async (world:SpecWorld, na
   expect(bullet?.replace(/^\s*- /, '')).toBe(shown)
 })
 
-defineParameterType({ name: 'showhide', regexp: /show|hide/ })
 Then('the README should {showhide} the layer paragraph', async (world:SpecWorld, show:string) => {
   expect((await readme(world)).includes('This Gherkin Spec addresses application functionality')).toBe(show === 'show')
-})
-Then('the README should show {string} {int} time(s)', async (world:SpecWorld, text:string, int:number) => {
-  expect((await readme(world)).split(text).length - 1).toBe(int)
-})
-Then('the README should {showhide} {string}', async (world:SpecWorld, show:string, text:string) => {
-  expect((await readme(world)).includes(text)).toBe(show === 'show')
 })
 Then('the README should {showhide} the layer list', async (world:SpecWorld, show:string) => {
   expect((await readme(world)).includes('## Layers\n')).toBe(show === 'show')
   expect((await readme(world)).includes('* Behavior\n  * `@api`')).toBe(show === 'show')
+})
+
+// ---------------------------------------------------------------------------
+// CLI: gherkinspec html
+// ---------------------------------------------------------------------------
+
+When('the manual is written', async (world:SpecWorld) => { await manual(world) })
+When('the manual is checked', async (world:SpecWorld) => { await manual(world, true) })
+
+Then('there should be no manual', (world:SpecWorld) => expect(existsSync(file(world, 'spec.html'))).toBe(false))
+
+// ---------------------------------------------------------------------------
+// CLI: gherkinspec json
+// ---------------------------------------------------------------------------
+
+When('the spec is written as JSON', async (world:SpecWorld) => {
+  world.data.json = JSON.parse(specJson(await parseSpec(file(world, '_gherkinspec.yml'))))
+})
+
+// A value in the JSON, by its path: its keys and array indexes, joined by dots, like "subjects.0.feature.path".
+const jsonAt = (world:SpecWorld, path:string) => path.split('.').reduce((at, key) => at?.[key], world.data.json)
+Then('the JSON value at {string} should be {string}', (world:SpecWorld, path:string, value:string) => expect(jsonAt(world, path)).toBe(value))
+Then('the JSON should have no value at {string}', (world:SpecWorld, path:string) => expect(jsonAt(world, path)).toBeUndefined())
+
+// ===========================================================================
+// Manual
+// ===========================================================================
+
+// The manual's layout: the first scenario is read, the Settings are open where they're shown, and each
+// part of the screen is outlined and labeled with the name steps use for it. The screenshot is compared
+// with the one saved before, or saved, the first time: one for each size and theme.
+Then('the layout screenshot should match', async (world:SpecWorld) => {
+  const manual = await page(world)
+  await manual.evaluate(() => { location.hash = document.querySelector('.group')!.id })
+  const settings = manual.locator('.settings-toggle')
+  if (await settings.isVisible()) await settings.click()
+  await manual.waitForTimeout(400)
+  const outlined:[string, Locator, string][] = [
+    ['Manual region', await world.getTarget(manual, 'Manual', 'region'), '#1a7f37'],
+    ['Sticky Header region', await world.getTarget(manual, 'Sticky Header', 'region'), '#bf3989'],
+    ['Current Background region', await world.getTarget(manual, 'Current Background', 'region'), '#bc4c00'],
+    ['Layers', (await world.getTarget(manual, 'Current Scenario', 'region')).locator('h3 .tags'), '#cf222e'],
+    ['Index region', await world.getTarget(manual, 'Index', 'region', null, { wait: false }), '#0969da'],
+    ['Settings menu', await world.getTarget(manual, 'Settings', 'menu', null, { wait: false }), '#8250df'],
+    ['Footer menu', await world.getTarget(manual, 'Footer', 'menu', null, { wait: false }), '#0969da'],
+  ]
+  // each one's first part on the screen
+  const boxes = await Promise.all(outlined.map(async ([name, locator, color]) => ({ name, color, box: await locator.evaluateAll(els => {
+    const shown = els.find(el => {
+      const box = el.getBoundingClientRect()
+      return el.checkVisibility({ visibilityProperty: true }) && box.bottom > 0 && box.top < innerHeight && box.width > 0
+    })
+    return shown && (({ top, left, right, bottom }) => ({ top, left, right, bottom }))(shown.getBoundingClientRect())
+  }) })))
+  await manual.evaluate(boxes => {
+    const overlay = document.body.appendChild(document.createElement('div'))
+    overlay.style.cssText = 'position: fixed; inset: 0; z-index: 1000; pointer-events: none; font: 600 12px/1 system-ui, sans-serif'
+    for (const { name, color, box } of boxes) {
+      if (!box) continue
+      const top = Math.max(box.top, 0) + 2, left = Math.max(box.left, 0) + 2
+      const width = Math.min(box.right, innerWidth) - left - 2, height = Math.min(box.bottom, innerHeight) - top - 2
+      const outline = overlay.appendChild(document.createElement('div'))
+      outline.style.cssText = `position: absolute; top: ${top}px; left: ${left}px; width: ${width}px; height: ${height}px; border: 3px solid ${color}; border-radius: 4px`
+      const label = outline.appendChild(document.createElement('span'))
+      label.textContent = name
+      // above the outline where there's room, so it covers nothing in it; or else in a corner: the
+      // Manual's at the bottom, since the Sticky Header's label is at its top
+      const above = top > 20 && name !== 'Settings menu'
+      const corner = name === 'Manual region' ? 'bottom: -3px; right: -3px' : `${above ? 'bottom: 100%' : 'top: -3px'}; ${name === 'Layers' ? 'right' : 'left'}: -3px`
+      label.style.cssText = `position: absolute; ${corner}; padding: 3px 6px; color: white; background: ${color}; border-radius: ${above ? '4px 4px 0 0' : '4px 0 4px 0'}`
+    }
+  }, boxes)
+  // named for the browser size it's at, and the theme, so the spec's descriptions can show them
+  const { width, height } = manual.viewportSize()!
+  const device = Object.entries(world.worldConfig.browserSizes as Record<string, string>).find(([, size]) => size === `${width}x${height}`)?.[0] ?? `${width}x${height}`
+  const theme = world.info.tags.includes('@dark') ? 'dark' : 'light'
+  // (a full path, so QuickPickle adds no tags to it)
+  await world.expectScreenshotMatch(manual, world.fullPath(`${world.screenshotDir}/manual-layout-${device}-${theme}.png`))
+})
+
+// ---------------------------------------------------------------------------
+// Manual: Index
+// ---------------------------------------------------------------------------
+
+// In the web page: the Sidebar's width, in CSS pixels.
+Then('the Index should be {int} pixels wide', async (world:SpecWorld, width:number) => {
+  const sidebar = (await page(world)).getByRole('navigation', { name: 'Index' })
+  await expect.poll(async () => Math.round((await sidebar.boundingBox())!.width)).toBe(width)
+})
+
+// In the web page: a scenario's at the top of the screen, below what sticks there.
+Then('the {string} scenario should be scrolled to', async (world:SpecWorld, name:string) => {
+  const scenario = (await page(world)).locator('article.scenario').filter({ has: world.page!.locator('h3 .name', { hasText: name }) }).first()
+  await expect.poll(() => scenario.evaluate(el => { const top = el.getBoundingClientRect().top; return top > 0 && top < innerHeight / 2 })).toBe(true)
+})
+
+// ---------------------------------------------------------------------------
+// Manual: Details
+// ---------------------------------------------------------------------------
+
+// In the web page: how Gherkin is written.
+Then('the {string} heading should be in a fixed-width font', async (world:SpecWorld, name:string) => {
+  const font = await (await page(world)).getByRole('heading', { name }).evaluate(el => getComputedStyle(el).fontFamily)
+  expect(font).toMatch(/mono/i)
+})
+Then('the string {string} should be highlighted', async (world:SpecWorld, text:string) => {
+  expect(await (await page(world)).locator('.string', { hasText: `"${text}"` }).isVisible()).toBe(true)
+})
+
+// ---------------------------------------------------------------------------
+// Manual: Layers
+// ---------------------------------------------------------------------------
+
+async function background(world:SpecWorld, name:string) {
+  const scenario = (await page(world)).locator('article.scenario').filter({ has: world.page!.locator('h3', { hasText: name }) }).first()
+  return scenario.evaluate(el => getComputedStyle(el).backgroundColor)
+}
+// In the web page: whether the scenario has a background color.
+Then('the {string} scenario {should} be highlighted', async (world:SpecWorld, name:string, should:boolean) => {
+  expect(await background(world, name) !== 'rgba(0, 0, 0, 0)').toBe(should)
+})
+Then('the {string} scenario should be highlighted like {string}', async (world:SpecWorld, name:string, group:string) => {
+  const chip = world.page!.locator(`label.chip:has(#highlight-group-${group})`)
+  expect(await background(world, name)).toBe(await chip.evaluate(el => {
+    const probe = document.body.appendChild(document.createElement('div'))
+    probe.style.background = (el as HTMLElement).style.getPropertyValue('--hue')
+    const color = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return color
+  }))
+})
+// A rule's entry in the Sidebar.
+const ruleEntry = async (world:SpecWorld, name:string) => (await page(world)).locator('nav li.entry')
+  .filter({ has: world.page!.locator(':scope > a', { hasText: name }) }).first().evaluate(el => getComputedStyle(el).backgroundColor)
+Then('the {string} rule {should} be highlighted in the Index', async (world:SpecWorld, name:string, should:boolean) => {
+  expect(await ruleEntry(world, name) !== 'rgba(0, 0, 0, 0)').toBe(should)
+})
+Then('the {string} scenario should be tagged {string}', async (world:SpecWorld, name:string, tags:string) => {
+  const heading = (await page(world)).locator('article.scenario h3').filter({ has: world.page!.locator('.name', { hasText: name }) }).first()
+  expect(await heading.evaluate(el => [...el.lastElementChild!.querySelectorAll('.tag')].map(tag => tag.textContent).join(' '))).toBe(tags)
+})
+
+// ---------------------------------------------------------------------------
+// Manual: Headers
+// ---------------------------------------------------------------------------
+
+// Scrolled into the scenario, its name sticks right below its rule's.
+Then('the {string} scenario\'s name should stick right below its rule\'s', async (world:SpecWorld, name:string) => {
+  const [heading, rule] = await (await page(world)).evaluate(async name => {
+    const h3 = [...document.querySelectorAll('article.scenario h3')].find(el => el.querySelector('.name')!.textContent === name)!
+    scrollBy(0, 40)
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+    return [h3.getBoundingClientRect().top, h3.closest('.rule')!.querySelector('.rule-line')!.getBoundingClientRect().bottom]
+  }, name)
+  expect(Math.abs(heading - rule)).toBeLessThan(1)
+})
+
+// ---------------------------------------------------------------------------
+// Manual: Backgrounds
+// ---------------------------------------------------------------------------
+
+// In the web page: the scenario whose rule's Background the pane is showing.
+Then('the {string} scenario should be marked', async (world:SpecWorld, name:string) => {
+  const scenario = (await page(world)).locator('article.scenario').filter({ has: world.page!.locator('h3 .name', { hasText: name }) }).first()
+  await expect.poll(() => scenario.evaluate(el => el.classList.contains('current'))).toBe(true)
+})
+
+// In the web page: the divider between the rules' scenarios and their Backgrounds.
+Then('the divider should be at {int}%', async (world:SpecWorld, pct:number) => {
+  const split = await (await page(world)).evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--split') || '50%')
+  expect(split.trim()).toBe(`${pct}%`)
+})
+Then('every rule\'s scenarios should be the same width', async (world:SpecWorld) => {
+  const widths = await (await page(world)).evaluate(() => [...document.querySelectorAll('.rule > section[aria-label="Scenario"]')]
+    .filter(el => (el as HTMLElement).offsetParent).map(el => Math.round(el.getBoundingClientRect().width)))
+  expect(widths.length).toBeGreaterThan(1)
+  expect(new Set(widths).size).toBe(1)
+})
+
+// In the web page: where the current Background is, next to the current scenario's name.
+async function backgroundBoxes(world:SpecWorld) {
+  const manual = await page(world)
+  const panel = await (await world.getTarget(manual, 'Current Background', 'region')).evaluate(el => ({
+    box: (({ top, bottom, left, right, width, height }) => ({ top, bottom, left, right, width, height }))(el.getBoundingClientRect()),
+    line: parseFloat(getComputedStyle(el.querySelector('ol.steps') ?? el).lineHeight),
+  }))
+  const scenario = await (await world.getTarget(manual, 'Current Scenario', 'region')).locator('h3').evaluate(el => {
+    const { top, bottom, left, right, width, height } = el.getBoundingClientRect()
+    return { top, bottom, left, right, width, height }
+  })
+  return { panel: panel.box, scenario, line: panel.line, window: await manual.evaluate(() => innerWidth) }
+}
+// Above them, it's in their column; beside them, it's past their right edge.
+// (not "position", which is web-spec's: "the center", "the top edge")
+defineParameterType({ name: 'placement', regexp: /above|beside/ })
+Then('the Background should be {placement} the scenarios', async (world:SpecWorld, position:string) => {
+  // once the page has followed the scroll
+  await expect.poll(async () => {
+    const { panel, scenario } = await backgroundBoxes(world)
+    return position === 'beside' ? panel.left >= scenario.right : panel.left < scenario.right && panel.right > scenario.left
+  }).toBe(true)
+})
+Then('the Background should be at most {int} lines tall', async (world:SpecWorld, lines:number) => {
+  const { panel, line } = await backgroundBoxes(world)
+  // its steps, plus the line naming it
+  expect(panel.height).toBeLessThanOrEqual((lines + 1) * line + 16)
+})
+Then('the Background {should} fill the screen', async (world:SpecWorld, should:boolean) => {
+  const { panel, window } = await backgroundBoxes(world)
+  expect(panel.left === 0 && panel.top === 0 && Math.round(panel.width) === window).toBe(should)
+})
+// In the web page: the divider beside the scenarios of the rule being read.
+When('I press {word} on the divider', async (world:SpecWorld, key:string) => {
+  const divider = (await world.getTarget(await page(world), 'Current Rule', 'region')).locator(':scope > .split')
+  await divider.focus()
+  await divider.press(key)
+})
+// A rule's Background, however long, adds no room to it: it ends where its scenarios do.
+Then('the {string} rule should end with its scenarios', async (world:SpecWorld, name:string) => {
+  const rule = (await page(world)).locator('.rule.named').filter({ has: world.page!.locator(':scope > .rule-line', { hasText: name }) })
+  const [end, scenarios] = await rule.evaluate(el => [el, el.querySelector(':scope > section[aria-label="Scenario"]')!].map(box => box.getBoundingClientRect().bottom))
+  // past them by no more than the last scenario's margin
+  expect(end - scenarios).toBeLessThan(30)
+})
+// The Background of the rule being read says when it has more steps below than fit.
+Then('the Background {should} show there\'s more below', async (world:SpecWorld, should:boolean) => {
+  const details = (await world.getTarget(await page(world), 'Current Background', 'region')).locator(':scope > details')
+  await expect.poll(() => details.evaluate(el => getComputedStyle(el, '::after').content)).toBe(should ? '"↓ more"' : 'none')
+})
+
+// In the web page: whether a rule's Background shows.
+Then('the {string} rule\'s Background should be {word}', async (world:SpecWorld, name:string, state:string) => {
+  const rule = (await page(world)).locator('.rule.named').filter({ has: world.page!.locator(':scope > .rule-line', { hasText: name }) })
+  const panel = rule.locator(':scope > section.background')
+  // once the page has followed the scroll, and the panel has faded in or out
+  const visibility = await panel.evaluate(async el => {
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+    await Promise.all(el.getAnimations().map(a => a.finished))
+    return getComputedStyle(el).visibility
+  })
+  expect(visibility).toBe(state === 'shown' ? 'visible' : 'hidden')
+})
+
+// ---------------------------------------------------------------------------
+// Manual: Scenario Outlines
+// ---------------------------------------------------------------------------
+
+// In the web page: an Examples table too wide for its scenario scrolls in its box, not the page.
+Then('the Examples table should scroll sideways in the scenario', async (world:SpecWorld) => {
+  const scenario = await world.getTarget(await page(world), 'Current Scenario', 'region')
+  const { scrolled, overflow } = await scenario.locator('.table-scroll').evaluate(box => {
+    box.scrollLeft = 50
+    return { scrolled: box.scrollLeft, overflow: document.documentElement.scrollWidth - innerWidth }
+  })
+  expect(scrolled).toBe(50)
+  expect(overflow).toBeLessThanOrEqual(0)
+})
+Then('the Examples table should be indented like the steps', async (world:SpecWorld) => {
+  const [table, step] = await (await page(world)).evaluate(() => {
+    const outline = [...document.querySelectorAll('article.outline')].find(el => el.checkVisibility())!
+    return [outline.querySelector('.examples table')!, outline.querySelector('ol.steps > li')!].map(el => el.getBoundingClientRect().left)
+  })
+  expect(table).toBe(step)
 })
