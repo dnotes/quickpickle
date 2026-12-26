@@ -816,8 +816,20 @@ export class PlaywrightWorld extends withIdentities(VisualWorld) implements Visu
     return text && role !== 'input' ? partial.filter({ hasText: text }) : partial
   }
 
-  /** The locators for an element that match its name partially and exactly. */
-  private locatorsFor(el:Locator|Page, identifier:string, word:ElementWord|string, includeHidden:boolean):{ partial:Locator, exact:Locator } {
+  /**
+   * The locators for an element that match its name partially and exactly. Every named element, and
+   * every region, is found here (by `getLocator`, `getTarget`, `findRegion` and `getNamed`), so a
+   * subclass can override it to give an app's own names to parts of its screen: check for them
+   * first, and return `super.locatorsFor(...)` otherwise. The word need not be an ARIA role then.
+   * Return the same locator as both `partial` and `exact` when there's nothing to match partially.
+   *
+   * @example
+   * protected locatorsFor(el, identifier, word, includeHidden) {
+   *   if (word === 'region' && identifier === 'Index') { const index = el.locator('nav.index'); return { partial: index, exact: index } }
+   *   return super.locatorsFor(el, identifier, word, includeHidden)
+   * }
+   */
+  protected locatorsFor(el:Locator|Page, identifier:string, word:ElementWord|string, includeHidden:boolean):{ partial:Locator, exact:Locator } {
     if (!isElementWord(word)) throw new Error(`Invalid ARIA role: ${word}`)
     const quoted = JSON.stringify(identifier)
     if (word === 'element') {
