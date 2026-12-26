@@ -40,7 +40,7 @@ these arbitrary descriptions in the following ways:
         ```
       Then I should see "Some <b>bold</b> text."
 
-  Rule: Choosing which descriptions show
+  Rule: Choosing which descriptions are written in the Readme
 
     Background:
       Given the following feature:
@@ -97,6 +97,16 @@ these arbitrary descriptions in the following ways:
         | 5     | all Scenarios and Examples        | show   | show   | show   | show   | show   |
         | 5     | all Scenario Outlines             | show   | show   | show   | show   | show   |
         | 5     | Example tables                    | show   | show   | show   | show   | show   |
+
+    @html
+    Scenario: ...but the manual shows all of them
+      Then I should see "Description for Subjects"
+      And I should see "Description for Facets / Subheadings"
+      And I should see "Description for Rules"
+      And I should see "Description for top-level Scenarios and Examples"
+      And I should see "Description for all Scenarios and Examples"
+      And I should see "Description for all Scenario Outlines"
+      And I should see "Description for Example tables"
 
     @markdown @html
     Scenario: A feature's description is written under its heading

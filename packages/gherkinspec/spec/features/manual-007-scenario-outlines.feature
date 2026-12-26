@@ -71,8 +71,7 @@ tables. With JavaScript, its steps show the values of the example chosen.
             | thing                                                                                          |
             | a-thing-much-too-long-to-fit-on-a-small-screen-beside-anything-at-all-even-in-a-fixed-width-font |
       ```
-      When I click "Index" in the "Footer" menu
-      And I click "Three" in the "Index" region
+      When I click "Three" in the "Index" region
       Then the Examples table should scroll sideways in the scenario
 
   Rule: Choosing an example

@@ -77,11 +77,17 @@ nothing in it is ever deleted, so for a clean manual, delete the folder first. S
 at any time, it's best kept out of git (`manual/` in `.gitignore`) and written where it's published,
 as in CI. All of the README's text, without its index, is its front page. The
 whole spec is on it, and the Sidebar links to every subject, facet, rule and scenario: a link scrolls
-to its place. Each subject's banner, with its name and description, sticks while it's being read, and
-below it, each facet's. With JavaScript, the Sidebar follows the page, marking what's being read. The
-Sidebar can be hidden on larger screens; on small screens, the footer's Index button shows it. Its
-heading sticks at its top, with a Settings button that shows the settings below it: they highlight a
-layer group's or a layer's scenarios, in the group's color, and show or hide each layer's.
+to its place. Each subject's banner, with its name and description, sticks while it's being read on
+larger screens, and below it, each facet's. With JavaScript, the Sidebar follows the page, marking
+what's being read.
+
+The App bar, in the top right corner on larger screens and across the bottom on small ones, has the
+same buttons on each: Show or Hide Index, Settings, and on small screens, Manual. On larger screens the
+Index is a sidebar, shown at first, and the Settings open below the App bar; on small screens, the
+Index or the Settings cover the manual until Manual is clicked. The Settings choose whether
+descriptions are hidden, shown, or sticky (Automatic, at first: sticky on larger screens, shown on
+small ones), and highlight a layer group's or a layer's scenarios, in the group's color, and show or
+hide each layer's.
 
 Its Gherkin is written as in an IDE, indented as in a feature file, and the page is dark when the
 system is. Rules and scenarios are shown by name, with each scenario's layers at the end of its name;
@@ -95,10 +101,6 @@ the screen, showing the Background of the rule being read, or "No Background.", 
 room between rules. Steps that don't fit scroll in it, and it shows when there are more. The banner's "Background beside" button puts them inline instead.
 Inline, or where the page is narrow, they stick above the scenarios, collapsed, and open to at most 5
 lines. A button shows the Background full screen.
-
-On small screens, a menu at the bottom shows one screen at a time: the Index (the Sidebar), the Feature
-(the subject's and facet's descriptions), the Scenario, or the Background (the current rule's, full
-screen). What isn't there can't be chosen.
 
 It works without JavaScript, in browsers since 2023. Its links are made from names, so renaming a rule
 or scenario changes them.

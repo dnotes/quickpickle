@@ -31,8 +31,13 @@ the application.
 
       Rule: Example Rule
 
+        Description for a Rule
+
         @api @ui
         Scenario: Example Scenario
+
+          Description for a Scenario
+
           When I build a Gherkin Spec
           Then it looks like this
     ```
@@ -55,27 +60,81 @@ the application.
 
   Rule: Showing or hiding the Index
 
+    @html @mobile @tablet @desktop @widescreen @js @nojs
+    Scenario: Showing or hiding the Index
+
+      Given the Index is hidden
+      When I click "Show Index" in the "App bar" menu
+      Then I should see the "Index" region
+      When I click "Hide Index" in the "App bar" menu
+      Then I should not see the "Index" region
+
     @html @mobile @js @nojs
-    Scenario: ...on small screens
+    Scenario: The Index starts out hidden on mobile devices
 
       Image: ../screenshots/manual-layout-mobile-light.png
 
-      On mobile devices and small screens, the index is an overlay shown from
-      a button in the footer.
-
-      When I click "Index" in the "Footer" menu
-      Then I should see the "Index" region
+      Then I should not see the "Index" region
 
     @html @tablet @desktop @widescreen @js @nojs
-    Scenario: ...on larger screens
-
-      On larger screens, the index is a sidebar on the left side of the screen.
-      It is shown by default but may be hidden.
-
-      When I click "Hide Sidebar"
-      Then I should not see the "Index" region
-      When I click "Show Sidebar"
+    Scenario: ...but shows as a sidebar for larger screens
       Then I should see the "Index" region
+
+  Rule: Opening the settings menu
+
+    @html @mobile @js @nojs
+    Scenario: Opening the settings menu
+
+      Open the settings menu by clicking on the link in the main menu.
+      On mobile devices, the "Settings" menu is fullscreen.
+
+      When I click "Settings" in the "App bar" menu
+      Then I should see the "Settings" menu
+      When I click "Manual" in the "App bar" menu
+      Then I should not see the "Settings" menu
+
+    @html @tablet @desktop @widescreen @js @nojs
+    Scenario: ...which closes with "Settings" again on larger screens
+      When I click "Settings" in the "App bar" menu
+      Then I should see the "Settings" menu
+      When I click "Settings" in the "App bar" menu
+      Then I should not see the "Settings" menu
+
+  Rule: Descriptions
+
+    @html @mobile @tablet @desktop @widescreen
+    Scenario: ...are shown by default
+      Then I should see "This is a Subject in a Gherkin Spec."
+      And I should see "Description for a Scenario"
+
+    @html @tablet @desktop @widescreen @js @nojs
+    Scenario: ...sticky on large screens
+      Then the subject's description should be sticky
+
+    @html @mobile @js @nojs
+    Scenario: ...but not on mobile
+      Then the subject's description should not be sticky
+      But I should see "This is a Subject in a Gherkin Spec."
+
+  Rule: Descriptions settings
+
+    @html @mobile @desktop @js @nojs
+    Scenario: Hiding all descriptions
+      When I choose "Hidden" for the "Descriptions" input in the "Settings" menu
+      Then I should not see "This is a Subject in a Gherkin Spec."
+      And I should not see "Description for a Rule"
+      And I should not see "Description for a Scenario"
+
+    @html @desktop @js @nojs
+    Scenario: Showing descriptions
+      When I choose "Shown" for the "Descriptions" input in the "Settings" menu
+      Then the subject's description should not be sticky
+      But I should see "This is a Subject in a Gherkin Spec."
+
+    @html @mobile @js @nojs
+    Scenario: Making descriptions sticky
+      When I choose "Sticky" for the "Descriptions" input in the "Settings" menu
+      Then the subject's description should be sticky
 
   Rule: Readme file text
 

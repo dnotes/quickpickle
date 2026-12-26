@@ -9,14 +9,35 @@ export const STYLE = `
   --group-behavior: hsl(210 45% 26%); --group-interaction: hsl(140 35% 22%); --group-other: hsl(0 0% 25%); --shadow: rgba(0, 0, 0, .4); --shadow-strong: rgba(0, 0, 0, .7) } }
 * { box-sizing: border-box }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-/* The Sidebar can be hidden, on larger screens, with its button; then a button at the page's edge shows it. */
-.sidebar-toggle { font-size: .72rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .15rem .65rem; background: var(--bg); cursor: pointer; user-select: none }
-.sidebar-toggle:hover { border-color: var(--accent) }
-body:has(#hide-sidebar:focus-visible) .sidebar-toggle { outline: 2px solid var(--accent); outline-offset: 2px }
-.sidebar-toggle.show { display: none; position: fixed; left: .5rem; bottom: .75rem; z-index: 6; box-shadow: 0 1px 4px var(--shadow-strong) }
-body:has(#hide-sidebar:checked) { grid-template-columns: 1fr }
-body:has(#hide-sidebar:checked) :is(nav[aria-label="Index"], .divider) { display: none }
-body:has(#hide-sidebar:checked) .sidebar-toggle.show { display: block }
+/* The App bar: the same buttons on every screen, each an icon above its name, across the bottom on small
+   screens and in the top right corner on larger ones. On small screens they're radios, one screen at a
+   time: the Manual, the Index or the Settings; on larger ones, checkboxes that hide the Index (the
+   Sidebar) and show the Settings, below the App bar. */
+:root { --app-bar: 10.5rem; --app-bar-height: 3.6rem }
+nav[aria-label="App bar"] { position: fixed; z-index: 20; display: flex; gap: .2rem; padding: .2rem; background: var(--bg) }
+nav[aria-label="App bar"] label { position: relative; display: flex; flex-direction: column; align-items: center; gap: .1rem; min-width: 4.8rem; padding: .3rem .4rem; border-radius: 6px; font-size: .72rem; line-height: 1.2; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap }
+nav[aria-label="App bar"] svg { width: 1.3rem; height: 1.3rem }
+nav[aria-label="App bar"] input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none }
+nav[aria-label="App bar"] label:hover { color: var(--accent) }
+nav[aria-label="App bar"] label:has(input:focus-visible) { outline: 2px solid var(--accent) }
+nav[aria-label="App bar"] label:has(:is([name="screen"], #show-settings):checked) { color: var(--fg); background: var(--soft); font-weight: 600 }
+nav[aria-label="App bar"] label:has(:is([name="screen"], #show-settings):checked) svg { color: var(--accent) }
+nav[aria-label="App bar"] .when-on, nav[aria-label="App bar"] label:has(#hide-index:checked) .when-off { display: none }
+nav[aria-label="App bar"] label:has(#hide-index:checked) .when-on { display: inline }
+.settings { display: none; position: fixed; z-index: 20; overflow: auto; padding: .8rem 1rem; background: var(--code); font-size: .9rem }
+.settings .setting { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; font-weight: 700; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.settings select { font: inherit; font-size: .85rem; letter-spacing: normal; text-transform: none; font-weight: 400; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .15rem .3rem }
+@media not all and (max-width: 64rem) {
+  nav[aria-label="App bar"] { top: .5rem; right: .75rem; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 1px 4px var(--shadow) }
+  nav[aria-label="App bar"] .small { display: none }
+  body:has(#show-settings:checked) .settings { display: block; top: calc(var(--app-bar-height) + 1rem); right: .75rem; width: min(26rem, 100vw - 1.5rem); max-height: 70vh; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 12px var(--shadow-strong) }
+  body:has(#hide-index:checked) { grid-template-columns: 1fr }
+  body:has(#hide-index:checked) :is(nav[aria-label="Index"], .divider) { display: none }
+  /* The banners leave room for the App bar, and what's beside it. */
+  .banner { padding-right: calc(var(--gutter) + var(--app-bar)) }
+  .background-beside { right: calc(var(--gutter) + var(--app-bar)) !important }
+  html.js .rule > section.background.full .fullscreen { right: calc(var(--app-bar) + 1.5rem) !important }
+}
 body { margin: 0; display: grid; grid-template-columns: var(--sidebar, 30rem) 1fr; min-height: 100vh }
 /* The divider between the Sidebar and the page, added by the script: drag it, or use the arrow keys. */
 .divider { position: fixed; top: 0; bottom: 0; left: calc(var(--sidebar, 30rem) - 3px); width: 6px; cursor: col-resize; touch-action: none; z-index: 1 }
@@ -27,16 +48,9 @@ nav[aria-label="Index"] { background: var(--code); border-right: 1px solid var(-
   nav[aria-label="Index"] { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line) }
   .divider { display: none }
 }
-/* The Sidebar's heading sticks at its top, with the Settings button at its end, a checkbox that shows
-   the settings panel below the heading, sticking with it. */
+/* The Sidebar's heading sticks at its top. */
 nav .nav-top { position: sticky; top: -1rem; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: -1rem -1rem 1rem; padding: 1rem 1rem .6rem; background: var(--code); border-bottom: 2px solid var(--accent) }
 nav .title { flex: 1; font-size: 1.15rem; font-weight: 700; margin: 0 }
-nav .settings-toggle { position: relative; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .15rem .65rem; background: var(--bg); cursor: pointer }
-nav .settings-toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
-nav .settings-toggle:has(input:checked) { color: var(--accent); border-color: var(--accent); background: var(--soft) }
-nav .settings-toggle:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
-nav .nav-top .settings { display: none; flex-basis: 100%; max-height: 60vh; overflow: auto }
-nav .nav-top:has(#show-settings:checked) .settings { display: block }
 nav ul { padding-left: 1.2rem; margin: .15rem 0 }
 nav > ul, nav :is(.subject, .facet) > details > ul { list-style: none; padding-left: 0 }
 nav li.entry { list-style: disc; margin-left: 1.1rem }
@@ -68,8 +82,7 @@ nav details[open] > summary::before { transform: rotate(90deg) }
 nav .subject > a::before, nav .facet > a::before { content: ""; display: inline-block; width: .9em }
 fieldset { border: 0; margin: 0 0 .6rem; padding: 0 }
 legend { font-weight: 700; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem }
-nav .settings fieldset:first-child { margin-top: 0 }
-nav .settings fieldset { margin-top: .5rem }
+.settings fieldset { margin-top: .5rem }
 .chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .3rem }
 .chip { display: inline-flex; align-items: center; gap: .3em; padding: .05rem .55rem .05rem .35rem; border: 1px solid var(--line); border-radius: 999px; font-size: .72rem; cursor: pointer; user-select: none; background: var(--bg) }
 .chip:has(input:disabled) { opacity: .45; cursor: default }
@@ -83,8 +96,8 @@ main { --gutter: 2rem; padding: 0 var(--gutter) 1.5rem; min-width: 0 }
 h1 { font-size: 1.3rem; margin: 0 0 .8rem }
 section[aria-label] { margin-bottom: 1.5rem }
 /* The banner: the subject and facet shown (or the README's title and intro). It's set apart, across
-   the page, and it sticks, so where you are in the spec is always shown; on small screens, a subject's
-   descriptions show only as the Feature, so it's short. Rules and scenarios slide under it. */
+   the page, and it sticks, so where you are in the spec is always shown, as the Settings choose (see
+   below). Rules and scenarios slide under it. */
 .banner { position: sticky; top: 0; z-index: 5; display: flex; flex-direction: column; gap: .3rem; margin: 0 calc(-1 * var(--gutter)) 1.2rem; padding: .8rem var(--gutter) .7rem; background: var(--banner-bg); border-bottom: 1px solid var(--banner-line); box-shadow: 0 2px 6px var(--shadow) }
 .banner :is(h1, h2, h3) { margin: 0 }
 .overview .banner h1 { font-size: 1.35rem }
@@ -99,6 +112,11 @@ section[aria-label] { margin-bottom: 1.5rem }
 .facet { scroll-margin-top: var(--subject-banner, 0px) }
 /* A facet's banner, in the page like a subject's: it sticks below the subject's while the facet is read. */
 .facet > .banner { top: var(--subject-banner, 0px); z-index: 4; padding-top: .5rem; padding-bottom: .5rem }
+/* Descriptions, as the Settings choose: hidden, shown, or shown and sticking with their subject's and
+   facet's banners. At first they stick on larger screens, and scroll away on small ones. */
+body:has(#descriptions [value="hidden"]:checked) main :is(.description:not(.readme), .more) { display: none }
+body:has(#descriptions [value="shown"]:checked) .banner { position: relative }
+@media (max-width: 64rem) { body:not(:has(#descriptions [value="sticky"]:checked)) .banner { position: relative } }
 /* The front page's banner is all of the README's text above the index, and scrolls away. */
 .overview .banner { position: relative }
 .overview .banner .description { max-height: none }
@@ -236,38 +254,17 @@ img { max-width: 100% }
    without the script, the one linked to. */
 
 
-/* The bottom menu, on small screens: one screen at a time, chosen with its radios, which look like
-   buttons. The Sidebar shows only as the Index, and a subject's and facet's descriptions only as the
-   Feature. Without the script, the Background screen shows each rule's Background, collapsed, and the
-   front page, or a page with no Backgrounds, greys out what isn't there. */
-.screens { display: none }
+/* On small screens, the App bar is across the bottom, and the Index or the Settings cover the page, which
+   stays where it is beneath, so a link scrolls it to its place even without the script. */
 @media (max-width: 64rem) {
-  nav[aria-label="Footer"] { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20 }
-  .screens { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: .3rem; gap: .3rem; border: 0; border-top: 1px solid var(--line); background: var(--bg) }
-  .screens legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-  .screens input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
-  .screens input:disabled { cursor: default }
-  .screens label { position: relative; text-align: center; font-size: .8rem; padding: .55rem .2rem; border-radius: 6px; cursor: pointer; color: var(--muted) }
-  .screens label:has(input:checked) { background: var(--soft); color: var(--accent); font-weight: 600 }
-  .screens label:has(input:focus-visible) { outline: 2px solid var(--accent) }
-  .screens label:has(input:disabled) { opacity: .35 }
-  .screens label:has(input:checked:disabled) { background: none; color: var(--muted); font-weight: 400 }
-  html:not(.js) body:not(:has(main :target:not(.overview))) .screens label:not(:has(#screen-index)),
-  html:not(.js) body:not(:has(section.background)) .screens label:has(#screen-background) { opacity: .35; pointer-events: none }
-  body { padding-bottom: 3.5rem }
+  nav[aria-label="App bar"] { left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); padding: .3rem; gap: .3rem; border-top: 1px solid var(--line) }
+  nav[aria-label="App bar"] .large, nav[aria-label="App bar"] .hide-index, body:has(#screen-index:checked) nav[aria-label="App bar"] .show-index { display: none }
+  body:has(#screen-index:checked) nav[aria-label="App bar"] .hide-index { display: flex }
+  body:has(#screen-settings:checked) .settings { display: block; inset: 0 0 var(--app-bar-height) }
+  body { padding-bottom: var(--app-bar-height) }
   main { --gutter: 1rem }
   nav[aria-label="Index"] { display: none; border-bottom: 0 }
-  .sidebar-toggle, body:has(#hide-sidebar:checked) .sidebar-toggle.show { display: none }
-  /* The Index covers the page, which stays where it is beneath, so a link scrolls it to its place
-     even without the script. */
-  body:has(#screen-index:checked) nav[aria-label="Index"] { display: block; position: fixed; inset: 0 0 3.5rem; z-index: 15; overflow: auto }
-  .subject .banner :is(.description, .more) { display: none }
-  body:has(#screen-feature:checked) .subject .banner :is(.description, .more) { display: block }
-  body:has(#screen-feature:checked) .subject .banner .description { max-height: none }
-  body:has(#screen-feature:checked) :is(.subject > :not(.banner, .facet), .facet > :not(.banner)) { display: none }
-  html.js body:has(#screen-feature:checked) .facet:not(.current-facet) { display: none }
-  html.js body:has(#screen-feature:checked) main > :not(.subject.current-subject) { display: none }
-  html:not(.js) body:has(#screen-background:checked) main .rule :is(section[aria-label="Scenario"], .rule-line ~ .description) { display: none }
-  html.js .rule > section.background.full { bottom: 3.3rem }
+  body:has(#screen-index:checked) nav[aria-label="Index"] { display: block; position: fixed; inset: 0 0 var(--app-bar-height); z-index: 15; overflow: auto }
+  html.js .rule > section.background.full { bottom: var(--app-bar-height) }
 }
 `

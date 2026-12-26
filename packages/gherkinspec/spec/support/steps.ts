@@ -19,11 +19,11 @@ import { parseSpec, writeIndex, writeHtml, specJson, type SpecIssue, type SpecFe
 // ===========================================================================
 
 // The manual's names for the parts of its screen, which every web-spec step understands, as in `I click
-// "Two" in the "Index" region` or `I click "Index" in the "Footer" menu`.
+// "Two" in the "Index" region` or `I click "Settings" in the "App bar" menu`.
 const parts:Record<string, string> = {
   'Index region': 'nav[aria-label="Index"]',
-  'Footer menu': 'nav[aria-label="Footer"]',
-  'Settings menu': 'nav .settings',
+  'App bar menu': 'nav[aria-label="App bar"]',
+  'Settings menu': 'section.settings',
   'Manual region': 'main',
 }
 // ...and the parts of what's being read: the scenario the manual's script marks as current, or without
@@ -84,8 +84,20 @@ class SpecWorld extends PlaywrightWorld {
     rmSync(`${file}.diff.png`, { force: true })
   }
 
+  // A person clicks only what they can see: the App bar has buttons for small screens and for larger
+  // ones, with the same names, and shows one set.
+  getTextLocator(el:Locator|Page, text:string, exact = false) {
+    const found = super.getTextLocator(el, text, exact)
+    return this.info.stepType === 'Action' ? found.filter({ visible: true }) : found
+  }
+
   // Whatever's found, it's found once the manual has stopped scrolling, after following a link.
   async getTarget(el:Locator|Page, identifier:string, role:string, text:string|null = null, options:{ wait?:boolean|'try', includeHidden?:boolean } = {}) {
+    // Doing something in the Index or the Settings opens them first, from the App bar, as a person would.
+    const opens = ({ 'Index region': 'Show Index', 'Settings menu': 'Settings' } as Record<string, string>)[`${identifier} ${role}`]
+    if (opens && this.info.stepType === 'Action' && !await this.fullPage.locator(parts[`${identifier} ${role}`]).isVisible()) {
+      await this.fullPage.locator('nav[aria-label="App bar"] label:visible', { hasText: opens }).click()
+    }
     if (!this.data.settled) {
       // (polled from here, since the page can't run timers without JavaScript)
       for (let last = -1, still = 0; still < 5; await this.fullPage.waitForTimeout(16)) {
@@ -550,14 +562,29 @@ Then('the JSON should have no value at {string}', (world:SpecWorld, path:string)
 // Manual
 // ===========================================================================
 
-// The manual's layout: the first scenario is read, the Settings are open where they're shown, and each
-// part of the screen is outlined and labeled with the name steps use for it. The screenshot is compared
-// with the one saved before, or saved, the first time: one for each size and theme.
+// Where the Index is shown, it's hidden from the App bar.
+Given('the Index is hidden', async (world:SpecWorld) => {
+  const manual = await page(world)
+  if (await manual.locator(parts['Index region']).isVisible()) await manual.locator('nav[aria-label="App bar"] label:visible', { hasText: 'Hide Index' }).click()
+  await expect.poll(() => manual.locator(parts['Index region']).isVisible()).toBe(false)
+})
+
+// The first subject's description sticks at the top of the screen, in its banner.
+Then('the subject\'s description {should} be sticky', async (world:SpecWorld, should:boolean) => {
+  const description = (await page(world)).locator('.subject > .banner .banner-subject .description').first()
+  await expect.poll(() => description.isVisible()).toBe(true)
+  await expect.poll(() => description.evaluate(el => {
+    for (let at:Element|null = el; at; at = at.parentElement) if (getComputedStyle(at).position === 'sticky') return true
+    return false
+  })).toBe(should)
+})
+
+// The manual's layout: the first scenario is read, and each part of the screen is outlined and labeled
+// with the name steps use for it. The screenshot is compared with the one saved before, or saved, the
+// first time: one for each size and theme.
 Then('the layout screenshot should match', async (world:SpecWorld) => {
   const manual = await page(world)
   await manual.evaluate(() => { location.hash = document.querySelector('.group')!.id })
-  const settings = manual.locator('.settings-toggle')
-  if (await settings.isVisible()) await settings.click()
   await manual.waitForTimeout(400)
   const outlined:[string, Locator, string][] = [
     ['Manual region', await world.getTarget(manual, 'Manual', 'region'), '#1a7f37'],
@@ -565,8 +592,7 @@ Then('the layout screenshot should match', async (world:SpecWorld) => {
     ['Current Background region', await world.getTarget(manual, 'Current Background', 'region'), '#bc4c00'],
     ['Layers', (await world.getTarget(manual, 'Current Scenario', 'region')).locator('h3 .tags'), '#cf222e'],
     ['Index region', await world.getTarget(manual, 'Index', 'region', null, { wait: false }), '#0969da'],
-    ['Settings menu', await world.getTarget(manual, 'Settings', 'menu', null, { wait: false }), '#8250df'],
-    ['Footer menu', await world.getTarget(manual, 'Footer', 'menu', null, { wait: false }), '#0969da'],
+    ['App bar menu', await world.getTarget(manual, 'App bar', 'menu', null, { wait: false }), '#0969da'],
   ]
   // each one's first part on the screen
   const boxes = await Promise.all(outlined.map(async ([name, locator, color]) => ({ name, color, box: await locator.evaluateAll(els => {
@@ -582,14 +608,17 @@ Then('the layout screenshot should match', async (world:SpecWorld) => {
     for (const { name, color, box } of boxes) {
       if (!box) continue
       const top = Math.max(box.top, 0) + 2, left = Math.max(box.left, 0) + 2
-      const width = Math.min(box.right, innerWidth) - left - 2, height = Math.min(box.bottom, innerHeight) - top - 2
+      // what's beneath the App bar, across the bottom on small screens, doesn't show
+      const bar = document.querySelector('nav[aria-label="App bar"]')!.getBoundingClientRect()
+      const bottom = name !== 'App bar menu' && bar.top > innerHeight / 2 ? bar.top : innerHeight
+      const width = Math.min(box.right, innerWidth) - left - 2, height = Math.min(box.bottom, bottom) - top - 2
       const outline = overlay.appendChild(document.createElement('div'))
       outline.style.cssText = `position: absolute; top: ${top}px; left: ${left}px; width: ${width}px; height: ${height}px; border: 3px solid ${color}; border-radius: 4px`
       const label = outline.appendChild(document.createElement('span'))
       label.textContent = name
       // above the outline where there's room, so it covers nothing in it; or else in a corner: the
       // Manual's at the bottom, since the Sticky Header's label is at its top
-      const above = top > 20 && name !== 'Settings menu'
+      const above = top > 20
       const corner = name === 'Manual region' ? 'bottom: -3px; right: -3px' : `${above ? 'bottom: 100%' : 'top: -3px'}; ${name === 'Layers' ? 'right' : 'left'}: -3px`
       label.style.cssText = `position: absolute; ${corner}; padding: 3px 6px; color: white; background: ${color}; border-radius: ${above ? '4px 4px 0 0' : '4px 0 4px 0'}`
     }
@@ -613,7 +642,7 @@ Then('the Index should be {int} pixels wide', async (world:SpecWorld, width:numb
 })
 
 // In the web page: a scenario's at the top of the screen, below what sticks there.
-Then('the {string} scenario should be scrolled to', async (world:SpecWorld, name:string) => {
+Then('the {string} scenario should be at the top of the screen', async (world:SpecWorld, name:string) => {
   const scenario = (await page(world)).locator('article.scenario').filter({ has: world.page!.locator('h3 .name', { hasText: name }) }).first()
   await expect.poll(() => scenario.evaluate(el => { const top = el.getBoundingClientRect().top; return top > 0 && top < innerHeight / 2 })).toBe(true)
 })

@@ -200,30 +200,15 @@ while the rule is read; elsewhere, it's above them, collapsed.
           Scenario: Three
             When I do one thing
       ```
-      When I click "Index" in the "Footer" menu
-      And I click "Three" in the "Index" region
+      When I click "Three" in the "Index" region
       And I click "Background" in the "Current Background" region
       Then the Background should show there's more below
 
     @html @mobile
-    Scenario: ...or fills the Background screen
-      When I click "Index" in the "Footer" menu
-      And I click "Another" in the "Index" region
-      And I click "Background" in the "Footer" menu
+    Scenario: ...or fills the screen, on small screens too
+      When I click "Another" in the "Index" region
+      And I click "Full screen" in the "Current Background" region
       Then the Background should fill the screen
-
-    @html @mobile
-    Scenario: ...which can't be chosen where there's no Background
-      Given the following feature in "Example-Plain.feature":
-      ```gherkin
-      Feature: Example: Plain
-        @api
-        Scenario: Three
-          When I do one thing
-      ```
-      When I click "Index" in the "Footer" menu
-      And I click "Three" in the "Index" region
-      Then the "Background" radio should be disabled
 
   Rule: Resizing the Background
 

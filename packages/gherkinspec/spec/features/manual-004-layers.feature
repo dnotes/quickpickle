@@ -1,7 +1,6 @@
 Feature: Manual: Layers
 
-Each scenario shows its layers. The Sidebar's Settings, collapsed at first,
-highlight a layer group's or a layer's scenarios, and show or hide each layer's.
+Each scenario shows its layers. The Settings, in the menu, highlight a layer group's or a layer's scenarios, and show or hide each layer's.
 
   Background:
     Given the following config:
@@ -55,8 +54,7 @@ highlight a layer group's or a layer's scenarios, and show or hide each layer's.
 
     @html @nojs
     Scenario Outline: Highlighting <control>
-      When I click "Settings" in the "Index" region
-      And I check the "Highlight <control>" checkbox
+      When I click the "Highlight <control>" checkbox in the "Settings" menu
       Then the "<highlighted>" scenario should be highlighted
       But the "<other>" scenario should not be highlighted
 
@@ -69,22 +67,19 @@ highlight a layer group's or a layer's scenarios, and show or hide each layer's.
 
     @html @nojs @light @dark
     Scenario: ...in the group's color
-      When I click "Settings" in the "Index" region
-      And I check the "Highlight @ui" checkbox
+      When I click the "Highlight @ui" checkbox in the "Settings" menu
       Then the "Two" scenario should be highlighted like "interaction"
 
     @html
     Scenario: A group's highlight turns its layers' off
-      When I click "Settings" in the "Index" region
-      And I check the "Highlight interaction" checkbox
+      When I click the "Highlight interaction" checkbox in the "Settings" menu
       Then the "Highlight @ui" checkbox should be disabled
-      When I uncheck the "Highlight interaction" checkbox
+      When I click the "Highlight interaction" checkbox in the "Settings" menu
       Then the "Highlight @ui" checkbox should be enabled
 
     @html @nojs
     Scenario: A rule is highlighted only for the scenario merged into it
-      When I click "Settings" in the "Index" region
-      And I check the "Highlight behavior" checkbox
+      When I click the "Highlight behavior" checkbox in the "Settings" menu
       Then the "One" rule should be highlighted in the Index
       But the "Two" rule should not be highlighted in the Index
 
@@ -92,7 +87,6 @@ highlight a layer group's or a layer's scenarios, and show or hide each layer's.
 
     @html @nojs
     Scenario: Hiding a layer
-      When I click "Settings" in the "Index" region
-      And I uncheck the "Show @ui" checkbox
+      When I click the "Show @ui" checkbox in the "Settings" menu
       Then the "Two" link should be hidden
       But the "Another" link should be visible

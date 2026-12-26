@@ -112,7 +112,7 @@ these arbitrary descriptions in the following ways:
   - Descriptions can have any text
 - Descriptions are written in Markdown `@markdown` `@html`
   - ...but HTML is escaped and shown as text for the manual `@html`
-- Choosing which descriptions show
+- Choosing which descriptions are written in the Readme
   - Descriptions 0: none `@markdown`
   - Descriptions 1: Subjects `@markdown`
   - Descriptions 2: Facets / Subheadings `@markdown`
@@ -121,6 +121,7 @@ these arbitrary descriptions in the following ways:
   - Descriptions 5: all Scenarios and Examples `@markdown`
   - Descriptions 5: all Scenario Outlines `@markdown`
   - Descriptions 5: Example tables `@markdown`
+  - ...but the manual shows all of them `@html`
   - A feature's description is written under its heading `@markdown` `@html`
   - ...and a rule's or scenario's in its list item `@markdown` `@html`
   - A scenario outline's description is only printed once, even if it is expanded `@markdown` `@html`
@@ -257,10 +258,20 @@ the application.
   - desktop `@html`
   - tablet `@html`
   - mobile `@html`
-- Showing or hiding the Index
-  - ...on small screens `@html`
-    <br>![...on small screens](./screenshots/manual-layout-mobile-light.png)
-  - ...on larger screens `@html`
+- Showing or hiding the Index `@html`
+  - The Index starts out hidden on mobile devices `@html`
+    <br>![The Index starts out hidden on mobile devices](./screenshots/manual-layout-mobile-light.png)
+  - ...but shows as a sidebar for larger screens `@html`
+- Opening the settings menu `@html`
+  - ...which closes with "Settings" again on larger screens `@html`
+- Descriptions
+  - ...are shown by default `@html`
+  - ...sticky on large screens `@html`
+  - ...but not on mobile `@html`
+- Descriptions settings
+  - Hiding all descriptions `@html`
+  - Showing descriptions `@html`
+  - Making descriptions sticky `@html`
 - Readme file text `@html`
 
 ### [Index](features/manual-002-index.feature)
@@ -298,7 +309,6 @@ the application.
 
 - Seeing where you are `@html`
   - ...even without JavaScript `@html`
-  - ...with their descriptions in the Feature screen, on small screens `@html`
   - ...with the scenario's name right below its rule's `@html`
 
 ### [Backgrounds](features/manual-006-backgrounds.feature)
@@ -314,8 +324,7 @@ the application.
   - ...or fills the screen `@html`
 - Reading below the Background `@html`
   - ...which shows when it has more steps than fit `@html`
-  - ...or fills the Background screen `@html`
-  - ...which can't be chosen where there's no Background `@html`
+  - ...or fills the screen, on small screens too `@html`
 - Resizing the Background `@html`
 
 ### [Scenario Outlines](features/manual-007-scenario-outlines.feature)

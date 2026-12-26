@@ -51,21 +51,19 @@ Index follows along, marking the scenario being read.
     @html @desktop @tablet
     Scenario: Going to a scenario
       When I click "Two" in the "Index" region
-      Then the "Two" scenario should be scrolled to
+      Then the "Two" scenario should be at the top of the screen
 
     @html @mobile
     Scenario: ...from the Index screen, on small screens
-      When I click "Index" in the "Footer" menu
-      And I click "Two" in the "Index" region
-      Then the "Two" scenario should be scrolled to
+      When I click "Two" in the "Index" region
+      Then the "Two" scenario should be at the top of the screen
       And the "Index" region should be hidden
 
     @html @mobile @nojs
     Scenario: ...even without JavaScript
-      When I click "Index" in the "Footer" menu
-      And I click "Two" in the "Index" region
-      And I click "Scenario" in the "Footer" menu
-      Then the "Two" scenario should be scrolled to
+      When I click "Two" in the "Index" region
+      And I click "Manual" in the "App bar" menu
+      Then the "Two" scenario should be at the top of the screen
 
   Rule: Following along
 

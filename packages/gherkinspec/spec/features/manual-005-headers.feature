@@ -68,14 +68,6 @@ is; below them, the rule's name, then the scenario's.
       Then "The subject's description." should be in the "Sticky Header" region
       And "The subheading's description." should be in the "Sticky Header" region
 
-    @html @mobile
-    Scenario: ...with their descriptions in the Feature screen, on small screens
-      When I click "Index" in the "Footer" menu
-      And I click "Two" in the "Index" region
-      Then "The subheading's description." should not be on the page
-      When I click "Feature" in the "Footer" menu
-      Then "The subheading's description." should be in the "Sticky Header" region
-
     @html @tablet @desktop
     Scenario: ...with the scenario's name right below its rule's
       Given the following feature in "Example-Long.feature":

@@ -43,10 +43,13 @@ document.querySelectorAll('.subject .banner .description').forEach(text => {
 })
 // The banners' heights: a subject's, and each facet's, which sticks below it. What sticks in a subject or
 // facet sticks below all of its banners, and links scroll there.
+// Where they don't stick, what sticks goes below the App bar, where it's at the top of the screen.
 const measure = () => {
   const height = banner => banner?.offsetParent && getComputedStyle(banner).position === 'sticky' ? banner.offsetHeight : 0
+  const bar = document.querySelector('nav[aria-label="App bar"]').getBoundingClientRect()
+  const floor = bar.top < innerHeight / 2 ? Math.ceil(bar.bottom) : 0
   for (const subject of document.querySelectorAll('.subject')) {
-    const above = height(subject.querySelector(':scope > .banner'))
+    const above = Math.max(height(subject.querySelector(':scope > .banner')), floor)
     subject.style.setProperty('--subject-banner', above + 'px')
     subject.style.setProperty('--banner', above + 'px')
     for (const facet of subject.querySelectorAll(':scope > .facet')) facet.style.setProperty('--banner', above + height(facet.querySelector(':scope > .banner')) + 'px')
@@ -55,6 +58,7 @@ const measure = () => {
 const observer = new ResizeObserver(measure)
 document.querySelectorAll('.banner').forEach(b => observer.observe(b))
 addEventListener('hashchange', measure)
+addEventListener('resize', measure)
 measure()
 // Each rule's Background is open: a pane beside its scenarios in a wide page, or a short panel that
 // sticks above them in a narrow one; it names the scenario at reading height, which is marked.
@@ -100,7 +104,6 @@ panels.forEach(panel => {
   full.setAttribute('aria-pressed', 'false')
   full.addEventListener('click', () => {
     fullScreen(panel, !panel.classList.contains('full'))
-    if (!panel.classList.contains('full') && screen('background').checked) show('scenario')
   })
   panel.prepend(full)
   panelHeight.observe(panel)
@@ -177,7 +180,6 @@ const track = () => {
   document.querySelectorAll('.facet.current-facet').forEach(f => { if (f !== facet) f.classList.remove('current-facet') })
   facet?.classList.add('current-facet')
   follow(front ? null : entryOf(pick))
-  available()
   stick()
 }
 // A scenario's entry in the Sidebar: an Outline's, for the example chosen, if each has its own; a
@@ -196,34 +198,12 @@ const follow = link => {
   const box = link.getBoundingClientRect(), nav = sidebar.getBoundingClientRect(), top = sidebar.querySelector('.nav-top').offsetHeight
   if (box.top < nav.top + top || box.bottom > nav.bottom) sidebar.scrollTop += box.top - nav.top - (nav.height + top) / 2
 }
-// The bottom menu, on small screens: the Index (the Sidebar), the Feature (the banner, with its
-// descriptions), the Scenario (the rules and scenarios), or the Background (the current rule's, full
-// screen). Its radios work without this; with it, what isn't there is disabled, and following a link
-// shows the Scenario.
-const screen = name => document.getElementById('screen-' + name)
-const panelShown = () => atFront ? null : current?.closest('.rule').querySelector(':scope > section.background')
-const available = () => {
-  screen('feature').disabled = atFront
-  screen('scenario').disabled = atFront
-  screen('background').disabled = atFront || !panelShown()
-  // The front page is the Scenario screen's, though there's no scenario to choose.
-  if (document.querySelector('.screens input:checked')?.disabled) { screen('scenario').checked = true; showScreen(null, false) }
-}
-const show = name => {
-  screen(name).checked = true
-  showScreen()
-}
-const showScreen = (_, scroll = true) => {
-  const name = document.querySelector('.screens input:checked')?.value
-  measure()
-  document.querySelectorAll('section.background.full').forEach(p => fullScreen(p, false))
-  if (name === 'background') { const panel = panelShown(); if (panel) fullScreen(panel, true) }
-  if (!scroll) return
-  if (name === 'index') document.querySelector('nav [aria-current]')?.scrollIntoView({ block: 'center' })
-  if (name === 'feature') scrollTo(0, 0)
-  if (name === 'scenario') (current ?? document.querySelector('main :target'))?.scrollIntoView()
-}
-document.querySelector('.screens').addEventListener('change', showScreen)
+// The App bar, on small screens, shows one screen at a time: the Manual, the Index or the Settings. Its
+// radios work without this; with it, the Index scrolls to the scenario being read.
+const showManual = () => { document.getElementById('screen-manual').checked = true }
+document.getElementById('screen-index').addEventListener('change', () => document.querySelector('nav [aria-current]')?.scrollIntoView({ block: 'center' }))
+// Whether descriptions stick changes what sticks above the rules and scenarios.
+document.getElementById('descriptions').addEventListener('change', () => { measure(); requestAnimationFrame(stick) })
 // Beside its scenarios, a rule's Background shows once it's at the top of its column, where it
 // sticks, so it seems to change from rule to rule rather than scroll; coming into view a little below
 // there, as the first rule does, counts. It shows, too, while a scenario in its rule is being read.
@@ -258,9 +238,7 @@ addEventListener('resize', () => requestAnimationFrame(stick))
 addEventListener('scroll', () => requestAnimationFrame(track), { passive: true })
 const followed = () => {
   chooseLinked()
-  screen('scenario').checked = true
-  available()
-  showScreen(null, false)
+  showManual()
   requestAnimationFrame(track)
   requestAnimationFrame(stick)
 }
@@ -270,13 +248,12 @@ addEventListener('hashchange', followed)
 document.querySelector('nav[aria-label="Index"]').addEventListener('click', e => {
   const link = e.target.closest('a')
   if (!link) return
-  screen('scenario').checked = true
+  showManual()
   measure()
   if (link.getAttribute('href') === location.hash) followed()
 })
 try { beside(localStorage.getItem('gherkinspec-background') !== 'inline') } catch { beside(true) }
 track()
-available()
 stick()
 const divider = document.createElement('div')
 Object.assign(divider, { className: 'divider', tabIndex: 0, title: 'Drag to resize; double-click to reset' })
@@ -560,13 +537,12 @@ ${facets.map(f => `<div class="facet" id="${f.viewId}"><section class="banner" a
   const usedGroups = groups.filter(g => layers.some(l => l.group === g))
   const chip = (control:string, label:string, text:string, { checked = false, color = '', className = 'chip' } = {}) =>
     `<label class="${className}"${color ? ` style="--hue: ${color}"` : ''}><input type="checkbox" id="${control}" aria-label="${escapeHtml(label)}"${checked ? ' checked' : ''}>${escapeHtml(text)}</label>`
-  const controls = layers.length ? `<div class="settings">
+  const controls = layers.length ? `
 <fieldset><legend>Highlight</legend>${usedGroups.map(g => `<div class="chips" data-group="${g}">${[
     chip(`highlight-group-${g}`, `Highlight ${g}`, g, { color: groupColor[g] }),
     ...layers.flatMap(l => l.group === g ? [chip(`highlight-${layerId(l.name)}`, `Highlight ${l.name}`, l.name, { color: layerColor(l), className: 'chip in-group' })] : []),
   ].join('')}</div>`).join('')}</fieldset>
-<fieldset><legend>Show</legend><div class="chips">${layers.map(l => chip(`show-${layerId(l.name)}`, `Show ${l.name}`, l.name, { checked: true })).join('')}</div></fieldset>
-</div>` : ''
+<fieldset><legend>Show</legend><div class="chips">${layers.map(l => chip(`show-${layerId(l.name)}`, `Show ${l.name}`, l.name, { checked: true })).join('')}</div></fieldset>` : ''
   const groupOn = (layer:string) => `#highlight-group-${layers.find(l => l.name === layer)!.group}:checked`
   const layerStyle = layers.length ? [
     ...layers.map(l => `body:has(#highlight-${layerId(l.name)}:checked):not(:has(${groupOn(l.name)})) :is(li, article)[data-highlight~="${l.name}"] { background: ${layerColor(l)} }`),
@@ -601,24 +577,40 @@ ${GENERATOR}
 </head>
 <body>
 <nav aria-label="Index">
-<div class="nav-top"><p class="title"><a href="#top">${escapeHtml(title)}</a></p><label for="hide-sidebar" class="sidebar-toggle hide">Hide Sidebar</label>${controls ? `<label class="settings-toggle"><input type="checkbox" id="show-settings">Settings</label>${controls}` : ''}</div>
+<div class="nav-top"><p class="title"><a href="#top">${escapeHtml(title)}</a></p></div>
 <ul>${sidebar.join('\n')}</ul>
 </nav>
 <main>
-<input type="checkbox" id="hide-sidebar" class="visually-hidden" aria-label="Hide Sidebar">
-<label for="hide-sidebar" class="sidebar-toggle show">Show Sidebar</label>
 <section class="overview" id="top" aria-label="Overview">
 <header class="banner"><h1>${escapeHtml(title)}</h1>${intro.trim() ? `<div class="description readme">${rebase(readmeMd.render(intro), dirname(readmePath))}</div>` : ''}</header>
 ${layerList}<h2>Subjects</h2><ul>${spec.subjects.map(s => `<li><a href="#${subjectIds.get(s.name)}">${escapeHtml(s.name)}</a></li>`).join('')}</ul></section>
 ${views.join('\n')}
 </main>
-<nav aria-label="Footer"><fieldset class="screens"><legend>Show</legend>
-${['Index', 'Feature', 'Scenario', 'Background'].map(name => `<label><input type="radio" name="screen" id="screen-${name.toLowerCase()}" value="${name.toLowerCase()}"${name === 'Scenario' ? ' checked' : ''}>${name}</label>`).join('')}
-</fieldset></nav>
+<section class="settings" aria-label="Settings">
+<label class="setting">Descriptions <select id="descriptions">${DESCRIPTIONS.map(([value, text]) => `<option value="${value}"${value ? '' : ' selected'}>${text}</option>`).join('')}</select></label>${controls}
+</section>
+<nav aria-label="App bar">
+<label class="small show-index"><input type="radio" name="screen" id="screen-index" value="index">${icon.index}<span>Show Index</span></label>
+<label class="small hide-index" for="screen-manual">${icon.index}<span>Hide Index</span></label>
+<label class="small"><input type="radio" name="screen" id="screen-manual" value="manual" checked>${icon.manual}<span>Manual</span></label>
+<label class="small"><input type="radio" name="screen" id="screen-settings" value="settings">${icon.settings}<span>Settings</span></label>
+<label class="large"><input type="checkbox" id="hide-index">${icon.index}<span class="when-off">Hide Index</span><span class="when-on">Show Index</span></label>
+<label class="large"><input type="checkbox" id="show-settings">${icon.settings}<span>Settings</span></label>
+</nav>
 <script>${SCRIPT}</script>
 </body>
 </html>
 `
+}
+
+// The Settings' choices of descriptions: at first, they stick on larger screens, and only show on small ones.
+const DESCRIPTIONS = [['', 'Automatic'], ['hidden', 'Hidden'], ['shown', 'Shown'], ['sticky', 'Sticky']]
+// The App bar's icons, above their buttons' names.
+const svg = (d:string) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
+const icon = {
+  index: svg('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'),
+  manual: svg('M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5'),
+  settings: svg('M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'),
 }
 
 /** The mark of a page gherkinspec wrote. */
