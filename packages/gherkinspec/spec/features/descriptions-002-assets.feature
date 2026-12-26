@@ -30,7 +30,7 @@ each written on a line of their own.
       Then the "Example" scenario should have the following media:
         | image | example.png |
 
-    @markdown
+    @markdown @html
     Scenario: ...results in lines of their own
       Given an "Example" scenario with the following description text:
         ```
@@ -53,7 +53,7 @@ each written on a line of their own.
       Then the "Example" scenario should have the following media:
         | file | example.json |
 
-    @markdown
+    @markdown @html
     Scenario: ...results in lines of their own
       Given an "Example" scenario with the following description text:
         ```
@@ -78,7 +78,7 @@ each written on a line of their own.
       Then the "Example" scenario should have the following media:
         | link | //example.com |
 
-    @markdown
+    @markdown @html
     Scenario: ...results in lines of their own
       Given an "Example" scenario with the following description text:
         ```
@@ -132,7 +132,7 @@ each written on a line of their own.
         | file  | example.json  | Example output    |
         | image | example-2.png | Second screenshot |
 
-    @markdown
+    @markdown @html
     Scenario: ...and appear in that order in the spec
       Given an "Example" scenario with the following description text:
         ```
@@ -166,7 +166,7 @@ each written on a line of their own.
         | file  | example.json  | A snapshot |
         | link  | //example.com | the docs   |
 
-    @markdown
+    @markdown @html
     Scenario: ...which is used as it is
       Given an "Example" scenario with the following description text:
         ```
@@ -190,7 +190,7 @@ each written on a line of their own.
         ```
       Then the image "../images/example.png" should be the file "images/example.png"
 
-    @markdown
+    @markdown @html
     Scenario: ...and rendered relative to the README in the index
       Given the file "images/example.png"
       And an "Example" feature in "features/Example.feature"
@@ -217,7 +217,7 @@ each written on a line of their own.
 
   Rule: Scenarios condensed in the index show all of their images and links
 
-    @markdown
+    @markdown @html
     Scenario: Scenarios condensed in the index show all of their images and links
       Given an "Example" scenario with the following description text:
         ```
@@ -271,7 +271,7 @@ each written on a line of their own.
         Image: example.png
         ```
 
-    @markdown
+    @markdown @html
     Scenario: Assets in a description with other text are written with it
       Given the "markdown.descriptions" config is "4"
       Then the output should contain:
@@ -282,7 +282,7 @@ each written on a line of their own.
           ![Example](./example.png)
         ```
 
-    @markdown
+    @markdown @html
     Scenario: ...or on lines of their own when it isn't written
       Then the output should contain:
         ```md
@@ -292,7 +292,7 @@ each written on a line of their own.
 
   Rule: Assets by themselves are always on lines of their own
 
-    @markdown
+    @markdown @html
     Scenario: ...even when their descriptions are written
       Given the "markdown.descriptions" config is "4"
       And an "Example" scenario with the following description text:

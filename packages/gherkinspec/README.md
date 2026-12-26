@@ -3,12 +3,14 @@
 A **GherkinSpec** is an app's feature files, read as its specification: everything the app does,
 and how people do it. Your test runner runs it as tests, and `gherkinspec index` writes its
 **index**, a Markdown outline of the whole spec, into a README, so people can read the spec without
-reading Gherkin.
+reading Gherkin. `gherkinspec html` writes the spec's manual, a web page, and `gherkinspec json` prints it as JSON.
 
 ```sh
 npm i -D gherkinspec
 npx gherkinspec index           # write the index of the spec here into its README
 npx gherkinspec index --check   # in CI: fail if it's out of date, or the spec has errors
+npx gherkinspec html            # write the spec's manual, a web page (--check, too)
+npx gherkinspec json            # print the spec as JSON (--out spec.json to write it to a file)
 ```
 
 Requires Node 20.19 or later.
@@ -20,6 +22,7 @@ own directory:
 
 ```yaml
 readme: README.md                 # where the index is written (default: README.md)
+html: spec.html                   # where the manual is written (default: spec.html)
 features: features/**/*.feature   # the spec's features (default: every .feature and .feature.md file)
 layers:                           # the ways its scenarios check the app
   - name: api
@@ -57,6 +60,37 @@ Scenario: Opening the Workspaces dialog
   Link: https://example.com/docs
 ```
 
+## The manual
+
+`gherkinspec html` writes the spec's manual: one web page, with no other files, which people can read
+to understand how the app behaves. All of the README's text, without its index, is its front page. The
+whole spec is on it, and the Sidebar links to every subject, facet, rule and scenario: a link scrolls
+to its place. Each subject's banner, with its name and description, sticks while it's being read, and
+below it, each facet's. With JavaScript, the Sidebar follows the page, marking what's being read. The
+Sidebar can be hidden on larger screens; on small screens, the footer's Index button shows it. Its
+heading sticks at its top, with a Settings button that shows the settings below it: they highlight a
+layer group's or a layer's scenarios, in the group's color, and show or hide each layer's.
+
+Its Gherkin is written as in an IDE, indented as in a feature file, and the page is dark when the
+system is. Rules and scenarios are shown by name, with each scenario's layers at the end of its name;
+the rule's name and the scenario's name stick below the banner. A Scenario Outline shows its
+parameters and its Examples tables, which scroll sideways; with JavaScript, the values of the example
+chosen.
+
+Each rule's Background steps are collapsed in it. With JavaScript, where the page is wide, they're
+open in a pane beside its scenarios, past a divider that can be dragged. The pane stays in place on
+the screen, showing the Background of the rule being read, or "No Background.", so a long one adds no
+room between rules. Steps that don't fit scroll in it, and it shows when there are more. The banner's "Background beside" button puts them inline instead.
+Inline, or where the page is narrow, they stick above the scenarios, collapsed, and open to at most 5
+lines. A button shows the Background full screen.
+
+On small screens, a menu at the bottom shows one screen at a time: the Index (the Sidebar), the Feature
+(the subject's and facet's descriptions), the Scenario, or the Background (the current rule's, full
+screen). What isn't there can't be chosen.
+
+It works without JavaScript, in browsers since 2023. Its links are made from names, so renaming a rule
+or scenario changes them.
+
 ## The specification
 
 gherkinspec's own specification is a GherkinSpec: see [its index](https://github.com/dnotes/quickpickle/blob/main/packages/gherkinspec/spec/README.md),
@@ -73,4 +107,5 @@ runs gherkinspec's commands. Other test runners can read the spec's file with
 
 `parseSpec('path/to/_gherkinspec.yml')` reads a whole spec: its subjects in order, each with its own
 feature and its facets, each feature's Rules and scenarios with their layers, images, files and links, and
-the spec's errors and warnings. `renderIndex(spec)` gives its index, in Markdown.
+the spec's errors and warnings. `renderIndex(spec)` gives its index, in Markdown, `renderHtml(spec)`
+its manual, and `specJson(spec)` its JSON.

@@ -26,7 +26,7 @@ characteristics (adjectives) that describe the subject.
       Then the following subjects should exist:
       | Accounts |
 
-    @markdown
+    @markdown @html
     Scenario: ...results in a level 2 heading
       Then the output should contain:
       ```md
@@ -95,7 +95,7 @@ characteristics (adjectives) that describe the subject.
       | Posts |
       | Accounts |
       
-    @markdown
+    @markdown @html
     Scenario: ...and output in that order
       Then the output should contain:
       ```md
@@ -126,7 +126,7 @@ characteristics (adjectives) that describe the subject.
       | Accounts |
       | Accounts: Lifecycle |
 
-    @markdown
+    @markdown @html
     Scenario: ...results in a level 3 heading
       Then the output should contain:
       ```md

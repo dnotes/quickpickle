@@ -65,11 +65,15 @@
     "@cucumber/messages": "^27.2.0",
     "cac": "^7.1.1",
     "js-yaml": "^4.1.1",
+    "markdown-it": "^15.2.1",
     "tinyglobby": "^0.2.15"
   },
   "devDependencies": {
+    "@quickpickle/playwright": "workspace:^",
     "@types/js-yaml": "^4.0.9",
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^22.15.17",
+    "playwright": "1.59.1",
     "quickpickle": "workspace:*",
     "tsdown": "^0.21.7",
     "typescript": "^5.8.3",

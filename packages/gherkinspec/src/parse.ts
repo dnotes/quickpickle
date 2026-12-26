@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { basename, dirname, relative, resolve, sep } from 'node:path'
 import * as Gherkin from '@cucumber/gherkin'
 import * as Messages from '@cucumber/messages'
-import type { Feature, Scenario } from '@cucumber/messages'
+import type { Background, Feature, Scenario, Step } from '@cucumber/messages'
 import { glob } from 'tinyglobby'
 import { parseSpecConfig, type SpecConfig, type SpecIssue } from './config.js'
 
@@ -31,8 +31,40 @@ export type SpecDescription = (string | SpecMedia[])[]
 /** Whether a description has text, not only images, files and links. */
 export const hasText = (description:SpecDescription) => description.some(part => typeof part === 'string' && part.trim())
 
+/** A step, with its doc string or data table. */
+export type SpecStep = {
+  /** As it was written, without its spaces: "Given", "And", "*". */
+  keyword:string
+  text:string
+  /** Its doc string, with its delimiter: """ or ```. */
+  docString?:{ delimiter:string, mediaType?:string, content:string }
+  dataTable?:string[][]
+}
+
+/** A Background: its steps run before each scenario of its feature or rule. */
+export type SpecBackground = {
+  /** As it was written: "Background". */
+  keyword:string
+  name:string
+  description:SpecDescription
+  steps:SpecStep[]
+}
+
+/** A Scenario Outline's Examples table. */
+export type SpecExamples = {
+  /** As it was written: "Examples", "Scenarios". */
+  keyword:string
+  name:string
+  description:SpecDescription
+  /** Its columns, in order. */
+  header:string[]
+  examples:Record<string, string>[]
+}
+
 /** A scenario, or a Scenario Outline. */
 export type SpecScenario = {
+  /** As it was written: "Scenario", "Example", "Scenario Outline". */
+  keyword:string
   name:string
   /** Its line in its feature file. */
   line:number
@@ -40,8 +72,8 @@ export type SpecScenario = {
   outline:boolean
   /** An Outline's examples, from all its Examples tables: `{ n: '1' }`. */
   examples:Record<string, string>[]
-  /** An Outline's Examples tables, each with its description and its examples. */
-  examplesTables:{ description:SpecDescription, examples:Record<string, string>[] }[]
+  /** An Outline's Examples tables. */
+  examplesTables:SpecExamples[]
   description:SpecDescription
   /** Its tags, and those of its rule, its feature, and an Outline's Examples. */
   tags:string[]
@@ -49,13 +81,18 @@ export type SpecScenario = {
   layers:string[]
   /** The images, files and links in its description, and its Examples tables'. */
   media:SpecMedia[]
+  /** Its steps; an Outline's have their parameters: "I write <n> posts". */
+  steps:SpecStep[]
 }
 
 export type SpecRule = {
+  /** As it was written: "Rule". */
+  keyword:string
   name:string
   line:number
   description:SpecDescription
   media:SpecMedia[]
+  background?:SpecBackground
   scenarios:SpecScenario[]
 }
 
@@ -67,6 +104,7 @@ export type SpecFeature = {
   feature:Feature
   description:SpecDescription
   media:SpecMedia[]
+  background?:SpecBackground
   /** Its scenarios outside of rules. */
   scenarios:SpecScenario[]
   rules:SpecRule[]
@@ -151,6 +189,22 @@ export async function parseSpec(file:string):Promise<Spec> {
     return { ...item, path }
   }
 
+  const stepsOf = (steps:readonly Step[]):SpecStep[] => steps.map(step => ({
+    keyword: step.keyword.trim(),
+    text: step.text,
+    ...step.docString ? { docString: { delimiter: step.docString.delimiter, ...step.docString.mediaType ? { mediaType: step.docString.mediaType } : {}, content: step.docString.content } } : {},
+    ...step.dataTable ? { dataTable: step.dataTable.rows.map(row => row.cells.map(cell => cell.value)) } : {},
+  }))
+  const backgroundOf = (children:readonly { background?:Background }[], featurePath:string):SpecBackground|undefined => {
+    const background = children.find(c => c.background)?.background
+    return background && {
+      keyword: background.keyword,
+      name: background.name,
+      description: describe(background.description, featurePath, background.location.line),
+      steps: stepsOf(background.steps),
+    }
+  }
+
   const scenariosOf = (scenarios:Scenario[], tags:string[], featurePath:string):SpecScenario[] => scenarios.map(scenario => {
     const scenarioTags = [...tags, ...scenario.tags.map(t => t.name), ...scenario.examples.flatMap(e => e.tags.map(t => t.name))]
     const layers = config.layers.map(l => l.name).filter(name => scenarioTags.some(tag => tag.toLowerCase() === name.toLowerCase()))
@@ -158,14 +212,18 @@ export async function parseSpec(file:string):Promise<Spec> {
       errors.push({ type: 'Missing layer', message: `${where(featurePath, scenario.location.line)}: Missing layer in Scenario "${scenario.name}": tag it with one of ${config.layers.map(l => l.name).join(', ')}` })
     }
     const examplesTables = scenario.examples.map(table => ({
+      keyword: table.keyword,
+      name: table.name,
       description: describe(table.description, featurePath, table.location.line),
+      header: table.tableHeader?.cells.map(cell => cell.value) ?? [],
       examples: table.tableBody.map(row => Object.fromEntries(row.cells.map((cell, i) => [table.tableHeader?.cells[i]?.value ?? '', cell.value]))),
     }))
     const description = describe(scenario.description, featurePath, scenario.location.line)
     return {
-      name: scenario.name, line: scenario.location.line, outline: scenario.examples.length > 0,
+      keyword: scenario.keyword, name: scenario.name, line: scenario.location.line, outline: scenario.examples.length > 0,
       examples: examplesTables.flatMap(t => t.examples), examplesTables, tags: scenarioTags, layers,
       description, media: [...mediaOf(description), ...examplesTables.flatMap(t => mediaOf(t.description))],
+      steps: stepsOf(scenario.steps),
     }
   })
 
@@ -192,14 +250,17 @@ export async function parseSpec(file:string):Promise<Spec> {
       feature,
       description,
       media: mediaOf(description),
+      background: backgroundOf(feature.children, path),
       scenarios: scenariosOf(feature.children.filter(c => c.scenario).map(c => c.scenario!), feature.tags.map(t => t.name), path),
       rules: feature.children.filter(c => c.rule).map(({ rule }) => {
         const description = describe(rule!.description, path, rule!.location.line)
         return {
+          keyword: rule!.keyword,
           name: rule!.name,
           line: rule!.location.line,
           description,
           media: mediaOf(description),
+          background: backgroundOf(rule!.children, path),
           scenarios: scenariosOf(rule!.children.filter(c => c.scenario).map(c => c.scenario!), [...feature!.tags, ...rule!.tags].map(t => t.name), path),
         }
       }),

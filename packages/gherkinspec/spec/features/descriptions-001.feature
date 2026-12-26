@@ -74,7 +74,7 @@ these arbitrary descriptions in the following ways:
         | 5     | all Scenario Outlines             | show   | show   | show   | show   | show   |
         | 5     | Example tables                    | show   | show   | show   | show   | show   |
 
-    @markdown
+    @markdown @html
     Scenario: A feature's description is written under its heading
       Then the output should contain:
         ```md
@@ -84,7 +84,7 @@ these arbitrary descriptions in the following ways:
 
         ```
 
-    @markdown
+    @markdown @html
     Scenario: ...and a rule's or scenario's in its list item
       Given the "markdown.descriptions" config is "5"
       Then the output should contain:
@@ -99,7 +99,7 @@ these arbitrary descriptions in the following ways:
 
         ```
 
-    @markdown
+    @markdown @html
     Scenario: A scenario outline's description is only printed once, even if it is expanded
       Given the "markdown.descriptions" config is "5"
       Then the README should show "Description for all Scenario Outlines" 1 time

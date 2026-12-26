@@ -21,7 +21,7 @@ conventions and extensions to facilitate:
 This program is a library of tools and an associated CLI for parsing Gherkin feature files as a 
 Gherkin Spec. It is demonstrated and tested in the following layers:
 
-<!-- GherkinSpec v1.0-next.0 index generated on 2026-12-25 -->
+<!-- GherkinSpec v1.0-next.0 index generated on 2026-12-26 -->
 
 ## Layers
 
@@ -30,6 +30,7 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
 * Interaction
   * `@cli`: the gherkinspec command
   * `@markdown`: the index, as it's written in Markdown
+  * `@html`: the manual, the spec as a web page
 
 ## [Subjects](features/subjects-001.feature)
 
@@ -39,17 +40,17 @@ what can be done with them and how to do it (verbs), or different states or
 characteristics (adjectives) that describe the subject.
 
 - Using a subject in a feature
-  - ...results in a level 2 heading `@markdown`
+  - ...results in a level 2 heading `@markdown` `@html`
 - Subjects should be unique
   - ...or it is a "Duplicate subject" warning `@cli`
 - Subjects should be declared
   - Undeclared subjects still parse
   - ...with an "Undeclared subject" warning `@cli`
 - Subjects are indexed in the configured order
-  - ...and output in that order `@markdown`
+  - ...and output in that order `@markdown` `@html`
 - Undeclared subjects are indexed at the end
 - Using arbitrary facets on subjects
-  - ...results in a level 3 heading `@markdown`
+  - ...results in a level 3 heading `@markdown` `@html`
   - Facets don't require declaration
   - Facets are ordered according to filename
   - Facets may be duplicate
@@ -64,7 +65,7 @@ QuickPickle runs each scenario once in each of its layers.
 - Declaring layers
   - ...in the config
   - Layers may be written with or without the @ symbol
-  - Layers are listed at the start of the index `@markdown`
+  - Layers are listed at the start of the index `@markdown` `@html`
 - Declaring layer groups - behavior or interaction
   - ...in the config
 - A layer with no group is invalid
@@ -85,21 +86,21 @@ QuickPickle runs each scenario once in each of its layers.
 Features follow Gherkin syntax; the only difference is how they
 appear in the GherkinSpec index.
 
-- Rules and scenarios become a two-level list `@markdown`
-- Adjacent scenarios with the same name are merged `@markdown`
-  - ...even into their rule `@markdown`
-  - ...ignoring case `@markdown`
-  - ...but not with other scenarios between them `@markdown`
+- Rules and scenarios become a two-level list `@markdown` `@html`
+- Adjacent scenarios with the same name are merged `@markdown` `@html`
+  - ...even into their rule `@markdown` `@html`
+  - ...ignoring case `@markdown` `@html`
+  - ...but not with other scenarios between them `@markdown` `@html`
 - A Scenario Outline may be merged
-  - ...if it has no parameters in the name `@markdown`
-  - ...or if it is tagged with `@spec:merge` `@markdown`
-  - Otherwise, Scenario Outlines are not merged `@markdown`
+  - ...if it has no parameters in the name `@markdown` `@html`
+  - ...or if it is tagged with `@spec:merge` `@markdown` `@html`
+  - Otherwise, Scenario Outlines are not merged `@markdown` `@html`
 - Converting Gherkin to Markdown
-  - Scenario Outline parameters show as code `@markdown`
-  - HTML elements are escaped `@markdown`
-  - List delineators are escaped `@markdown`
-  - Numbered lists are escaped `@markdown`
-  - Thematic breaks are escaped `@markdown`
+  - Scenario Outline parameters show as code `@markdown` `@html`
+  - HTML elements are escaped `@markdown` `@html`
+  - List delineators are escaped `@markdown` `@html`
+  - Numbered lists are escaped `@markdown` `@html`
+  - Thematic breaks are escaped `@markdown` `@html`
 
 ## [Descriptions](features/descriptions-001.feature)
 
@@ -118,40 +119,40 @@ these arbitrary descriptions in the following ways:
   - Descriptions 5: all Scenarios and Examples `@markdown`
   - Descriptions 5: all Scenario Outlines `@markdown`
   - Descriptions 5: Example tables `@markdown`
-  - A feature's description is written under its heading `@markdown`
-  - ...and a rule's or scenario's in its list item `@markdown`
-  - A scenario outline's description is only printed once, even if it is expanded `@markdown`
+  - A feature's description is written under its heading `@markdown` `@html`
+  - ...and a rule's or scenario's in its list item `@markdown` `@html`
+  - A scenario outline's description is only printed once, even if it is expanded `@markdown` `@html`
 
 ### [Assets](features/descriptions-002-assets.feature)
 
 - Using images
   - ...with a line break
-  - ...results in lines of their own `@markdown`
+  - ...results in lines of their own `@markdown` `@html`
 - Using files
-  - ...results in lines of their own `@markdown`
+  - ...results in lines of their own `@markdown` `@html`
 - Using links
-  - ...results in lines of their own `@markdown`
+  - ...results in lines of their own `@markdown` `@html`
 - Showing multiple images, files or links
   - Several can be named on the lines under them
 - Ordering the assets
   - Assets are stored in the order they were written
-  - ...and appear in that order in the spec `@markdown`
+  - ...and appear in that order in the spec `@markdown` `@html`
 - Using Markdown
   - Markdown can give them text
-  - ...which is used as it is `@markdown`
+  - ...which is used as it is `@markdown` `@html`
 - Writing relative paths
   - Paths are written relative to the feature file
-  - ...and rendered relative to the README in the index `@markdown`
+  - ...and rendered relative to the README in the index `@markdown` `@html`
 - Using a specific link protocol
-- Scenarios condensed in the index show all of their images and links `@markdown`
+- Scenarios condensed in the index show all of their images and links `@markdown` `@html`
 - Linked files must exist
   - Images must exist
   - Files must exist
   - ...or it is a "Missing file" error `@cli`
-- Assets in a description with other text are written with it `@markdown`
-  - ...or on lines of their own when it isn't written `@markdown`
+- Assets in a description with other text are written with it `@markdown` `@html`
+  - ...or on lines of their own when it isn't written `@markdown` `@html`
 - Assets by themselves are always on lines of their own
-  - ...even when their descriptions are written `@markdown`
+  - ...even when their descriptions are written `@markdown` `@html`
 
 ## [CLI](features/cli-001.feature)
 
@@ -204,5 +205,106 @@ a facet of this subject, and `gherkinspec --help` lists them.
   - scenarios without the group are not highlighted `@markdown`
   - scenarios with both groups are not highlighted `@markdown`
   - Nothing is highlighted in a spec with only one group's layers `@markdown`
+
+### [gherkinspec html](features/cli-002-html.feature)
+
+- The manual is written beside the spec's file
+  - ...by `gherkinspec html` `@cli`
+  - ...which can be anywhere
+- Checking the manual writes nothing
+  - ...and passes when the manual is up to date
+  - ...and says what to do `@cli`
+
+### [gherkinspec json](features/cli-003-json.feature)
+
+- The spec is written as JSON
+  - ...by `gherkinspec json` `@cli`
+  - ...or to a file `@cli`
+- The JSON is the same on every machine
+  - Paths are from the spec's directory
+  - The Gherkin AST is left out
+
+## [Manual](features/manual-001.feature)
+
+Gherkin Spec is made to build an application manual that documents everything
+an application does and how a person does it. The gherkinspec CLI builds an
+HTML page (the Manual), which works with or without JS. It is built directly
+from the Gherkin tests so it is always up-to-date with the actual behavior of
+the application.
+
+- Screen layouts
+  <br>![Screen layouts](./screenshots/manual-layout-desktop-light.png)
+  - desktop `@html`
+  - tablet `@html`
+  - mobile `@html`
+- Showing or hiding the Index
+  - ...on small screens `@html`
+    <br>![...on small screens](./screenshots/manual-layout-mobile-light.png)
+  - ...on larger screens `@html`
+- Readme file text `@html`
+
+### [Index](features/manual-002-index.feature)
+
+- Going to a scenario `@html`
+  - ...from the Index screen, on small screens `@html`
+  - ...even without JavaScript `@html`
+- Following along `@html`
+  - ...marking the top scenario, even when the next is short `@html`
+  - ...or the rule, for the scenario merged into it `@html`
+- Collapsing subjects and facets `@html`
+- Resizing the Index `@html`
+  - ...or with the arrow keys `@html`
+
+### [Details](features/manual-003-details.feature)
+
+- Reading Gherkin as in an IDE `@html`
+  - ...with its strings highlighted `@html`
+  - ...naming rules and scenarios without their keywords `@html`
+
+### [Layers](features/manual-004-layers.feature)
+
+- Seeing a scenario's layers `@html`
+- Highlighting layers
+  - Highlighting behavior `@html`
+  - Highlighting @api `@html`
+  - Highlighting interaction `@html`
+  - Highlighting @ui `@html`
+  - ...in the group's color `@html`
+  - A group's highlight turns its layers' off `@html`
+  - A rule is highlighted only for the scenario merged into it `@html`
+- Hiding a layer `@html`
+
+### [Headers](features/manual-005-headers.feature)
+
+- Seeing where you are `@html`
+  - ...even without JavaScript `@html`
+  - ...with their descriptions in the Feature screen, on small screens `@html`
+  - ...with the scenario's name right below its rule's `@html`
+
+### [Backgrounds](features/manual-006-backgrounds.feature)
+
+- Seeing a rule's Background `@html`
+  - ...or only its feature's, when the rule has none `@html`
+  - ...collapsed in the rule, without JavaScript `@html`
+- Reading beside the Background `@html`
+  - ...which changes from rule to rule `@html`
+  - ...and stays in place while its rule is read, however long it is `@html`
+  - ...or says "No Background.", where there's none `@html`
+  - ...or is above them, with the "Background beside" button `@html`
+  - ...or fills the screen `@html`
+- Reading below the Background `@html`
+  - ...which shows when it has more steps than fit `@html`
+  - ...or fills the Background screen `@html`
+  - ...which can't be chosen where there's no Background `@html`
+- Resizing the Background `@html`
+
+### [Scenario Outlines](features/manual-007-scenario-outlines.feature)
+
+- Reading a Scenario Outline `@html`
+  - ...with the first example's values, with JavaScript `@html`
+  - ...with its Examples tables scrolling sideways `@html`
+- Choosing an example `@html`
+  - ...with the arrow keys `@html`
+  - ...or from the Index `@html`
 
 <!-- /GherkinSpec -->

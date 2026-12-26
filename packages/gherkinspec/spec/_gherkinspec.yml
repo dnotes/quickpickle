@@ -12,9 +12,13 @@ layers:
   - name: markdown
     group: interaction
     description: the index, as it's written in Markdown
+  - name: html
+    group: interaction
+    description: the manual, the spec as a web page
 subjects:
   - subjects
   - layers
   - features
   - descriptions
   - CLI
+  - Manual

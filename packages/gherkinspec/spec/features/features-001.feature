@@ -10,7 +10,7 @@ appear in the GherkinSpec index.
     ```
     And a "Posts" feature
 
-  @markdown
+  @markdown @html
   Rule: Rules and scenarios become a two-level list
 
     Scenario: Rules and scenarios become a two-level list
@@ -27,7 +27,7 @@ appear in the GherkinSpec index.
 
       ```
 
-  @markdown
+  @markdown @html
   Rule: Adjacent scenarios with the same name are merged
 
     Scenario: Adjacent scenarios with the same name are merged
@@ -73,7 +73,7 @@ appear in the GherkinSpec index.
       <!-- /GherkinSpec -->
       ```
 
-  @markdown
+  @markdown @html
   Rule: A Scenario Outline may be merged
 
     Scenario: ...if it has no parameters in the name
@@ -103,7 +103,7 @@ appear in the GherkinSpec index.
       - Example with 3 parameters
       ```
 
-  @markdown
+  @markdown @html
   Rule: Converting Gherkin to Markdown
 
     Scenario: Scenario Outline parameters show as code
