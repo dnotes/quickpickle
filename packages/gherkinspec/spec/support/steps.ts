@@ -68,6 +68,22 @@ class SpecWorld extends PlaywrightWorld {
     return { partial: locator, exact: locator }
   }
 
+  /**
+   * What every screenshot step does. Screenshots match only from the same browsers and fonts, so
+   * they're taken and compared only in Playwright's Docker image (`pnpm test:visual`), and outside
+   * it this does nothing. With `pnpm test:visual:update`, it saves a new screenshot instead.
+   */
+  async expectScreenshotMatch(locator:Locator|Page, path:string, options?:object) {
+    // The image keeps its browsers in /ms-playwright, and says so in this variable.
+    if (process.env.PLAYWRIGHT_BROWSERS_PATH !== '/ms-playwright') return
+    if (!process.env.UPDATE_SCREENSHOTS) return super.expectScreenshotMatch(locator, path, options)
+    const file = this.getScreenshotPath(path)
+    await locator.screenshot({ ...this.screenshotOptions, ...options, path: file })
+    // What an earlier failed comparison left beside it is out of date now.
+    rmSync(`${file}.actual.png`, { force: true })
+    rmSync(`${file}.diff.png`, { force: true })
+  }
+
   // Whatever's found, it's found once the manual has stopped scrolling, after following a link.
   async getTarget(el:Locator|Page, identifier:string, role:string, text:string|null = null, options:{ wait?:boolean|'try', includeHidden?:boolean } = {}) {
     if (!this.data.settled) {
@@ -217,6 +233,13 @@ After(async (world:SpecWorld) => rmSync(world.data.root, { recursive: true, forc
 BeforeStep(async (world:SpecWorld) => {
   world.data.settled = false
   if (world.info.tags.includes('@html') && world.info.stepType !== 'Context') await page(world)
+  // Axe reads colors as they are at that moment, so the Background pane, while it fades in, seems to have
+  // almost no contrast. Its checks wait until nothing has been fading or moving for a few frames.
+  if (world.info.step === 'all accessibility tests should pass') {
+    for (let still = 0; still < 5; await world.fullPage.waitForTimeout(16)) {
+      still = await world.fullPage.evaluate(() => document.getAnimations().length) ? 0 : still + 1
+    }
+  }
 })
 
 // ===========================================================================

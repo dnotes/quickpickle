@@ -58,7 +58,9 @@
     "prepublishOnly": "pnpm build",
     "spec": "node dist/bin.mjs index spec",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:visual": "docker run --rm --ipc=host --user \"$(id -u):$(id -g)\" -e HOME=/tmp -e UPDATE_SCREENSHOTS -v \"$(cd ../.. && pwd)\":/work -w /work/packages/gherkinspec mcr.microsoft.com/playwright:v$(node -p \"require('../playwright/node_modules/playwright/package.json').version\")-noble node_modules/.bin/vitest run -t @visual",
+    "test:visual:update": "UPDATE_SCREENSHOTS=1 pnpm test:visual"
   },
   "dependencies": {
     "@cucumber/gherkin": "^32.1.0",

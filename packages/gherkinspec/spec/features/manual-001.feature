@@ -41,7 +41,7 @@ the application.
 
     Image: ../screenshots/manual-layout-desktop-light.png
 
-    @html @light @dark @soft
+    @html @light @dark @soft @visual
     Scenario Outline: <device>
       Given the browser size is <device>
       Then all accessibility tests should pass

@@ -34,3 +34,33 @@ jobs:
 
       - name: Run Tests
         run: pnpm -w run test
+
+  # The @visual scenarios, whose screenshots match only in Playwright's own image, where
+  # `pnpm test:visual` takes them. Its version must be the one @quickpickle/playwright's playwright is.
+  visual:
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.1-noble
+      options: --user 1001 # the runner's user, as Playwright's CI guide says
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20.x'
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Run Visual Tests
+        working-directory: packages/gherkinspec
+        run: pnpm vitest run -t @visual

@@ -18,7 +18,8 @@ export default defineConfig({
     worldConfig: {
       noBrowserTags: ['@api', '@cli', '@markdown'],
       defaultBrowserSize: 'desktop',
-      // Screenshots of the manual, beside the spec, where its descriptions can show them.
+      // Screenshots of the manual, beside the spec, where its descriptions can show them. The @visual
+      // scenarios take and compare them only in Playwright's Docker image (`pnpm test:visual`).
       screenshotDir: 'spec/screenshots',
       browserSizes: { mobile: '480x800', tablet: '1100x800', desktop: '1440x900', widescreen: '2560x1440' },
     },
