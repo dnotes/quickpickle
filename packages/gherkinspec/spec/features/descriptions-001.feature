@@ -16,6 +16,30 @@ these arbitrary descriptions in the following ways:
         ```
       Then the spec should parse
 
+  Rule: Descriptions are written in Markdown
+
+    The index writes them into the README as they are, and the manual shows
+    them as their Markdown is rendered.
+
+    @markdown @html
+    Scenario: Descriptions are written in Markdown
+      Given an "Example" feature with the following description text:
+        ```
+        Some *emphasis*.
+        ```
+      Then the output should contain:
+        ```md
+        Some *emphasis*.
+        ```
+
+    @html
+    Scenario: ...but HTML is escaped and shown as text for the manual
+      Given an "Example" feature with the following description text:
+        ```
+        Some <b>bold</b> text.
+        ```
+      Then I should see "Some <b>bold</b> text."
+
   Rule: Choosing which descriptions show
 
     Background:

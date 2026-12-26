@@ -9,7 +9,7 @@ import yaml from 'js-yaml'
 import MarkdownIt from 'markdown-it'
 import { PlaywrightWorld, type Locator, type Page } from '@quickpickle/playwright'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { parseSpec, writeIndex, writeHtml, specJson, type SpecIssue, type SpecFeature, type SpecSubject, type SpecConfig, type SpecMedia } from '../../src/index'
@@ -38,7 +38,11 @@ const current:Record<string, (group:string) => string> = {
 
 class SpecWorld extends PlaywrightWorld {
   declare data:{
+  /** The scenario's own directory, with the spec's directory in it: `project/spec`. */
+  root:string
   dir:string
+  /** The environment its commands run in. */
+  env?:NodeJS.ProcessEnv
   parsed?:{ config?:SpecConfig, subjects?:SpecSubject[], errors:SpecIssue[], warnings:SpecIssue[] }
   checked?:boolean
   /** Whether the index has been written. */
@@ -113,7 +117,7 @@ async function parsed(world:SpecWorld) {
 function ran(world:SpecWorld, command = world.data.run ? '' : 'gherkinspec index') {
   if (command) {
     const args = command.replace(/^gherkinspec\s*/, '').split(/\s+/).filter(Boolean)
-    const { status, stdout, stderr } = spawnSync('node', [join(__dirname, '../../dist/bin.mjs'), ...args], { cwd: world.data.dir, encoding: 'utf8' })
+    const { status, stdout, stderr } = spawnSync(process.execPath, [join(__dirname, '../../dist/bin.mjs'), ...args], { cwd: world.data.dir, encoding: 'utf8', env: world.data.env })
     world.data.run = { status, out: stdout, err: stderr }
   }
   return world.data.run!
@@ -173,12 +177,11 @@ async function readme(world:SpecWorld) {
   return read(world, 'README.md')
 }
 
-/** Writes or checks the manual, with writeHtml(); returns its path. */
-async function manual(world:SpecWorld, check = false) {
-  const { path, spec, errors, changed } = await writeHtml({ file: file(world, '_gherkinspec.yml'), check })
+/** Writes the manual, with writeHtml(); returns its page's path. */
+async function manual(world:SpecWorld, copyAssets = false) {
+  const { path, spec, errors } = await writeHtml({ file: file(world, '_gherkinspec.yml'), copyAssets })
   world.data.parsed = { ...spec, errors }
-  world.data.written ||= !check
-  world.data.checked = !changed && !errors.length
+  world.data.written = true
   return path
 }
 
@@ -201,11 +204,14 @@ async function output(world:SpecWorld) {
   })
 }
 
+// Each scenario's spec is in a directory of its own, in a project's: what's outside the spec's
+// directory, or the project's, is still the scenario's.
 Before(async (world:SpecWorld) => {
-  world.data.dir = mkdtempSync(join(tmpdir(), 'gherkinspec-'))
+  world.data.root = mkdtempSync(join(tmpdir(), 'gherkinspec-'))
+  world.data.dir = join(world.data.root, 'project', 'spec')
   write(world, '_gherkinspec.yml', '')
 })
-After(async (world:SpecWorld) => rmSync(world.data.dir, { recursive: true, force: true }))
+After(async (world:SpecWorld) => rmSync(world.data.root, { recursive: true, force: true }))
 // In @html, the manual opens at the first step that isn't a Given, once they've written the spec.
 // Each step looks for what it names once the manual has stopped scrolling.
 BeforeStep(async (world:SpecWorld) => {
@@ -246,6 +252,7 @@ Given('the following feature:', (world:SpecWorld, text:string) => {
 })
 Given('the following feature in {string}:', (world:SpecWorld, path:string, text:string) => write(world, path, text))
 Given('the file {string}', (world:SpecWorld, path:string) => write(world, path, ''))
+Given('the file {string}:', (world:SpecWorld, path:string, text:string) => write(world, path, text))
 Given('the README:', (world:SpecWorld, text:string) => write(world, 'README.md', text))
 
 // Warnings don't stop a spec from parsing.
@@ -378,6 +385,16 @@ Then('the README should {showhide} {string}', async (world:SpecWorld, show:strin
 // Descriptions: Assets
 // ---------------------------------------------------------------------------
 
+// The directory the spec's directory is in, `project`, is made a git repository.
+Given('the spec is in a git repository', (world:SpecWorld) => {
+  expect(spawnSync('git', ['init', '-q'], { cwd: join(world.data.dir, '..') }).status).toBe(0)
+})
+Given('the file {string} is a symbolic link to {string}', (world:SpecWorld, path:string, target:string) => {
+  mkdirSync(dirname(file(world, path)), { recursive: true })
+  symlinkSync(file(world, target), file(world, path))
+})
+Given('git isn\'t installed', (world:SpecWorld) => { world.data.env = { ...process.env, PATH: join(world.data.root, 'no-git') } })
+
 /**
  * A feature's, rule's or scenario's images, files and links, as the table's rows. A header row names
  * their fields; without one, the rows are `type | uri`.
@@ -416,7 +433,6 @@ Then('I should see a(n) {string} {issue}', (world:SpecWorld, type:string, issue:
   expect(ran(world).err.split('\n').filter(line => line.startsWith(mark))).toContainEqual(expect.stringContaining(type))
 })
 Then('the file {string} should contain:', (world:SpecWorld, path:string, text:string) => expect(read(world, path)).toContain(String(text)))
-Then('the check should {outcome}', (world:SpecWorld, ok:boolean) => expect(world.data.checked).toBe(ok))
 
 // ---------------------------------------------------------------------------
 // CLI: gherkinspec index
@@ -435,6 +451,7 @@ Then('the README should start with:', (world:SpecWorld, text:string) => expect(r
 Then('the README should end with:', (world:SpecWorld, text:string) => expect(read(world, 'README.md').trimEnd().endsWith(String(text).trimEnd())).toBe(true))
 Then('the README should not contain {string}', (world:SpecWorld, text:string) => expect(read(world, 'README.md')).not.toContain(text))
 Then('there should be no README', (world:SpecWorld) => expect(existsSync(file(world, 'README.md'))).toBe(false))
+Then('the check should {outcome}', (world:SpecWorld, ok:boolean) => expect(world.data.checked).toBe(ok))
 
 const today = () => {
   const now = new Date()
@@ -485,9 +502,13 @@ Then('the README should {showhide} the layer list', async (world:SpecWorld, show
 // ---------------------------------------------------------------------------
 
 When('the manual is written', async (world:SpecWorld) => { await manual(world) })
-When('the manual is checked', async (world:SpecWorld) => { await manual(world, true) })
+When('the manual is written with its assets copied', async (world:SpecWorld) => { await manual(world, true) })
 
-Then('there should be no manual', (world:SpecWorld) => expect(existsSync(file(world, 'spec.html'))).toBe(false))
+Then('the file {string} {should} exist', (world:SpecWorld, path:string, should:boolean) => expect(existsSync(file(world, path))).toBe(should))
+// Its files, and those in its folders.
+Then('the folder {string} should have {int} file(s)', (world:SpecWorld, path:string, count:number) => {
+  expect(readdirSync(file(world, path), { recursive: true, withFileTypes: true }).filter(entry => entry.isFile()).length).toBe(count)
+})
 
 // ---------------------------------------------------------------------------
 // CLI: gherkinspec json

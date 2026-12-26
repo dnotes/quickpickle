@@ -3,13 +3,14 @@
 A **GherkinSpec** is an app's feature files, read as its specification: everything the app does,
 and how people do it. Your test runner runs it as tests, and `gherkinspec index` writes its
 **index**, a Markdown outline of the whole spec, into a README, so people can read the spec without
-reading Gherkin. `gherkinspec html` writes the spec's manual, a web page, and `gherkinspec json` prints it as JSON.
+reading Gherkin. `gherkinspec html` writes the spec's manual, a web page in a folder, and `gherkinspec json` prints it as JSON.
 
 ```sh
 npm i -D gherkinspec
 npx gherkinspec index           # write the index of the spec here into its README
 npx gherkinspec index --check   # in CI: fail if it's out of date, or the spec has errors
-npx gherkinspec html            # write the spec's manual, a web page (--check, too)
+npx gherkinspec html            # write the spec's manual, a web page, into its folder
+npx gherkinspec html --copy-assets  # ...with the images and files it shows, to publish the folder
 npx gherkinspec json            # print the spec as JSON (--out spec.json to write it to a file)
 ```
 
@@ -22,7 +23,7 @@ own directory:
 
 ```yaml
 readme: README.md                 # where the index is written (default: README.md)
-html: spec.html                   # where the manual is written (default: spec.html)
+html: manual                      # the folder the manual is written into (default: manual)
 features: features/**/*.feature   # the spec's features (default: every .feature and .feature.md file)
 layers:                           # the ways its scenarios check the app
   - name: api
@@ -49,8 +50,8 @@ markdown:                         # how the index is written
 
 Each feature is about a subject: `Feature: Workspace` is the subject's own, and
 `Feature: Workspace: Lifecycle` is one of its facets. Every scenario is
-tagged with its layers: `@api`, `@desktop`. A Feature's, Rule's or scenario's description can name
-images, files and links to show in the index:
+tagged with its layers: `@api`, `@desktop`. Descriptions are Markdown. A Feature's, Rule's or
+scenario's description can name images, files and links to show in the index:
 
 ```gherkin
 Scenario: Opening the Workspaces dialog
@@ -60,10 +61,21 @@ Scenario: Opening the Workspaces dialog
   Link: https://example.com/docs
 ```
 
+Their paths, and those of the images and links in a description's Markdown, are from the feature
+file; the index and the manual change them to be from where they're written. They must be in the
+project: the git repository the spec is in, or else the spec's directory. Secrets can't be linked:
+files git ignores, anything in `.git`, `.env` files, and keys (`.pem`, `.key`).
+
 ## The manual
 
-`gherkinspec html` writes the spec's manual: one web page, with no other files, which people can read
-to understand how the app behaves. All of the README's text, without its index, is its front page. The
+`gherkinspec html` writes the spec's manual: a web page, the `index.html` in its folder, which people
+can read to understand how the app behaves. It needs no server: it can be opened from its folder, and
+it shows the spec's images and files where they are. With `--copy-assets`, they're copied into the
+folder's `assets` folder, at their paths in the project, so the folder can be published by itself, as
+on GitHub Pages or Cloudflare Pages. The folder must be empty, or hold a manual gherkinspec wrote;
+nothing in it is ever deleted, so for a clean manual, delete the folder first. Since it can be written
+at any time, it's best kept out of git (`manual/` in `.gitignore`) and written where it's published,
+as in CI. All of the README's text, without its index, is its front page. The
 whole spec is on it, and the Sidebar links to every subject, facet, rule and scenario: a link scrolls
 to its place. Each subject's banner, with its name and description, sticks while it's being read, and
 below it, each facet's. With JavaScript, the Sidebar follows the page, marking what's being read. The

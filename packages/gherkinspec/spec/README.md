@@ -21,7 +21,7 @@ conventions and extensions to facilitate:
 This program is a library of tools and an associated CLI for parsing Gherkin feature files as a 
 Gherkin Spec. It is demonstrated and tested in the following layers:
 
-<!-- GherkinSpec v1.0-next.0 index generated on 2026-12-26 -->
+<!-- GherkinSpec v1.0-next.0 index generated on 2026-12-27 -->
 
 ## Layers
 
@@ -110,6 +110,8 @@ these arbitrary descriptions in the following ways:
 
 - Writing Gherkin descriptions
   - Descriptions can have any text
+- Descriptions are written in Markdown `@markdown` `@html`
+  - ...but HTML is escaped and shown as text for the manual `@html`
 - Choosing which descriptions show
   - Descriptions 0: none `@markdown`
   - Descriptions 1: Subjects `@markdown`
@@ -142,13 +144,24 @@ these arbitrary descriptions in the following ways:
   - ...which is used as it is `@markdown` `@html`
 - Writing relative paths
   - Paths are written relative to the feature file
-  - ...and rendered relative to the README in the index `@markdown` `@html`
+  - ...and rendered relative to the README in the index `@markdown`
+  - ...and relative to the manual's folder in the manual `@html`
+  - Markdown images and links in a description's text work the same way `@markdown`
+  - ...in the manual, too `@html`
 - Using a specific link protocol
 - Scenarios condensed in the index show all of their images and links `@markdown` `@html`
 - Linked files must exist
   - Images must exist
   - Files must exist
   - ...or it is a "Missing file" error `@cli`
+- Linked files must be in the project
+  - ...or it is a "Not allowed" error `@cli`
+  - Outside a repository, the project is the spec's directory
+  - A symbolic link counts where it leads
+- Secret files can't be linked
+  - ...files in .gitignore
+  - ...files in .git
+  - Checking needs git, in a repository `@cli`
 - Assets in a description with other text are written with it `@markdown` `@html`
   - ...or on lines of their own when it isn't written `@markdown` `@html`
 - Assets by themselves are always on lines of their own
@@ -208,12 +221,19 @@ a facet of this subject, and `gherkinspec --help` lists them.
 
 ### [gherkinspec html](features/cli-002-html.feature)
 
-- The manual is written beside the spec's file
-  - ...by `gherkinspec html` `@cli`
-  - ...which can be anywhere
-- Checking the manual writes nothing
-  - ...and passes when the manual is up to date
-  - ...and says what to do `@cli`
+- Creating the manual
+  - ...with `gherkinspec html` `@cli`
+  - ...in the folder the `html` setting names
+  - The folder must be empty
+  - ...or contain a previous version of the manual
+  - ...or it is a "Not a manual" error `@cli`
+- Showing the spec's images and files
+  - ...and the README's images and links
+- Copying assets into the manual
+  - ...with `--copy-assets` `@cli`
+  - Files in the README are included
+  - Files are copied to the `assets` folder
+  - Each file is copied only once
 
 ### [gherkinspec json](features/cli-003-json.feature)
 

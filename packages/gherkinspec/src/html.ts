@@ -1,11 +1,11 @@
 // Writes a GherkinSpec as one web page: a Sidebar, and for the feature, rule or scenario the address
 // points to, its Feature, Background and Scenario regions. It works without JavaScript; the script
 // fills a Scenario Outline's chosen example into its steps.
-import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { basename, dirname, relative, resolve, sep } from 'node:path'
+import { copyFileSync, readFileSync, readdirSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import { LAYER_GROUPS, type SpecIssue } from './config.js'
-import { parseSpec, type Spec, type SpecBackground, type SpecDescription, type SpecFeature, type SpecMedia, type SpecScenario, type SpecStep } from './parse.js'
+import { isLocalUri, parseSpec, projectOf, refusedFiles, type Spec, type SpecBackground, type SpecDescription, type SpecFeature, type SpecMedia, type SpecScenario, type SpecStep } from './parse.js'
 import { STYLE } from './html-style.js'
 
 /** Text as HTML, so it shows as it was written. */
@@ -353,7 +353,11 @@ type Group = { id:string, name:string, scenarios:SpecScenario[], layers:string[]
 type Line = { name:string, scenario:SpecScenario, row?:number }
 
 /** A spec as a web page, with its paths from `out`, the absolute path of the page. */
-export function renderHtml(spec:Spec, out = resolve(spec.dir, spec.config.html)) {
+/**
+ * A spec's manual, its web page, with its links from `out`, the page's absolute path. `asset` gives a
+ * local file's link from the page, if it's not to be linked where it is: to its copy.
+ */
+export function renderHtml(spec:Spec, out = resolve(spec.dir, spec.config.html, 'index.html'), asset?:(file:string) => string|undefined) {
   const { layers } = spec.config
   const groups = Object.keys(LAYER_GROUPS) as (keyof typeof LAYER_GROUPS)[]
 
@@ -369,6 +373,17 @@ export function renderHtml(spec:Spec, out = resolve(spec.dir, spec.config.html))
   }
 
   const link = (path:string) => encodeURI(relative(dirname(out), path).split(sep).join('/'))
+  const localUrl = (path:string) => asset?.(path) ?? link(path)
+  /** HTML rendered from Markdown, with each local `src` and `href`, from `from`, changed to be from the page. */
+  const rebase = (html:string, from:string) => html.replace(/(\s(?:src|href)\s*=\s*)(["'])(.*?)\2/gi, (all, attr:string, quote:string, value:string) => {
+    const uri = value.replace(/&amp;/g, '&')
+    if (!isLocalUri(uri)) return all
+    const [, path, rest] = uri.match(/^([^?#]*)(.*)$/)!
+    try { return `${attr}${quote}${escapeHtml(localUrl(resolve(from, decodeURI(path))) + rest)}${quote}` }
+    catch { return all }
+  })
+  // The folder of the feature being written: its descriptions' paths are from it.
+  let from = spec.dir
   /** What shows it: its layers; and what highlights it: those layers and their groups, unless it's
    * highlighted for others (a rule's entry, for the scenario in it). */
   const layerAttrs = (mine:string[], highlighted = mine) => {
@@ -384,7 +399,7 @@ export function renderHtml(spec:Spec, out = resolve(spec.dir, spec.config.html))
   const named = (text:string, outline = false) => text.split(/(`[^`]*`)/).map((part, i) => i % 2 ? `<code>${escapeHtml(part.slice(1, -1))}</code>` : withParams(part, outline)).join('')
 
   const media = ({ type, text, uri, path }:SpecMedia, name:string) => {
-    if (path) uri = link(path) + (uri.match(/[?#].*$/)?.[0] ?? '')
+    if (path) uri = localUrl(path) + (uri.match(/[?#].*$/)?.[0] ?? '')
     if (type === 'image') return `<img loading="lazy" src="${escapeHtml(uri)}" alt="${escapeHtml(text ?? name)}">`
     const label = text ?? (type === 'file' ? basename(uri.replace(/[?#].*$/, '')) : uri.replace(/^([a-z][a-z0-9+.-]*:)?\/\//i, '').replace(/\/$/, ''))
     return `<a href="${escapeHtml(uri)}">${escapeHtml(label)}</a>`
@@ -392,7 +407,7 @@ export function renderHtml(spec:Spec, out = resolve(spec.dir, spec.config.html))
   /** A description: its text as Markdown, and its images, files and links where they were written. */
   const description = (parts:SpecDescription, name:string) => {
     let html = '', text:string[] = []
-    const flush = () => { if (text.join('').trim()) html += md.render(text.join('\n')); text = [] }
+    const flush = () => { if (text.join('').trim()) html += rebase(md.render(text.join('\n')), from); text = [] }
     for (const part of parts) {
       if (typeof part === 'string') text.push(part)
       else { flush(); html += `<p class="assets">${part.map(item => media(item, name)).join('<br>')}</p>` }
@@ -476,6 +491,7 @@ ${description(s.description, s.name)}${steps(s.steps, s.outline)}${s.examplesTab
   const sidebar:string[] = [], views:string[] = []
   type Block = { id:string, name?:string, keyword?:string, description:SpecDescription, background?:SpecBackground, groups:Group[] }
   const feature = (f:SpecFeature, subject:string, facet?:string) => {
+    from = dirname(f.path)
     const viewId = facet ? id(facet, subjectIds.get(subject)) : id(subject)
     const blocks:Block[] = []
     if (f.scenarios.length) {
@@ -578,6 +594,7 @@ body:has(#show-${layerId(l.name)}:checked) article[data-layers~="${l.name}"] { d
 <html lang="en">
 <head>
 <meta charset="utf-8">
+${GENERATOR}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>${STYLE}${layerStyle}</style>
@@ -591,7 +608,7 @@ body:has(#show-${layerId(l.name)}:checked) article[data-layers~="${l.name}"] { d
 <input type="checkbox" id="hide-sidebar" class="visually-hidden" aria-label="Hide Sidebar">
 <label for="hide-sidebar" class="sidebar-toggle show">Show Sidebar</label>
 <section class="overview" id="top" aria-label="Overview">
-<header class="banner"><h1>${escapeHtml(title)}</h1>${intro.trim() ? `<div class="description readme">${readmeMd.render(intro)}</div>` : ''}</header>
+<header class="banner"><h1>${escapeHtml(title)}</h1>${intro.trim() ? `<div class="description readme">${rebase(readmeMd.render(intro), dirname(readmePath))}</div>` : ''}</header>
 ${layerList}<h2>Subjects</h2><ul>${spec.subjects.map(s => `<li><a href="#${subjectIds.get(s.name)}">${escapeHtml(s.name)}</a></li>`).join('')}</ul></section>
 ${views.join('\n')}
 </main>
@@ -604,27 +621,65 @@ ${['Index', 'Feature', 'Scenario', 'Background'].map(name => `<label><input type
 `
 }
 
+/** The mark of a page gherkinspec wrote. */
+const GENERATOR = '<meta name="generator" content="gherkinspec">'
+
 export type SpecHtml = {
   spec:Spec
-  /** The page's absolute path. */
+  /** The page's absolute path: the manual's folder's index.html. */
   path:string
-  /** Whether the page was (or with `check`, would be) changed. */
+  /** Whether the page was written. It isn't into a folder that isn't a manual's. */
+  written:boolean
+  /** Whether the page was changed. */
   changed:boolean
+  /** The absolute paths of the assets copied into the folder. */
+  copied:string[]
   errors:SpecIssue[]
   warnings:SpecIssue[]
 }
 
-/** Writes a spec as its web page. With `check`, writes nothing. Throws a SpecConfigError if the spec's file is wrong. */
-export async function writeHtml({ file, check = false }:{ file:string, check?:boolean }):Promise<SpecHtml> {
+/**
+ * Writes a spec's manual: its web page, the index.html in its folder, which must be empty or hold a
+ * manual gherkinspec wrote. Nothing in it is deleted. With `copyAssets`, each local file it shows is
+ * copied into its `assets` folder, at its path in the project, and shown from there, unless it can't
+ * be linked. Throws a SpecConfigError if the spec's file is wrong.
+ */
+export async function writeHtml({ file, copyAssets = false }:{ file:string, copyAssets?:boolean }):Promise<SpecHtml> {
   const spec = await parseSpec(file)
-  const path = resolve(spec.dir, spec.config.html)
-  const text = renderHtml(spec, path)
+  const errors = [...spec.errors]
+  const folder = resolve(spec.dir, spec.config.html)
+  const path = join(folder, 'index.html')
+  const ours = existsSync(path) && readFileSync(path, 'utf8').includes(GENERATOR)
+  if (existsSync(folder) && readdirSync(folder).length && !ours) {
+    const name = relative(spec.dir, folder).split(sep).join('/') || '.'
+    errors.push({ type: 'Not a manual', message: `Not a manual: ${name} isn't empty, and gherkinspec didn't write its index.html` })
+    return { spec, path, written: false, changed: false, copied: [], errors, warnings: spec.warnings }
+  }
+
+  // Which files it shows, from a first rendering; those that can be linked, and are files, are copied.
+  const copies = new Map<string, string>()
+  if (copyAssets) {
+    const shown = new Set<string>()
+    renderHtml(spec, path, file => { shown.add(file); return undefined })
+    const project = projectOf(spec.dir)
+    const { refused, error } = refusedFiles([...shown], project)
+    if (error && !errors.some(e => e.message === error.message)) errors.push(error)
+    // Without knowing what git ignores, nothing is copied.
+    if (!error) for (const file of shown) {
+      if (!refused.has(file) && existsSync(file) && statSync(file).isFile()) copies.set(file, `assets/${relative(project.dir, file).split(sep).join('/')}`)
+    }
+  }
+  const text = renderHtml(spec, path, file => copies.has(file) ? encodeURI(copies.get(file)!) : undefined)
   const changed = !existsSync(path) || readFileSync(path, 'utf8') !== text
-  if (changed && !check) {
-    mkdirSync(dirname(path), { recursive: true })
+  if (changed) {
+    mkdirSync(folder, { recursive: true })
     writeFileSync(path, text)
   }
-  return { spec, path, changed, errors: spec.errors, warnings: spec.warnings }
+  for (const [from, to] of copies) {
+    mkdirSync(dirname(join(folder, to)), { recursive: true })
+    copyFileSync(from, join(folder, to))
+  }
+  return { spec, path, written: true, changed, copied: [...copies.keys()], errors, warnings: spec.warnings }
 }
 
 /**

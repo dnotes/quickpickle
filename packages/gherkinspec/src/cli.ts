@@ -3,7 +3,7 @@
 import { cac } from 'cac'
 import { existsSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { glob } from 'tinyglobby'
 import { writeIndex } from './write.js'
 import { specJson, writeHtml } from './html.js'
@@ -45,24 +45,20 @@ async function index(name:string, named:string|undefined, opts:{ check?:boolean 
   if (result.errors.length) process.exitCode = 1
 }
 
-async function html(name:string, named:string|undefined, opts:{ check?:boolean }) {
+async function html(name:string, named:string|undefined, opts:{ copyAssets?:boolean }) {
   const cwd = process.cwd()
   const file = await findSpec(cwd, name, named)
-  const result = await writeHtml({ file, check: opts.check })
+  const result = await writeHtml({ file, copyAssets: opts.copyAssets })
   const fromSpec = relative(cwd, join(file, '..'))
   const at = (issue:{ message:string }) => fromSpec ? join(fromSpec, issue.message) : issue.message
   for (const error of result.errors) console.error(`✗ ${at(error)}`)
   for (const warning of result.warnings) console.error(`⚠ ${at(warning)}`)
 
-  const page = relative(cwd, result.path)
-  if (opts.check) {
-    if (result.changed) console.error(`${page} is out of date: run ${name} html`)
-    else if (!result.errors.length) console.log(`${page} is up to date`)
-    if (result.changed || result.errors.length) process.exitCode = 1
-    return
-  }
-  console.log(`${result.changed ? 'Wrote' : 'Unchanged'} ${page}`)
   if (result.errors.length) process.exitCode = 1
+  if (!result.written) return
+  const page = relative(cwd, result.path)
+  console.log(`${result.changed ? 'Wrote' : 'Unchanged'} ${page}`)
+  if (result.copied.length) console.log(`Copied ${result.copied.length} asset${result.copied.length === 1 ? '' : 's'} into ${join(relative(cwd, dirname(result.path)) || '.', 'assets')}`)
 }
 
 async function json(name:string, named:string|undefined, opts:{ out?:string }) {
@@ -95,9 +91,9 @@ export async function run(argv:string[], { name = 'gherkinspec' }:{ name?:string
     .action(action((file:string|undefined, opts:{ check?:boolean }) => index(name, file, opts)))
 
   cli
-    .command('html [file]', 'Write a spec as a web page (file: its _gherkinspec.yml, or a directory with one)')
-    .option('--check', 'Write nothing; exit 1 if the page is out of date or the spec has errors')
-    .action(action((file:string|undefined, opts:{ check?:boolean }) => html(name, file, opts)))
+    .command('html [file]', 'Write a spec\'s manual, a web page, into a folder (file: its _gherkinspec.yml, or a directory with one)')
+    .option('--copy-assets', 'Copy the images and files it shows into the folder, so the folder can be published by itself')
+    .action(action((file:string|undefined, opts:{ copyAssets?:boolean }) => html(name, file, opts)))
 
   cli
     .command('json [file]', 'Print a spec as JSON (file: its _gherkinspec.yml, or a directory with one)')

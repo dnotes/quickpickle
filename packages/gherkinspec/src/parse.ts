@@ -1,7 +1,8 @@
 // Reads a GherkinSpec, from its _gherkinspec.yml: its subjects, each with its own feature and its
 // facets, and each feature's rules and scenarios, with what's wrong with it.
-import { readFileSync, existsSync } from 'node:fs'
-import { basename, dirname, relative, resolve, sep } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { readFileSync, existsSync, realpathSync } from 'node:fs'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import * as Gherkin from '@cucumber/gherkin'
 import * as Messages from '@cucumber/messages'
 import type { Background, Feature, Scenario, Step } from '@cucumber/messages'
@@ -169,6 +170,69 @@ export function parseDescription(description:string):SpecDescription {
 /** The images, files and links in a description, in order. */
 export const descriptionMedia = (description:string) => parseDescription(description).filter(part => typeof part !== 'string').flat()
 
+/** Whether a URI is a local file's path: not a URL, a path from the site's root, or a place in the page. */
+export const isLocalUri = (uri:string) => !!uri && !/^([a-z][a-z0-9+.-]*:|\/|#|\?)/i.test(uri)
+
+/**
+ * Markdown's lines, with the URIs of its images and links replaced: `![x](a.png)`, `[x](b.md "title")`
+ * and `[x]: c.md`, but not those in code. `replace` gives the new URI, or undefined to keep it.
+ */
+export function replaceMarkdownUris(lines:string[], replace:(uri:string) => string|undefined):string[] {
+  let fence:string|undefined
+  const swap = (uri:string) => {
+    const next = replace(uri.replace(/^<(.*)>$/, '$1'))
+    return next === undefined ? uri : uri.startsWith('<') ? `<${next}>` : next
+  }
+  return lines.map(line => {
+    const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1][0]
+    if (marker && (!fence || marker === fence)) fence = fence ? undefined : marker
+    if (marker || fence) return line
+    const definition = line.match(/^(\s{0,3}\[[^\]]+\]:\s*)(<[^>]*>|\S+)(.*)$/)
+    if (definition) return definition[1] + swap(definition[2]) + definition[3]
+    return line.split(/(`[^`]*`)/).map((part, i) => i % 2 ? part
+      : part.replace(/(!?\[(?:[^\]\\]|\\.)*\]\()(<[^>]*>|[^\s)]+)/g, (_, start:string, uri:string) => start + swap(uri))).join('')
+  })
+}
+
+/**
+ * Where a spec's linked files must be: the git repository it's in, or else its own directory. `dir`
+ * is as it's reached from the spec's directory, and `real` is where it really is.
+ */
+export type SpecProject = { dir:string, real:string, git:boolean }
+
+export function projectOf(specDir:string):SpecProject {
+  for (let at = resolve(specDir); ; at = dirname(at)) {
+    if (existsSync(join(at, '.git'))) return { dir: at, real: realpathSync(at), git: true }
+    if (dirname(at) === at) return { dir: resolve(specDir), real: realpathSync(specDir), git: false }
+  }
+}
+
+/**
+ * Why each of these local files can't be linked, if it can't: it's outside the project, after
+ * following symbolic links; or it's a secret (a `.env` file, a key, or in `.git`); or git ignores it.
+ * A path outside the project isn't looked at at all, and files that don't exist are left out. Asking
+ * git which files it ignores can fail, as without git: then that's the error, and nothing is checked.
+ */
+export function refusedFiles(files:string[], project:SpecProject):{ refused:Map<string, string>, error?:SpecIssue } {
+  const refused = new Map<string, string>(), inside = new Map<string, string>()
+  const escapes = (rel:string) => rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)
+  for (const file of new Set(files)) {
+    if (escapes(relative(project.dir, file))) { refused.set(file, 'is outside the project'); continue }
+    if (!existsSync(file)) continue
+    const rel = relative(project.real, realpathSync(file))
+    if (escapes(rel)) refused.set(file, 'is outside the project')
+    else if (rel.split(sep).includes('.git') || /^\.env(\.|$)|\.(pem|key)$/i.test(basename(rel))) refused.set(file, 'is a secret file')
+    else inside.set(file, rel.split(sep).join('/'))
+  }
+  if (!project.git || !inside.size) return { refused }
+  const git = spawnSync('git', ['check-ignore', '--stdin', '-z'], { cwd: project.real, input: [...inside.values()].join('\0'), encoding: 'utf8' })
+  if (git.error) return { refused, error: { type: 'Missing git', message: 'Missing git: install git, so gherkinspec can check which linked files git ignores' } }
+  if (git.status !== 0 && git.status !== 1) return { refused, error: { type: 'Git failed', message: `Git failed: git check-ignore: ${git.stderr.trim()}` } }
+  const ignored = new Set(git.stdout.split('\0'))
+  for (const [file, rel] of inside) if (ignored.has(rel)) refused.set(file, 'is ignored by git')
+  return { refused }
+}
+
 /** Reads a spec from its _gherkinspec.yml. Throws a SpecConfigError if that file is wrong. */
 export async function parseSpec(file:string):Promise<Spec> {
   const dir = dirname(resolve(file))
@@ -177,15 +241,27 @@ export async function parseSpec(file:string):Promise<Spec> {
   const warnings:SpecIssue[] = []
   const where = (path:string, line?:number) => relative(dir, path).split(sep).join('/') + (line ? `:${line}` : '')
 
-  /** A description, with its images' and files' paths found. */
-  const describe = (description:string, featurePath:string, line:number) => parseDescription(description)
-    .map(part => typeof part === 'string' ? part : part.map(item => withPath(item, featurePath, line)))
+  // Every local file the descriptions link, checked once they've all been read.
+  const linked:{ path:string, uri:string, at:string }[] = []
+  /**
+   * A description, with its images' and files' paths found. The images and links in its text's
+   * Markdown are linked files too.
+   */
+  const describe = (description:string, featurePath:string, line:number) => {
+    const parts = parseDescription(description)
+    replaceMarkdownUris(parts.filter((part):part is string => typeof part === 'string'), uri => {
+      try { if (isLocalUri(uri)) linked.push({ path: resolve(dirname(featurePath), decodeURI(uri.replace(/[?#].*$/, ''))), uri, at: where(featurePath, line) }) }
+      catch {}
+      return undefined
+    })
+    return parts.map(part => typeof part === 'string' ? part : part.map(item => withPath(item, featurePath, line)))
+  }
   const mediaOf = (description:SpecDescription) => description.filter(part => typeof part !== 'string').flat()
   const withPath = (item:SpecMedia, featurePath:string, line:number) => {
     // Links, URLs and places within the page aren't files.
-    if (item.type === 'link' || /^([a-z][a-z0-9+.-]*:|#|\/)/i.test(item.uri)) return item
+    if (item.type === 'link' || !isLocalUri(item.uri)) return item
     const path = resolve(dirname(featurePath), item.uri.replace(/[?#].*$/, ''))
-    if (!existsSync(path)) errors.push({ type: 'Missing file', message: `${where(featurePath, line)}: Missing file: ${item.uri}` })
+    linked.push({ path, uri: item.uri, at: where(featurePath, line) })
     return { ...item, path }
   }
 
@@ -288,6 +364,14 @@ export async function parseSpec(file:string):Promise<Spec> {
     return i < 0 ? config.subjects.length : i
   }
   subjects.sort((a, b) => order(a) - order(b))
+
+  // Linked files must be in the project, and not secret; and they must exist.
+  const { refused, error } = refusedFiles(linked.map(l => l.path), projectOf(dir))
+  if (error) errors.push(error)
+  for (const { path, uri, at } of linked) {
+    if (refused.has(path)) errors.push({ type: 'Not allowed', message: `${at}: Not allowed: ${uri} ${refused.get(path)}` })
+    else if (!existsSync(path)) errors.push({ type: 'Missing file', message: `${at}: Missing file: ${uri}` })
+  }
 
   return { dir, config, subjects, errors, warnings }
 }

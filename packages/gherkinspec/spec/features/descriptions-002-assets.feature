@@ -180,29 +180,60 @@ each written on a line of their own.
 
   Rule: Writing relative paths
 
+    Background:
+      Given the "html" config is "manual"
+      And the file "features/images/example.png"
+      And an "Example" feature in "features/Example.feature"
+
     @api
     Scenario: Paths are written relative to the feature file
-      Given the file "images/example.png"
-      And an "Example" feature in "features/Example.feature"
-      And an "Example" scenario with the following description text:
+      Given an "Example" scenario with the following description text:
         ```
-        Image: ../images/example.png
+        Image: images/example.png
         ```
-      Then the image "../images/example.png" should be the file "images/example.png"
+      Then the image "images/example.png" should be the file "features/images/example.png"
 
-    @markdown @html
+    @markdown
     Scenario: ...and rendered relative to the README in the index
-      Given the file "images/example.png"
-      And an "Example" feature in "features/Example.feature"
-      And an "Example" scenario with the following description text:
+      Given an "Example" scenario with the following description text:
         ```
-        Image: ../images/example.png
+        Image: images/example.png
         ```
       Then the output should contain:
         ```md
         - Example
-          <br>![Example](./images/example.png)
+          <br>![Example](./features/images/example.png)
         ```
+
+    @html
+    Scenario: ...and relative to the manual's folder in the manual
+      Given an "Example" scenario with the following description text:
+        ```
+        Image: images/example.png
+        ```
+      Then the "src" attribute of the "Example" image should be "../features/images/example.png"
+
+    @markdown
+    Scenario: Markdown images and links in a description's text work the same way
+      Given the "markdown.descriptions" config is "5"
+      And an "Example" scenario with the following description text:
+        ```
+        See ![the example](images/example.png).
+        ```
+      Then the output should contain:
+        ```md
+        - Example
+
+          See ![the example](./features/images/example.png).
+        ```
+
+    @html
+    Scenario: ...in the manual, too
+      Given an "Example" scenario with the following description text:
+        ```
+        See ![the example](images/example.png).
+        ```
+      Then the "src" attribute of the "the example" image should be "../features/images/example.png"
 
   Rule: Using a specific link protocol
 
@@ -261,6 +292,99 @@ each written on a line of their own.
         | filetype |
         | Images   |
         | Files    |
+
+  Rule: Linked files must be in the project
+
+    The project is the git repository the spec is in, so a description can't
+    show or copy any other file on the machine that writes the manual.
+
+    @api
+    Scenario: Linked files must be in the project
+      Given the spec is in a git repository
+      And the file "../images/example.png"
+      And an "Example" scenario with the following description text:
+        ```
+        Image: ../images/example.png
+        ```
+      Then the spec should parse
+
+    @cli
+    Scenario: ...or it is a "Not allowed" error
+      Given the spec is in a git repository
+      And the file "../../outside.png"
+      And an "Example" scenario with the following description text:
+        ```
+        Image: ../../outside.png
+        ```
+      Then I should see "✗ Default.feature:2: Not allowed: ../../outside.png is outside the project"
+
+    @api
+    Scenario: Outside a repository, the project is the spec's directory
+      Given the file "../images/example.png"
+      And an "Example" scenario with the following description text:
+        ```
+        Image: ../images/example.png
+        ```
+      Then the spec should have a "Not allowed" error
+
+    @api
+    Scenario: A symbolic link counts where it leads
+      Given the file "../../outside.png"
+      And the file "logo.png" is a symbolic link to "../../outside.png"
+      And an "Example" scenario with the following description text:
+        ```
+        Image: logo.png
+        ```
+      Then the spec should have a "Not allowed" error
+
+  Rule: Secret files can't be linked
+
+    Files git ignores, like `.env`, are kept out of the repository and so out
+    of the manual; so is anything in `.git`, and anything named like a secret
+    even where git doesn't ignore it.
+
+    @api
+    Scenario: Secret files can't be linked
+      Given the file ".env"
+      And an "Example" scenario with the following description text:
+        ```
+        File: .env
+        ```
+      Then the spec should have a "Not allowed" error
+
+    @api
+    Scenario: ...files in .gitignore
+      Given the spec is in a git repository
+      And the file ".gitignore":
+        ```
+        build/
+        ```
+      And the file "build/report.png"
+      And an "Example" scenario with the following description text:
+        ```
+        Image: build/report.png
+        ```
+      Then the spec should have a "Not allowed" error
+
+    @api
+    Scenario: ...files in .git
+      Given the spec is in a git repository
+      And an "Example" scenario with the following description text:
+        ```
+        File: ../.git/config
+        ```
+      Then the spec should have a "Not allowed" error
+
+    @cli
+    Scenario: Checking needs git, in a repository
+      Given the spec is in a git repository
+      And an "Example" scenario with the following description text:
+        ```
+        Image: example.png
+        ```
+      And git isn't installed
+      Then the command should fail
+      And I should see "✗ Missing git"
 
   Rule: Assets in a description with other text are written with it
 

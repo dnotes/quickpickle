@@ -3,7 +3,7 @@
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, relative, resolve, sep } from 'node:path'
 import { LAYER_GROUPS, type SpecIssue, type SpecLayer } from './config.js'
-import { hasText, parseSpec, type Spec, type SpecDescription, type SpecFeature, type SpecMedia, type SpecScenario } from './parse.js'
+import { hasText, isLocalUri, parseSpec, replaceMarkdownUris, type Spec, type SpecDescription, type SpecFeature, type SpecMedia, type SpecScenario } from './parse.js'
 
 export const GHERKINSPEC_VERSION = '1.0-next.0'
 /** The index's start marker, with the date it was generated: `2026-12-22`. */
@@ -93,16 +93,20 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
     }),
   ]
   const link = (path:string) => encodeURI(relative(dirname(readme), path).split(sep).join('/'))
+  /** A local file's link from the README, which starts with `./` or `../`. */
+  const localLink = (path:string) => {
+    const local = link(path)
+    return local.startsWith('../') ? local : `./${local}`
+  }
+  // The folder of the feature being written: its descriptions' paths are from it.
+  let from = spec.dir
 
   /**
    * An image, file or link, as Markdown. With no text of its own, an image's is its line's name, a
    * file's is its name, and a link's is its URL without the protocol.
    */
   const media = ({ type, text, uri, path }:SpecMedia, name:string) => {
-    if (path) {
-      const local = link(path)
-      uri = (local.startsWith('../') ? local : `./${local}`) + (uri.match(/[?#].*$/)?.[0] ?? '')
-    }
+    if (path) uri = localLink(path) + (uri.match(/[?#].*$/)?.[0] ?? '')
     // Text written in the description is Markdown already.
     const label = (fallback:string) => text ?? markdownText(fallback, { link: true })
     if (type === 'image') return `![${label(name)}](${uri})`
@@ -139,10 +143,19 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
 
   /**
    * A description's lines, with its images, files and links in their places: those of one line of it
-   * on lines of their own.
+   * on lines of their own. The paths of the images and links in its text are changed to be from the README.
    */
-  const descriptionLines = (description:SpecDescription, name:string) => description.flatMap(part => typeof part === 'string' ? [part]
-    : part.map((item, i) => media(item, name) + (i < part.length - 1 ? '<br>' : '')))
+  const descriptionLines = (description:SpecDescription, name:string) => {
+    const text = replaceMarkdownUris(description.filter((part):part is string => typeof part === 'string'), uri => {
+      if (!isLocalUri(uri)) return undefined
+      const [, path, rest] = uri.match(/^([^?#]*)(.*)$/)!
+      try { return localLink(resolve(from, decodeURI(path))) + rest }
+      catch { return undefined }
+    })
+    let line = 0
+    return description.flatMap(part => typeof part === 'string' ? [text[line++]]
+      : part.map((item, i) => media(item, name) + (i < part.length - 1 ? '<br>' : '')))
+  }
 
   /**
    * The index's blocks, each at its level: 1 a subject, 2 a facet, 3 a rule or a scenario not in a
@@ -162,6 +175,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
     for (const child of line.children) bullet(child, level + 1)
   }
   const feature = (level:number, f:SpecFeature, name:string) => {
+    from = dirname(f.path)
     const heading = `${'#'.repeat(level + 1)} [${markdownText(name, { link: true })}](${link(f.path)})`
     const shown = markdown.descriptions >= level && hasText(f.description)
     const assets = shown ? [] : f.media

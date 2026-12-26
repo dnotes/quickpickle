@@ -25,7 +25,7 @@ export type SpecLayer = {
 export type SpecConfig = {
   /** The Markdown file the spec's index is written into. Default: README.md */
   readme: string
-  /** The web page the spec is written as. Default: spec.html */
+  /** The folder the spec's manual, a web page, is written into. Default: manual */
   html: string
   /** The spec's feature files, as globs. Default: every .feature and .feature.md file. */
   features: string[]
@@ -116,11 +116,11 @@ export function parseSpecConfig(text:string, file = '_gherkinspec.yml'):SpecConf
   const spacing = markdown.spacing ?? 2
   if (![0, 1, 2, 3, 4, 5].includes(spacing)) fail('Invalid config', `Invalid config: markdown.spacing "${spacing}" is not a number from 0 to 5`)
 
-  if (data.html != null && (typeof data.html !== 'string' || !data.html)) fail('Invalid config', 'Invalid config: html: should be the path of the web page, like spec.html')
+  if (data.html != null && (typeof data.html !== 'string' || !data.html)) fail('Invalid config', 'Invalid config: html: should be the folder the manual is written into, like manual')
   const features = data.features ?? ['**/*.feature', '**/*.feature.md']
   return {
     readme: data.readme ?? 'README.md',
-    html: data.html ?? 'spec.html',
+    html: data.html ?? 'manual',
     features: Array.isArray(features) ? features : [features],
     layers,
     subjects,
