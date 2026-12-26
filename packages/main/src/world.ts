@@ -32,6 +32,7 @@ export interface QuickPickleWorldInterface {
     stepIdx?: number            // the index of the current Step, starting from 1 (not 0)
     rule?: string               // the Rule name, if any
     step?: string               // the current Step
+    stepType?: 'Context'|'Action'|'Outcome'  // the current Step's type: Context for Given, Action for When, Outcome for Then (And and But take the type of the step before)
     line?: number               // the line number, in the file, of the current Step
     explodedIdx?: number        // the index of the test case, if exploded, starting from 1 (not 0)
     errors: any[]               // an array of errors that have occurred, if the Scenario is tagged for soft failure
