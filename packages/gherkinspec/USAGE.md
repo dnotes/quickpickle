@@ -1,4 +1,4 @@
-# gherkinspec
+# Using gherkinspec
 
 A **GherkinSpec** is an app's feature files, read as its specification: everything the app does,
 and how people do it. Your test runner runs it as tests, and `gherkinspec index` writes its
@@ -108,7 +108,7 @@ or scenario changes them.
 
 ## The specification
 
-gherkinspec's own specification is a GherkinSpec: see [its index](https://github.com/dnotes/quickpickle/blob/main/packages/gherkinspec/spec/README.md),
+gherkinspec's own specification is a GherkinSpec: see [its index](README.md), the package's README,
 which says everything gherkinspec does, with the details in its feature files.
 
 ## Test runners

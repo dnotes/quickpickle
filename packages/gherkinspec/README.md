@@ -18,6 +18,15 @@ conventions and extensions to facilitate:
 * Creating an index for the entire spec that reads like an instruction manual
 * Maintaining shared code libraries for common domains, like web applications running in a browser
 
+```sh
+npm i -D gherkinspec
+npx gherkinspec index   # write the index of the spec into its README
+npx gherkinspec html    # write the spec's manual, a web page
+```
+
+Requires Node 20.19 or later. [USAGE.md](USAGE.md) explains the spec's file, its commands, the manual,
+test runners and the library.
+
 This program is a library of tools and an associated CLI for parsing Gherkin feature files as a 
 Gherkin Spec. It is demonstrated and tested in the following layers:
 
@@ -32,7 +41,7 @@ Gherkin Spec. It is demonstrated and tested in the following layers:
   * `@markdown`: the index, as it's written in Markdown
   * `@html`: the manual, the spec as a web page
 
-## [Subjects](features/subjects-001.feature)
+## [Subjects](spec/features/subjects-001.feature)
 
 Subjects are the top-level concerns of your application, and the major headings
 in the spec index. Most often they should be nouns, with features describing
@@ -55,7 +64,7 @@ characteristics (adjectives) that describe the subject.
   - Facets are ordered according to filename
   - Facets may be duplicate
 
-## [Layers](features/layers-001.feature)
+## [Layers](spec/features/layers-001.feature)
 
 Layers are the ways a spec's scenarios check the app, named by their tags.
 Behavior layers (like "api") check what the app does; interaction layers
@@ -81,7 +90,7 @@ QuickPickle runs each scenario once in each of its layers.
 - A scenario inherits the layers of its rule, just like tags
   - A scenario has the layers of its rule
 
-## [Features](features/features-001.feature)
+## [Features](spec/features/features-001.feature)
 
 Features follow Gherkin syntax; the only difference is how they
 appear in the GherkinSpec index.
@@ -102,7 +111,7 @@ appear in the GherkinSpec index.
   - Numbered lists are escaped `@markdown` `@html`
   - Thematic breaks are escaped `@markdown` `@html`
 
-## [Descriptions](features/descriptions-001.feature)
+## [Descriptions](spec/features/descriptions-001.feature)
 
 In Gherkin, any feature, rule, scenario or example may have arbitrary
 descriptive text after the declaration line. A GherkinSpec extends
@@ -126,7 +135,7 @@ these arbitrary descriptions in the following ways:
   - ...and a rule's or scenario's in its list item `@markdown` `@html`
   - A scenario outline's description is only printed once, even if it is expanded `@markdown` `@html`
 
-### [Assets](features/descriptions-002-assets.feature)
+### [Assets](spec/features/descriptions-002-assets.feature)
 
 - Using images
   - ...with a line break
@@ -168,7 +177,7 @@ these arbitrary descriptions in the following ways:
 - Assets by themselves are always on lines of their own
   - ...even when their descriptions are written `@markdown` `@html`
 
-## [CLI](features/cli-001.feature)
+## [CLI](spec/features/cli-001.feature)
 
 The gherkinspec command has tools for working with a spec. Each command is
 a facet of this subject, and `gherkinspec --help` lists them.
@@ -179,7 +188,7 @@ a facet of this subject, and `gherkinspec --help` lists them.
 - Errors fail the command `@cli`
   - ...and warnings do not `@cli`
 
-### [gherkinspec index](features/cli-001-index.feature)
+### [gherkinspec index](spec/features/cli-001-index.feature)
 
 - The index is written into the spec's README
   - ...by `gherkinspec index` `@cli`
@@ -220,7 +229,7 @@ a facet of this subject, and `gherkinspec --help` lists them.
   - scenarios with both groups are not highlighted `@markdown`
   - Nothing is highlighted in a spec with only one group's layers `@markdown`
 
-### [gherkinspec html](features/cli-002-html.feature)
+### [gherkinspec html](spec/features/cli-002-html.feature)
 
 - Creating the manual
   - ...with `gherkinspec html` `@cli`
@@ -236,7 +245,7 @@ a facet of this subject, and `gherkinspec --help` lists them.
   - Files are copied to the `assets` folder
   - Each file is copied only once
 
-### [gherkinspec json](features/cli-003-json.feature)
+### [gherkinspec json](spec/features/cli-003-json.feature)
 
 - The spec is written as JSON
   - ...by `gherkinspec json` `@cli`
@@ -245,7 +254,7 @@ a facet of this subject, and `gherkinspec --help` lists them.
   - Paths are from the spec's directory
   - The Gherkin AST is left out
 
-## [Manual](features/manual-001.feature)
+## [Manual](spec/features/manual-001.feature)
 
 Gherkin Spec is made to build an application manual that documents everything
 an application does and how a person does it. The gherkinspec CLI builds an
@@ -254,13 +263,13 @@ from the Gherkin tests so it is always up-to-date with the actual behavior of
 the application.
 
 - Screen layouts
-  <br>![Screen layouts](./screenshots/manual-layout-desktop-light.png)
+  <br>![Screen layouts](./spec/screenshots/manual-layout-desktop-light.png)
   - desktop `@html`
   - tablet `@html`
   - mobile `@html`
 - Showing or hiding the Index `@html`
   - The Index starts out hidden on mobile devices `@html`
-    <br>![The Index starts out hidden on mobile devices](./screenshots/manual-layout-mobile-light.png)
+    <br>![The Index starts out hidden on mobile devices](./spec/screenshots/manual-layout-mobile-light.png)
   - ...but shows as a sidebar for larger screens `@html`
 - Opening the settings menu `@html`
   - ...which closes with "Settings" again on larger screens `@html`
@@ -274,7 +283,7 @@ the application.
   - Making descriptions sticky `@html`
 - Readme file text `@html`
 
-### [Index](features/manual-002-index.feature)
+### [Index](spec/features/manual-002-index.feature)
 
 - Going to a scenario `@html`
   - ...from the Index screen, on small screens `@html`
@@ -286,13 +295,13 @@ the application.
 - Resizing the Index `@html`
   - ...or with the arrow keys `@html`
 
-### [Details](features/manual-003-details.feature)
+### [Details](spec/features/manual-003-details.feature)
 
 - Reading Gherkin as in an IDE `@html`
   - ...with its strings highlighted `@html`
   - ...naming rules and scenarios without their keywords `@html`
 
-### [Layers](features/manual-004-layers.feature)
+### [Layers](spec/features/manual-004-layers.feature)
 
 - Seeing a scenario's layers `@html`
 - Highlighting layers
@@ -305,13 +314,13 @@ the application.
   - A rule is highlighted only for the scenario merged into it `@html`
 - Hiding a layer `@html`
 
-### [Headers](features/manual-005-headers.feature)
+### [Headers](spec/features/manual-005-headers.feature)
 
 - Seeing where you are `@html`
   - ...even without JavaScript `@html`
   - ...with the scenario's name right below its rule's `@html`
 
-### [Backgrounds](features/manual-006-backgrounds.feature)
+### [Backgrounds](spec/features/manual-006-backgrounds.feature)
 
 - Seeing a rule's Background `@html`
   - ...or only its feature's, when the rule has none `@html`
@@ -330,7 +339,7 @@ the application.
   - ...but only with JavaScript `@html`
 - Resizing the Background `@html`
 
-### [Scenario Outlines](features/manual-007-scenario-outlines.feature)
+### [Scenario Outlines](spec/features/manual-007-scenario-outlines.feature)
 
 - Reading a Scenario Outline `@html`
   - ...with the first example's values, with JavaScript `@html`

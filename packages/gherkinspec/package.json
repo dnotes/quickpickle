@@ -47,7 +47,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "USAGE.md"
   ],
   "publishConfig": {
     "access": "public"
