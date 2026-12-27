@@ -35,7 +35,6 @@ nav[aria-label="App bar"] label:has(#hide-index:checked) .when-on { display: inl
   body:has(#hide-index:checked) :is(nav[aria-label="Index"], .divider) { display: none }
   /* The banners leave room for the App bar, and what's beside it. */
   .banner { padding-right: calc(var(--gutter) + var(--app-bar)) }
-  .background-beside { right: calc(var(--gutter) + var(--app-bar)) !important }
   html.js .rule > section.background.full .fullscreen { right: calc(var(--app-bar) + 1.5rem) !important }
 }
 body { margin: 0; display: grid; grid-template-columns: var(--sidebar, 30rem) 1fr; min-height: 100vh }
@@ -161,15 +160,16 @@ section.background > details > summary { cursor: pointer; padding: .3rem .8rem }
 section.background > details > ol.steps { padding: 0 .8rem .5rem 2ch; margin: 0 }
 html.js article.scenario.current { border-left-color: var(--accent); background: var(--current) }
 html.js article.scenario.current h3 { background: var(--current) }
-.background-beside, section.background .fullscreen { font: inherit; font-size: .72rem; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: .1rem .6rem; cursor: pointer }
-.background-beside { display: none; position: absolute; top: .8rem; right: var(--gutter) }
-.background-beside[aria-pressed="true"] { color: var(--fg); background: var(--soft); border-color: var(--accent) }
-.background-beside:hover, section.background .fullscreen:hover { border-color: var(--accent) }
+section.background .fullscreen { display: flex; align-items: center; gap: .3rem; font: inherit; font-size: .72rem; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: .1rem .6rem; cursor: pointer }
+section.background .fullscreen svg { width: .9rem; height: .9rem }
+section.background .fullscreen:hover { border-color: var(--accent) }
 
 /* With the script, each rule's Background is open, and the rule's line, its Background and each
    scenario's name stick below the banner, in that order: a panel of at most 5 lines here, in a
    narrow page, or a pane beside the scenarios in a wide one. The script measures the banner and the
-   panel. The banner's button hides them all. */
+   panel. The Settings choose which, or put them all above the scenarios. Without the script, the
+   Settings can't, so they don't offer it. */
+html:not(.js) .settings .backgrounds { display: none }
 main { container: page / inline-size }
 /* Room to scroll past the end, so a link to the last scenario puts it where it goes. */
 main { padding-bottom: 75vh }
@@ -179,7 +179,7 @@ html.js .rule-line { position: sticky; top: var(--banner, 0px); z-index: 3; box-
 html.js .rule > section.background { position: sticky; top: calc(var(--banner, 0px) + var(--rule-line)); z-index: 2; width: auto; margin: .2rem 0 .5rem 2ch; box-shadow: 0 0 0 1px var(--line), -2ch .5rem 0 .5rem var(--bg) }
 html.js .rule:not(.named) > section.background { top: var(--banner, 0px); margin-left: 0 }
 html.js section.background > details { max-height: calc(6 * 1.6em + .8rem); overflow: auto }
-html.js section.background > details > summary { position: sticky; top: 0; background: var(--code); padding-right: 6.5rem }
+html.js section.background > details > summary { position: sticky; top: 0; background: var(--code); padding-right: 7.5rem }
 section.background .fullscreen { position: absolute; top: .25rem; right: .4rem; z-index: 1 }
 /* Steps that don't fit: a shadow under the name when there are more above, and a line saying so,
    fading them out, when there are more below. */
@@ -200,7 +200,6 @@ html.js .rule:not(.named) :is(.group, article.scenario) { scroll-margin-top: cal
 html.js .rule > section.background.full { position: fixed; inset: 0; z-index: 10; margin: 0; border-radius: 0; overflow: auto }
 html.js .rule > section.background.full > details { max-height: none }
 @container page (min-width: 48rem) {
-  .background-beside { display: block }
   /* Every rule's scenarios are the same width: --split of it, 50% at first, which the dividers change. */
   html.js:not(.inline-background) .rule { display: grid; grid-template-columns: minmax(0, calc(var(--split, 50%) - .75rem)) 1.5rem minmax(0, 1fr); align-items: start }
   html.js:not(.inline-background) .rule > * { grid-column: 1; min-width: 0 }

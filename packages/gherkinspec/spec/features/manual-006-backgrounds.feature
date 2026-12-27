@@ -1,8 +1,9 @@
 Feature: Manual: Backgrounds
 
-A rule's Background is its feature's Background steps, then its own. Where the
-page is wide, it's beside the rule's scenarios, in a pane that stays in place
-while the rule is read; elsewhere, it's above them, collapsed.
+The Manual shows all Background steps for a scenario together, whether they
+come from the Feature or the Rule. These are displayed in a short bar above the
+Scenario, or on wide screens with JavaScript, beside it in a panel that scrolls 
+along. The display can be chosen in the page settings.
 
   Background:
     Given the following config:
@@ -147,14 +148,6 @@ while the rule is read; elsewhere, it's above them, collapsed.
       When I click "Three" in the "Index" region
       Then "No Background." should be in the "Current Rule" region
 
-    @html @desktop @widescreen
-    Scenario: ...or is above them, with the "Background beside" button
-      When I click "Another" in the "Index" region
-      And I click the "Background beside" button
-      Then the Background should be above the scenarios
-      When I click the "Background beside" button
-      Then the Background should be beside the scenarios
-
     @html @desktop
     Scenario: ...or fills the screen
       When I click "Another" in the "Index" region
@@ -209,6 +202,36 @@ while the rule is read; elsewhere, it's above them, collapsed.
       When I click "Another" in the "Index" region
       And I click "Full screen" in the "Current Background" region
       Then the Background should fill the screen
+
+  Rule: Choosing where Backgrounds show
+
+    The "Backgrounds" setting is "Automatic" at first: beside the scenarios where
+    they fit, and collapsed above them elsewhere.
+
+    @html @desktop @widescreen
+    Scenario: Choosing where Backgrounds show
+      When I click "Another" in the "Index" region
+      And I choose "Collapsed" for the "Backgrounds" input in the "Settings" menu
+      Then the Background should be above the scenarios
+      And "Given a rule background" should not be in the "Current Background" region
+      When I choose "Sidebar" for the "Backgrounds" input in the "Settings" menu
+      Then the Background should be beside the scenarios
+
+    @html @mobile @tablet
+    Scenario: ...or expanded above them
+      When I click "Another" in the "Index" region
+      And I choose "Expanded" for the "Backgrounds" input in the "Settings" menu
+      Then "Given a rule background" should be in the "Current Background" region
+
+    @html @mobile
+    Scenario: ...but not beside them on mobile devices
+      When I click "Settings" in the "App bar" menu
+      Then the "Sidebar" option should be disabled
+
+    @html @nojs
+    Scenario: ...but only with JavaScript
+      When I click "Settings" in the "App bar" menu
+      Then the "Backgrounds" input should be hidden
 
   Rule: Resizing the Background
 

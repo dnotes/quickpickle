@@ -20,6 +20,16 @@ const readmeMd = new MarkdownIt({ html: true, linkify: true })
  * Fills an Outline's chosen example into its steps; without it, they show their parameters. Adds the
  * divider that resizes the Sidebar, which remembers its width.
  */
+// The App bar's icons, above their buttons' names, and the Full screen button's.
+const svg = (d:string) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
+const icon = {
+  index: svg('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'),
+  manual: svg('M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5'),
+  settings: svg('M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'),
+  fullScreen: svg('M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3'),
+  close: svg('M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3'),
+}
+
 const SCRIPT = `
 // While a group is highlighted, its layers' highlights are turned off.
 document.querySelectorAll('.settings .chips[data-group]').forEach(row => {
@@ -74,33 +84,44 @@ const ruleLineHeight = new ResizeObserver(entries => {
   for (const { target } of entries) if (target.offsetHeight) target.parentElement.style.setProperty('--rule-line', target.offsetHeight + 'px')
 })
 document.querySelectorAll('.rule > .rule-line').forEach(line => ruleLineHeight.observe(line))
-// Beside the scenarios, in a wide page, each Background is open; above them, collapsed at first.
+// The Settings choose where the Backgrounds show: in a pane beside the scenarios, where the page is wide
+// enough, or above them, collapsed or expanded at first. Automatic puts them beside where they fit, and
+// collapsed elsewhere; Sidebar is for larger screens only, and where a page is too narrow, it's collapsed.
+const backgrounds = document.getElementById('backgrounds')
+const sidebarChoice = backgrounds.querySelector('[value="sidebar"]')
+const small = matchMedia('(max-width: 64rem)')
 const page = document.querySelector('main')
 const wide = () => page.clientWidth >= 48 * 16 && !root.classList.contains('inline-background')
-let wasWide
-const opened = () => {
-  if (wide() === wasWide) return
-  wasWide = wide()
+let placement
+const placed = () => {
+  sidebarChoice.disabled = small.matches
+  if (sidebarChoice.disabled && sidebarChoice.selected) backgrounds.value = ''
+  root.classList.toggle('inline-background', ['collapsed', 'expanded'].includes(backgrounds.value))
+  const now = wide() ? 'sidebar' : backgrounds.value === 'expanded' ? 'expanded' : 'collapsed'
+  if (now === placement) return
+  placement = now
   panels.forEach(panel => {
     const details = panel.querySelector('details'), summary = details.querySelector('summary')
-    details.open = wasWide
-    if (wasWide) summary.tabIndex = -1
+    details.open = now !== 'collapsed'
+    if (now === 'sidebar') summary.tabIndex = -1
     else summary.removeAttribute('tabindex')
   })
 }
-new ResizeObserver(() => { opened(); requestAnimationFrame(stick) }).observe(page)
+new ResizeObserver(() => { placed(); requestAnimationFrame(stick) }).observe(page)
+backgrounds.addEventListener('change', () => { placed(); requestAnimationFrame(stick) })
+small.addEventListener('change', placed)
 const fullScreen = (panel, on) => {
   if (on) panel.querySelector('details').open = true
   panel.classList.toggle('full', on)
   const button = panel.querySelector('.fullscreen')
   button.setAttribute('aria-pressed', on)
-  button.textContent = on ? 'Close' : 'Full screen'
+  button.innerHTML = on ? '${icon.close}<span>Close</span>' : '${icon.fullScreen}<span>Full screen</span>'
 }
 panels.forEach(panel => {
   const details = panel.querySelector('details')
   details.addEventListener('toggle', () => { if (wide() && !details.open) details.open = true })
   const full = document.createElement('button')
-  Object.assign(full, { type: 'button', className: 'fullscreen', textContent: 'Full screen' })
+  Object.assign(full, { type: 'button', className: 'fullscreen', innerHTML: '${icon.fullScreen}<span>Full screen</span>' })
   full.setAttribute('aria-pressed', 'false')
   full.addEventListener('click', () => {
     fullScreen(panel, !panel.classList.contains('full'))
@@ -110,22 +131,6 @@ panels.forEach(panel => {
 })
 addEventListener('keydown', e => {
   if (e.key === 'Escape') document.querySelectorAll('section.background.full .fullscreen').forEach(b => b.click())
-})
-// On wide pages, the banner's button puts the Backgrounds beside the scenarios, or inline above them,
-// as on narrow pages; which is remembered.
-const beside = on => {
-  root.classList.toggle('inline-background', !on)
-  document.querySelectorAll('.background-beside').forEach(b => b.setAttribute('aria-pressed', on))
-  try { localStorage.setItem('gherkinspec-background', on ? 'beside' : 'inline') } catch {}
-  opened()
-  requestAnimationFrame(stick)
-}
-document.querySelectorAll('.subject').forEach(view => {
-  if (!view.querySelector('section.background')) return
-  const button = document.createElement('button')
-  Object.assign(button, { type: 'button', className: 'background-beside', textContent: 'Background beside' })
-  button.addEventListener('click', () => beside(root.classList.contains('inline-background')))
-  view.querySelector(':scope > .banner').append(button)
 })
 // The divider between each rule's scenarios and its Background: dragging any of them moves them all.
 const split = pct => {
@@ -252,7 +257,7 @@ document.querySelector('nav[aria-label="Index"]').addEventListener('click', e =>
   measure()
   if (link.getAttribute('href') === location.hash) followed()
 })
-try { beside(localStorage.getItem('gherkinspec-background') !== 'inline') } catch { beside(true) }
+placed()
 track()
 stick()
 const divider = document.createElement('div')
@@ -587,7 +592,8 @@ ${layerList}<h2>Subjects</h2><ul>${spec.subjects.map(s => `<li><a href="#${subje
 ${views.join('\n')}
 </main>
 <section class="settings" aria-label="Settings">
-<label class="setting">Descriptions <select id="descriptions">${DESCRIPTIONS.map(([value, text]) => `<option value="${value}"${value ? '' : ' selected'}>${text}</option>`).join('')}</select></label>${controls}
+<div class="setting"><label for="descriptions">Descriptions</label> <select id="descriptions">${options(DESCRIPTIONS)}</select></div>
+<div class="setting backgrounds"><label for="backgrounds">Backgrounds</label> <select id="backgrounds">${options(BACKGROUNDS)}</select></div>${controls}
 </section>
 <nav aria-label="App bar">
 <label class="small show-index"><input type="radio" name="screen" id="screen-index" value="index">${icon.index}<span>Show Index</span></label>
@@ -605,14 +611,9 @@ ${views.join('\n')}
 
 // The Settings' choices of descriptions: at first, they stick on larger screens, and only show on small ones.
 const DESCRIPTIONS = [['', 'Automatic'], ['hidden', 'Hidden'], ['shown', 'Shown'], ['sticky', 'Sticky']]
-// The App bar's icons, above their buttons' names.
-const svg = (d:string) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
-const icon = {
-  index: svg('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'),
-  manual: svg('M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5'),
-  settings: svg('M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'),
-}
-
+// ...and of Backgrounds: at first, beside the scenarios where they fit, and collapsed above them elsewhere.
+const BACKGROUNDS = [['', 'Automatic'], ['collapsed', 'Collapsed'], ['expanded', 'Expanded'], ['sidebar', 'Sidebar']]
+const options = (choices:string[][]) => choices.map(([value, text]) => `<option value="${value}"${value ? '' : ' selected'}>${text}</option>`).join('')
 /** The mark of a page gherkinspec wrote. */
 const GENERATOR = '<meta name="generator" content="gherkinspec">'
 

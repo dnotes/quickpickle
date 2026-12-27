@@ -320,11 +320,14 @@ the application.
   - ...which changes from rule to rule `@html`
   - ...and stays in place while its rule is read, however long it is `@html`
   - ...or says "No Background.", where there's none `@html`
-  - ...or is above them, with the "Background beside" button `@html`
   - ...or fills the screen `@html`
 - Reading below the Background `@html`
   - ...which shows when it has more steps than fit `@html`
   - ...or fills the screen, on small screens too `@html`
+- Choosing where Backgrounds show `@html`
+  - ...or expanded above them `@html`
+  - ...but not beside them on mobile devices `@html`
+  - ...but only with JavaScript `@html`
 - Resizing the Background `@html`
 
 ### [Scenario Outlines](features/manual-007-scenario-outlines.feature)

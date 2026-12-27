@@ -98,9 +98,10 @@ chosen.
 Each rule's Background steps are collapsed in it. With JavaScript, where the page is wide, they're
 open in a pane beside its scenarios, past a divider that can be dragged. The pane stays in place on
 the screen, showing the Background of the rule being read, or "No Background.", so a long one adds no
-room between rules. Steps that don't fit scroll in it, and it shows when there are more. The banner's "Background beside" button puts them inline instead.
-Inline, or where the page is narrow, they stick above the scenarios, collapsed, and open to at most 5
-lines. A button shows the Background full screen.
+room between rules. Steps that don't fit scroll in it, and it shows when there are more. Elsewhere,
+they stick above the scenarios, collapsed, and open to at most 5 lines. The Settings' "Backgrounds"
+choice puts them above the scenarios, collapsed or expanded, or in the pane (not on small screens).
+A button shows the Background full screen.
 
 It works without JavaScript, in browsers since 2023. Its links are made from names, so renaming a rule
 or scenario changes them.
