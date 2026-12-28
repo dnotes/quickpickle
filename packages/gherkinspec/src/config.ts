@@ -25,8 +25,8 @@ export type SpecLayer = {
 export type SpecConfig = {
   /** The Markdown file the spec's index is written into. Default: README.md */
   readme: string
-  /** The folder the spec's manual, a web page, is written into. Default: manual */
-  html: string
+  /** The folder the spec's manual, a web page, is written into. Default: none, so it's written only into a folder it's given. */
+  html?: string
   /** The spec's feature files, as globs. Default: every .feature and .feature.md file. */
   features: string[]
   /** The spec's layers. Scenarios are checked in each layer they're tagged with. */
@@ -120,7 +120,7 @@ export function parseSpecConfig(text:string, file = '_gherkinspec.yml'):SpecConf
   const features = data.features ?? ['**/*.feature', '**/*.feature.md']
   return {
     readme: data.readme ?? 'README.md',
-    html: data.html ?? 'manual',
+    html: data.html,
     features: Array.isArray(features) ? features : [features],
     layers,
     subjects,

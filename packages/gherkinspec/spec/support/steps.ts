@@ -8,11 +8,12 @@ import { expect } from 'vitest'
 import yaml from 'js-yaml'
 import MarkdownIt from 'markdown-it'
 import { PlaywrightWorld, type Locator, type Page } from '@quickpickle/playwright'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
-import { parseSpec, writeIndex, writeHtml, specJson, type SpecIssue, type SpecFeature, type SpecSubject, type SpecConfig, type SpecMedia } from '../../src/index'
+import { createHash } from 'node:crypto'
+import { parseSpec, writeIndex, writeHtml, specJson, guideFiles, writeGuideFiles, type SpecIssue, type SpecFeature, type SpecSubject, type SpecConfig, type SpecMedia } from '../../src/index'
 
 // ===========================================================================
 // The world: each scenario's spec, and the manual's names for its screen
@@ -51,7 +52,10 @@ class SpecWorld extends PlaywrightWorld {
   feature?:{ path:string, inRule:boolean }
   /** The spec's file, as the Givens have set it so far. */
   config?:any
+  /** The last command's output, and the prompts it showed, in order. */
   run?:{ status:number|null, out:string, err:string }
+  /** The last command run with its questions answered, which may still be asking them. */
+  asking?:Asking
   /** Whether the manual has been opened, in @html. */
   opened?:boolean
   /** Whether the manual has stopped scrolling, in this step. */
@@ -205,12 +209,16 @@ async function readme(world:SpecWorld) {
   return read(world, 'README.md')
 }
 
-/** Writes the manual, with writeHtml(); returns its page's path. */
+/**
+ * Writes the manual, with writeHtml(); returns its page's path. It's written into the folder the html
+ * setting names, or else into `manual`, since most of the manual's scenarios don't say where it goes.
+ */
 async function manual(world:SpecWorld, copyAssets = false) {
-  const { path, spec, errors } = await writeHtml({ file: file(world, '_gherkinspec.yml'), copyAssets })
+  const folder = world.data.config?.html ? undefined : 'manual'
+  const { path, spec, errors } = await writeHtml({ file: file(world, '_gherkinspec.yml'), folder, copyAssets })
   world.data.parsed = { ...spec, errors }
   world.data.written = true
-  return path
+  return path!
 }
 
 /** In @html, opens the web page, after writing it if it hasn't been. */
@@ -286,8 +294,7 @@ Given('the following feature:', (world:SpecWorld, text:string) => {
   write(world, `${name.replace(/:\s*/g, '-')}.feature`, text)
 })
 Given('the following feature in {string}:', (world:SpecWorld, path:string, text:string) => write(world, path, text))
-Given('the file {string}', (world:SpecWorld, path:string) => write(world, path, ''))
-Given('the file {string}:', (world:SpecWorld, path:string, text:string) => write(world, path, text))
+Given('a/an/the {string} file(:)', (world:SpecWorld, path:string, text?:string) => write(world, path, text ?? ''))
 Given('the README:', (world:SpecWorld, text:string) => write(world, 'README.md', text))
 
 // Warnings don't stop a spec from parsing.
@@ -451,7 +458,9 @@ Then('the image {string} should be the file {string}', async (world:SpecWorld, u
 // CLI
 // ===========================================================================
 
-When('I run {string}', (world:SpecWorld, command:string) => { ran(world, command) })
+// It runs until it asks a question, which the next steps can answer (see CLI: gherkinspec init).
+When('I run {string}', async (world:SpecWorld, command:string) => { await asking(world, command).waiting() })
+When('I run {string} with no input', (world:SpecWorld, command:string) => { ran(world, command) })
 
 // Succeeding or passing, or failing.
 defineParameterType({ name: 'outcome', regexp: /succeed|pass|fail/, transformer: (s:string) => s !== 'fail' })
@@ -467,7 +476,9 @@ Then('I should see a(n) {string} {issue}', (world:SpecWorld, type:string, issue:
   const mark = issue === 'warning' ? '⚠' : '✗'
   expect(ran(world).err.split('\n').filter(line => line.startsWith(mark))).toContainEqual(expect.stringContaining(type))
 })
-Then('the file {string} should contain:', (world:SpecWorld, path:string, text:string) => expect(read(world, path)).toContain(String(text)))
+Then('the file {string} {should} contain:', (world:SpecWorld, path:string, should:boolean, text:string) => expect(read(world, path).includes(String(text))).toBe(should))
+Then('the file {string} {should} contain {string}', (world:SpecWorld, path:string, should:boolean, text:string) => expect(read(world, path).includes(text)).toBe(should))
+Then('the file {string} should begin with {string}', (world:SpecWorld, path:string, text:string) => expect(read(world, path).startsWith(text)).toBe(true))
 
 // ---------------------------------------------------------------------------
 // CLI: gherkinspec index
@@ -539,7 +550,7 @@ Then('the README should {showhide} the layer list', async (world:SpecWorld, show
 When('the manual is written', async (world:SpecWorld) => { await manual(world) })
 When('the manual is written with its assets copied', async (world:SpecWorld) => { await manual(world, true) })
 
-Then('the file {string} {should} exist', (world:SpecWorld, path:string, should:boolean) => expect(existsSync(file(world, path))).toBe(should))
+Then('the file/folder {string} {should} exist', (world:SpecWorld, path:string, should:boolean) => expect(existsSync(file(world, path))).toBe(should))
 // Its files, and those in its folders.
 Then('the folder {string} should have {int} file(s)', (world:SpecWorld, path:string, count:number) => {
   expect(readdirSync(file(world, path), { recursive: true, withFileTypes: true }).filter(entry => entry.isFile()).length).toBe(count)
@@ -557,6 +568,145 @@ When('the spec is written as JSON', async (world:SpecWorld) => {
 const jsonAt = (world:SpecWorld, path:string) => path.split('.').reduce((at, key) => at?.[key], world.data.json)
 Then('the JSON value at {string} should be {string}', (world:SpecWorld, path:string, value:string) => expect(jsonAt(world, path)).toBe(value))
 Then('the JSON should have no value at {string}', (world:SpecWorld, path:string) => expect(jsonAt(world, path)).toBeUndefined())
+
+// ---------------------------------------------------------------------------
+// CLI: gherkinspec init
+// ---------------------------------------------------------------------------
+
+// A project with no spec yet: the scenario's files are from the project's directory.
+Given('a new project', (world:SpecWorld) => {
+  rmSync(world.data.dir, { recursive: true, force: true })
+  world.data.dir = dirname(world.data.dir)
+})
+Given('a(n) {string} folder', (world:SpecWorld, path:string) => mkdirSync(file(world, path), { recursive: true }))
+Given('a package.json named {string}', (world:SpecWorld, name:string) => write(world, 'package.json', JSON.stringify({ name }, null, 2)))
+
+/**
+ * A command run with its questions answered as they show: each of clack's questions shows as
+ * "◆  question", its lines, and "└", and once answered, as "◇  question". A question with an answer is
+ * answered with it; otherwise it waits for the next step, or takes its default, once the steps say so.
+ */
+type Asking = {
+  /** Each question asked, and its default: a text's starting value, a choice's option, or Yes or No. */
+  asked:string[][]
+  /** Where the questions the next "should ask" checks begin. */
+  from:number
+  running:boolean
+  answers:Map<string, string>
+  /** Whether to take the defaults: until the question `until`, or (true) to the end. */
+  defaults:boolean|string
+  /** Answers the question showing, if it may be. */
+  answer():void
+  /** Until it waits at a question with no answer, or ends. */
+  waiting():Promise<void>
+}
+
+function asking(world:SpecWorld, command:string, answers:string[][] = []) {
+  const args = command.replace(/^gherkinspec\s*/, '').split(/\s+/).filter(Boolean)
+  const child = spawn(process.execPath, [join(__dirname, '../../dist/bin.mjs'), ...args], { cwd: world.data.dir, env: world.data.env })
+  let out = '', err = '', from = 0, answering:string|undefined, showing:{ text:string, lines:string[] }|undefined
+  let wake = () => {}
+  const closed = new Promise<void>(done => child.on('close', status => {
+    world.data.run = { status, out, err }
+    session.running = false
+    done()
+  }))
+  const session:Asking = {
+    asked: [], from: 0, running: true, answers: new Map(answers as [string, string][]), defaults: false,
+    answer() {
+      if (!showing) return
+      const { text, lines } = showing
+      const answer = session.answers.get(text)
+      if (answer === undefined && !session.defaults) return wake()
+      if (session.defaults === text) session.defaults = false
+      showing = undefined
+      answering = text
+      const yesNo = lines.find(line => /^[●○] Yes \/ [●○] No$/.test(line))
+      const options = lines.filter(line => /^[●○] /.test(line)).map(line => line.slice(2).replace(/ \(.*\)$/, ''))
+      const chosen = lines.findIndex(line => line.startsWith('● '))
+      if (yesNo) child.stdin.write(answer === undefined ? '\r' : answer[0].toLowerCase())
+      else if (options.length) {
+        const to = answer === undefined ? chosen : options.findIndex(option => option.toLowerCase().startsWith(answer.toLowerCase()))
+        child.stdin.write('\x1b[B'.repeat((to - chosen + options.length) % options.length) + '\r')
+      }
+      // A text starts as its default: it's cleared, then typed.
+      else child.stdin.write(answer === undefined ? '\r' : '\x7f'.repeat(lines[0].length) + `${answer}\r`)
+    },
+    waiting: () => Promise.race([closed, new Promise<void>(done => { wake = done; session.answer() })]),
+  }
+  child.stderr.on('data', chunk => { err += chunk })
+  child.stdout.on('data', chunk => {
+    out += chunk
+    const screen = out.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '')
+    if (answering) {
+      const done = screen.indexOf(`◇  ${answering}`, from)
+      if (done < 0) return
+      from = done
+      answering = undefined
+    }
+    const question = !showing && screen.slice(from).match(/◆  (.*)\n((?:│.*\n)*)└/)
+    if (!question) return
+    from += question.index! + question[0].length
+    const lines = question[2].split('\n').map(line => line.replace(/^│ {0,2}/, '').replace(/█$|^_$/, '').trimEnd())
+    const yesNo = lines.find(line => /^[●○] Yes \/ [●○] No$/.test(line))
+    const chosen = lines.find(line => line.startsWith('● '))
+    session.asked.push([question[1], yesNo ? (yesNo.startsWith('●') ? 'Yes' : 'No') : chosen ? chosen.slice(2).replace(/ \(.*\)$/, '') : lines[0]])
+    showing = { text: question[1], lines }
+    session.answer()
+  })
+  world.data.asking = session
+  return session
+}
+
+// Once a command is asking questions, a step that isn't an answer takes the defaults for the rest.
+BeforeStep(async (world:SpecWorld) => {
+  if (!world.data.asking?.running || /^I answer the ".*" prompt with/.test(world.info.step ?? '')) return
+  world.data.asking.defaults = true
+  await world.data.asking.waiting()
+})
+
+// The questions before it take their defaults; with "", a text is cleared.
+When('I answer the {string} prompt with {string}', async (world:SpecWorld, question:string, answer:string) => {
+  const session = world.data.asking
+  expect(session?.running, `Nothing is asking "${question}"`).toBeTruthy()
+  session!.answers.set(question, answer)
+  session!.defaults = question
+  await session!.waiting()
+  const at = session!.asked.findIndex(([q]) => q === question)
+  expect(at, `It never asked "${question}"`).toBeGreaterThanOrEqual(0)
+  session!.from = at + 1
+})
+
+// Each question is answered as it's asked: with its answer in the table (question | answer), or else
+// with its default. A choice is answered with its option's label, a yes-or-no question with Yes or No,
+// and a text with what's typed over its default.
+When('I run {string} answering:', async (world:SpecWorld, command:string, table:DataTable) => {
+  const session = asking(world, command, table.raw())
+  session.defaults = true
+  await session.waiting()
+})
+
+// The next questions asked, in order, and their defaults (question | default), from the start or the
+// last question answered; the rest take their defaults.
+Then('the script should ask:', (world:SpecWorld, table:DataTable) => {
+  const { asked, from } = world.data.asking!
+  expect(asked.slice(from, from + table.raw().length)).toEqual(table.raw().map(([question, fallback = '']) => [question, fallback]))
+})
+
+// ---------------------------------------------------------------------------
+// CLI: gherkinspec guide
+// ---------------------------------------------------------------------------
+
+/** The guide's files for the scenario's spec, whose index is its README.md, from the spec's directory. */
+const guides = (world:SpecWorld) => guideFiles(world.data.dir, world.data.dir, file(world, 'README.md'))
+
+Given('the guide is up to date', (world:SpecWorld) => writeGuideFiles(guides(world)))
+// Its first line has its text's hash, so it hasn't been changed since.
+Given('a guide from an older gherkinspec', (world:SpecWorld) => {
+  const body = 'An older guide\n'
+  write(world, 'SPEC_GUIDE.md', `<!-- SPEC_GUIDE.md from gherkinspec v0.1.0 #${createHash('sha256').update(body).digest('hex').slice(0, 8)} -->\n${body}`)
+})
+Given('a guide that\'s been changed', (world:SpecWorld) => write(world, 'SPEC_GUIDE.md', `${guides(world)[0].text}Changed here\n`))
 
 // ===========================================================================
 // Manual

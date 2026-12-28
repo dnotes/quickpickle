@@ -19,13 +19,13 @@ a facet of this subject, and `gherkinspec --help` lists them.
 
     @cli
     Scenario: ...or is given its file or directory
-      Given the file "docs/_gherkinspec.yml"
+      Given the "docs/_gherkinspec.yml" file
       When I run "gherkinspec index docs"
       Then I should see "Wrote docs/README.md"
 
     @cli
     Scenario: ...and must be given one when there are several
-      Given the file "docs/_gherkinspec.yml"
+      Given the "docs/_gherkinspec.yml" file
       When I run "gherkinspec index"
       Then the command should fail
       And I should see "Several specs here; name one:"

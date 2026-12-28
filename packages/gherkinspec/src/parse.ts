@@ -203,7 +203,7 @@ export type SpecProject = { dir:string, real:string, git:boolean }
 export function projectOf(specDir:string):SpecProject {
   for (let at = resolve(specDir); ; at = dirname(at)) {
     if (existsSync(join(at, '.git'))) return { dir: at, real: realpathSync(at), git: true }
-    if (dirname(at) === at) return { dir: resolve(specDir), real: realpathSync(specDir), git: false }
+    if (dirname(at) === at) return { dir: resolve(specDir), real: existsSync(specDir) ? realpathSync(specDir) : resolve(specDir), git: false }
   }
 }
 
@@ -233,10 +233,10 @@ export function refusedFiles(files:string[], project:SpecProject):{ refused:Map<
   return { refused }
 }
 
-/** Reads a spec from its _gherkinspec.yml. Throws a SpecConfigError if that file is wrong. */
-export async function parseSpec(file:string):Promise<Spec> {
+/** Reads a spec from its _gherkinspec.yml, or from `text`, as if it were that file. Throws a SpecConfigError if it's wrong. */
+export async function parseSpec(file:string, text = readFileSync(file, 'utf8')):Promise<Spec> {
   const dir = dirname(resolve(file))
-  const config = parseSpecConfig(readFileSync(file, 'utf8'), basename(file))
+  const config = parseSpecConfig(text, basename(file))
   const errors:SpecIssue[] = []
   const warnings:SpecIssue[] = []
   const where = (path:string, line?:number) => relative(dir, path).split(sep).join('/') + (line ? `:${line}` : '')

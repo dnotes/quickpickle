@@ -5,9 +5,9 @@ description that is written in the index are written with it; others are
 each written on a line of their own.
 
   Background:
-    Given the file "example.png"
-    And the file "example-2.png"
-    And the file "example.json"
+    Given the "example.png" file
+    And the "example-2.png" file
+    And the "example.json" file
 
   Rule: Using images
 
@@ -182,7 +182,7 @@ each written on a line of their own.
 
     Background:
       Given the "html" config is "manual"
-      And the file "features/images/example.png"
+      And the "features/images/example.png" file
       And an "Example" feature in "features/Example.feature"
 
     @api
@@ -301,7 +301,7 @@ each written on a line of their own.
     @api
     Scenario: Linked files must be in the project
       Given the spec is in a git repository
-      And the file "../images/example.png"
+      And the "../images/example.png" file
       And an "Example" scenario with the following description text:
         ```
         Image: ../images/example.png
@@ -311,7 +311,7 @@ each written on a line of their own.
     @cli
     Scenario: ...or it is a "Not allowed" error
       Given the spec is in a git repository
-      And the file "../../outside.png"
+      And the "../../outside.png" file
       And an "Example" scenario with the following description text:
         ```
         Image: ../../outside.png
@@ -320,7 +320,7 @@ each written on a line of their own.
 
     @api
     Scenario: Outside a repository, the project is the spec's directory
-      Given the file "../images/example.png"
+      Given the "../images/example.png" file
       And an "Example" scenario with the following description text:
         ```
         Image: ../images/example.png
@@ -329,7 +329,7 @@ each written on a line of their own.
 
     @api
     Scenario: A symbolic link counts where it leads
-      Given the file "../../outside.png"
+      Given the "../../outside.png" file
       And the file "logo.png" is a symbolic link to "../../outside.png"
       And an "Example" scenario with the following description text:
         ```
@@ -345,7 +345,7 @@ each written on a line of their own.
 
     @api
     Scenario: Secret files can't be linked
-      Given the file ".env"
+      Given the ".env" file
       And an "Example" scenario with the following description text:
         ```
         File: .env
@@ -355,11 +355,11 @@ each written on a line of their own.
     @api
     Scenario: ...files in .gitignore
       Given the spec is in a git repository
-      And the file ".gitignore":
+      And the ".gitignore" file:
         ```
         build/
         ```
-      And the file "build/report.png"
+      And the "build/report.png" file
       And an "Example" scenario with the following description text:
         ```
         Image: build/report.png

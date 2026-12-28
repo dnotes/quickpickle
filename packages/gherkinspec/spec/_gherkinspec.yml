@@ -2,6 +2,7 @@
 # once in each layer they're tagged with, and `pnpm spec` writes its index into the package's README.md.
 readme: ../README.md
 features: features/**/*.feature
+html: manual
 layers:
   - name: api
     group: behavior

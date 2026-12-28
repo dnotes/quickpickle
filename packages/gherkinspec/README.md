@@ -1,5 +1,10 @@
 # Gherkin Spec
 
+`npx gherkinspec init`
+
+This program is a library of tools and an associated CLI for parsing Gherkin feature files as a 
+Gherkin Spec.
+
 A Gherkin Spec is a convention built on top of Gherkin syntax for the purpose of creating 
 executable specifications that describe, define, and verify the behavior of an application.
 It is primarily intended for web applications and similar programs with an API that mediates
@@ -16,21 +21,9 @@ conventions and extensions to facilitate:
 
 * Testing behavior on API layers and UI layers together, each in the language of its domain
 * Creating an index for the entire spec that reads like an instruction manual
-* Maintaining shared code libraries for common domains, like web applications running in a browser
+* Maintaining shared step libraries for common domains, like web applications running in a browser
 
-```sh
-npm i -D gherkinspec
-npx gherkinspec index   # write the index of the spec into its README
-npx gherkinspec html    # write the spec's manual, a web page
-```
-
-Requires Node 20.19 or later. [USAGE.md](USAGE.md) explains the spec's file, its commands, the manual,
-test runners and the library.
-
-This program is a library of tools and an associated CLI for parsing Gherkin feature files as a 
-Gherkin Spec. It is demonstrated and tested in the following layers:
-
-<!-- GherkinSpec v1.0-next.0 index generated on 2026-12-27 -->
+<!-- GherkinSpec v1.0-next.0 index generated on 2026-12-28 -->
 
 ## Layers
 
@@ -233,7 +226,8 @@ a facet of this subject, and `gherkinspec --help` lists them.
 
 - Creating the manual
   - ...with `gherkinspec html` `@cli`
-  - ...in the folder the `html` setting names
+  - ...or into the folder it's given `@cli`
+  - ...but not without a folder `@cli`
   - The folder must be empty
   - ...or contain a previous version of the manual
   - ...or it is a "Not a manual" error `@cli`
@@ -253,6 +247,54 @@ a facet of this subject, and `gherkinspec --help` lists them.
 - The JSON is the same on every machine
   - Paths are from the spec's directory
   - The Gherkin AST is left out
+
+### [gherkinspec init](spec/features/cli-004-init.feature)
+
+- Questions the init script asks
+  - ...with default answers `@cli`
+  - ...with a custom spec folder `@cli`
+  - ...with custom layers `@cli`
+  - The script won't ask for a package name if one is obvious `@cli`
+  - ...or if there is already a README `@cli`
+- Creating a spec `@cli`
+  - ...in docs/spec, where there's a docs folder `@cli`
+  - ...but never over an existing spec `@cli`
+  - ...with custom folders `@cli`
+  - ...with custom layers `@cli`
+- Creating the Features folder `@cli`
+- Creating the Manual folder `@cli`
+  - ...but not if its folder is cleared `@cli`
+  - ...and adding a new .gitignore `@cli`
+  - ...and adding to an existing .gitignore `@cli`
+- Creating a new README
+  - ...with no package name `@cli`
+  - ...with the package name it's given `@cli`
+  - ...with a package name and description from package.json `@cli`
+- Adding to an existing README `@cli`
+- Writing the guide for agents and contributors `@cli`
+- Writing the first Subject `@cli`
+- Running the script without a terminal `@cli`
+  - ...fails when there are questions left `@cli`
+- Checking the project
+  - Checking the features already there `@cli`
+  - ...and the README `@cli`
+  - ...and any QuickPickle configuration `@cli`
+
+### [gherkinspec guide](spec/features/cli-005-guide.feature)
+
+- Writing the guide `@cli`
+- Linking it for agents and contributors
+  - Linking it for agents `@cli`
+  - ...in CLAUDE.md, where there is one `@cli`
+  - ...but only in AGENTS.md, where CLAUDE.md imports it `@cli`
+  - ...and for contributors, in CONTRIBUTING.md `@cli`
+  - ...after what's in the file already `@cli`
+  - ...replacing only what's between the markers `@cli`
+- Checking whether they're up to date `@cli`
+  - ...with --check, which fails if one isn't `@cli`
+- Updating what's out of date `@cli`
+  - ...but asking before replacing a guide that's been changed `@cli`
+  - ...which is kept if the answer is no `@cli`
 
 ## [Manual](spec/features/manual-001.feature)
 
@@ -349,3 +391,4 @@ the application.
   - ...or from the Index `@html`
 
 <!-- /GherkinSpec -->
+

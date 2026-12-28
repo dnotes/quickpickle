@@ -339,7 +339,7 @@ type Line = { name:string, scenario:SpecScenario, row?:number }
  * A spec's manual, its web page, with its links from `out`, the page's absolute path. `asset` gives a
  * local file's link from the page, if it's not to be linked where it is: to its copy.
  */
-export function renderHtml(spec:Spec, out = resolve(spec.dir, spec.config.html, 'index.html'), asset?:(file:string) => string|undefined) {
+export function renderHtml(spec:Spec, out = resolve(spec.dir, spec.config.html ?? '.', 'index.html'), asset?:(file:string) => string|undefined) {
   const { layers } = spec.config
   const groups = Object.keys(LAYER_GROUPS) as (keyof typeof LAYER_GROUPS)[]
 
@@ -619,8 +619,8 @@ const GENERATOR = '<meta name="generator" content="gherkinspec">'
 
 export type SpecHtml = {
   spec:Spec
-  /** The page's absolute path: the manual's folder's index.html. */
-  path:string
+  /** The page's absolute path: the manual's folder's index.html; none without a folder. */
+  path?:string
   /** Whether the page was written. It isn't into a folder that isn't a manual's. */
   written:boolean
   /** Whether the page was changed. */
@@ -633,14 +633,19 @@ export type SpecHtml = {
 
 /**
  * Writes a spec's manual: its web page, the index.html in its folder, which must be empty or hold a
- * manual gherkinspec wrote. Nothing in it is deleted. With `copyAssets`, each local file it shows is
+ * manual gherkinspec wrote. The folder is `folder` (absolute, or from the spec's folder), or else the
+ * spec's `html` setting; with neither, nothing is written, and it's a "No manual folder" error. Nothing in it is deleted. With `copyAssets`, each local file it shows is
  * copied into its `assets` folder, at its path in the project, and shown from there, unless it can't
  * be linked. Throws a SpecConfigError if the spec's file is wrong.
  */
-export async function writeHtml({ file, copyAssets = false }:{ file:string, copyAssets?:boolean }):Promise<SpecHtml> {
+export async function writeHtml({ file, folder: given, copyAssets = false }:{ file:string, folder?:string, copyAssets?:boolean }):Promise<SpecHtml> {
   const spec = await parseSpec(file)
   const errors = [...spec.errors]
-  const folder = resolve(spec.dir, spec.config.html)
+  if (!given && !spec.config.html) {
+    errors.push({ type: 'No manual folder', message: 'No manual folder: set html in the spec\'s file, or give one: gherkinspec html --out manual' })
+    return { spec, written: false, changed: false, copied: [], errors, warnings: spec.warnings }
+  }
+  const folder = resolve(spec.dir, given ?? spec.config.html!)
   const path = join(folder, 'index.html')
   const ours = existsSync(path) && readFileSync(path, 'utf8').includes(GENERATOR)
   if (existsSync(folder) && readdirSync(folder).length && !ours) {

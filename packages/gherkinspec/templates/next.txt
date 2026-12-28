@@ -1,0 +1,5 @@
+gherkinspec index           after changing the spec
+gherkinspec index --check   in CI, to fail when the index is out of date
+{{^quickpickle}}
+npx quickpickle init        to run the spec's scenarios as tests
+{{/quickpickle}}
