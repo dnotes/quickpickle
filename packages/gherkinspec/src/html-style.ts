@@ -221,7 +221,9 @@ html.js .rule > section.background.full > details { max-height: none }
   html.js:not(.inline-background) section.background > details > summary::-webkit-details-marker { display: none }
   /* The pane is out of the rule's flow, so a long one adds no room between rules: it stays at the top of
      the rule's column, below the banners and the rule's line, while the rule is read. */
-  html.js:not(.inline-background) .rule > :is(section.background, .no-background) { position: fixed; z-index: 4; left: var(--pane-left); width: var(--pane-width); margin: 0; padding-left: 1rem; box-shadow: none; top: calc(var(--banner, 0px) + var(--rule-line) + .5rem) }
+  html.js:not(.inline-background) .rule > :is(section.background, .no-background) { position: fixed; z-index: 6; left: var(--pane-left); width: var(--pane-width); margin: 0; padding-left: 1rem; box-shadow: none; top: calc(var(--banner, 0px) + var(--rule-line) + .5rem) }
+  /* The pane is above the banners of what's coming, which slide under it; as it goes, it's below them. */
+  html.js:not(.inline-background) .rule > :is(section.background, .no-background):not(.showing, .full) { z-index: 3 }
   html.js:not(.inline-background) .rule > section.background { border: 0; background: none; padding-left: 0 }
   html.js:not(.inline-background) .rule > section.background > details { margin-left: 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--code) }
   html.js:not(.inline-background) .rule > section.background .fullscreen { right: .4rem }

@@ -238,17 +238,33 @@ document.getElementById('descriptions').addEventListener('change', () => { measu
 // sticks, so it seems to change from rule to rule rather than scroll; coming into view a little below
 // there, as the first rule does, counts. It shows, too, while a scenario in its rule is being read.
 // Beside the scenarios, the rule being read shows its Background, or that it has none, in a pane that
-// stays in place on the screen, in the rule's column, until another rule is read.
-const panes = document.querySelectorAll('.rule > :is(section.background, .no-background)')
+// stays in place on the screen, in the rule's column, until another rule is read. In another subject or
+// subheading, it stays until that one's banner is at the top, the banner sliding under it, and then
+// the next pane comes in under the banner.
+const panes = [...document.querySelectorAll('.rule > :is(section.background, .no-background)')]
+const bannerOf = pane => pane.parentElement.closest('.subheading, .subject')?.querySelector(':scope > .banner')
+const arrived = banner => !banner || getComputedStyle(banner).position !== 'sticky'
+  || banner.getBoundingClientRect().top <= parseFloat(getComputedStyle(banner).top) + 1
+  || scrollY + innerHeight >= document.documentElement.scrollHeight - 1
 const stick = () => {
+  let reading = !atFront && current ? panes.find(pane => pane.parentElement.contains(current)) : undefined
+  if (reading && !arrived(bannerOf(reading))) {
+    const before = panes.slice(0, panes.indexOf(reading)).findLast(pane => bannerOf(pane) !== bannerOf(reading))
+    if (before) reading = before
+  }
   for (const pane of panes) {
-    const rule = pane.parentElement, on = !atFront && !!current && rule.contains(current)
+    const rule = pane.parentElement, on = pane === reading
     pane.classList.toggle('showing', on)
     const divider = rule.querySelector(':scope > .split')
+    if (!divider?.offsetParent) pane.style.clipPath = ''
     if (!on || !divider?.offsetParent) continue
     const from = divider.getBoundingClientRect().right, to = rule.getBoundingClientRect().right
     rule.style.setProperty('--pane-left', from + 'px')
     rule.style.setProperty('--pane-width', (to - from) + 'px')
+    // It's never above its subject's or subheading's banner.
+    const banner = bannerOf(pane)
+    const cut = banner ? banner.getBoundingClientRect().bottom - pane.getBoundingClientRect().top : 0
+    pane.style.clipPath = cut > 0 ? 'inset(' + Math.ceil(cut) + 'px 0 0 0)' : ''
   }
   panels.forEach(more)
 }
