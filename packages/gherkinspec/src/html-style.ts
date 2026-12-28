@@ -51,11 +51,11 @@ nav[aria-label="Index"] { background: var(--code); border-right: 1px solid var(-
 nav .nav-top { position: sticky; top: -1rem; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: -1rem -1rem 1rem; padding: 1rem 1rem .6rem; background: var(--code); border-bottom: 2px solid var(--accent) }
 nav .title { flex: 1; font-size: 1.15rem; font-weight: 700; margin: 0 }
 nav ul { padding-left: 1.2rem; margin: .15rem 0 }
-nav > ul, nav :is(.subject, .facet) > details > ul { list-style: none; padding-left: 0 }
+nav > ul, nav :is(.subject, .subheading) > details > ul { list-style: none; padding-left: 0 }
 nav li.entry { list-style: disc; margin-left: 1.1rem }
 nav li.entry li.entry { list-style: circle; margin-left: 0 }
 nav li { margin: .1rem 0 }
-/* The scenario being read, and the rule, facet and subject it's in. */
+/* The scenario being read, and the rule, subheading and subject it's in. */
 /* The scenario being read: tinted, with a bar like its own on the page, in its usual color and weight so
    it neither looks like a link nor changes its line. */
 nav a[aria-current="location"] { background: var(--soft); border-radius: 0 3px 3px 0; box-shadow: 0 0 0 2px var(--soft), -5px 0 0 var(--accent) }
@@ -64,21 +64,21 @@ nav a { color: inherit; text-decoration: none }
 nav a:hover { color: var(--accent); text-decoration: underline }
 nav .subject { margin-top: 1.1rem }
 nav .subject > a { display: block; font-size: 1rem; font-weight: 700; padding-bottom: .2rem; border-bottom: 2px solid var(--line) }
-/* A facet is a subheading, not an item of the list. */
-nav li.facet { list-style: none; margin: .9rem 0 .2rem }
-nav .facet > a { display: block; font-size: .85rem; font-weight: 600; color: var(--muted); padding-left: .4rem; border-left: 2px solid var(--line) }
-nav .facet > details > ul { margin-top: .3rem }
-/* A subject or facet collapses with the triangle before its name, a summary of its own, over the
+/* A subheading is a heading, not an item of the list. */
+nav li.subheading { list-style: none; margin: .9rem 0 .2rem }
+nav .subheading > a { display: block; font-size: .85rem; font-weight: 600; color: var(--muted); padding-left: .4rem; border-left: 2px solid var(--line) }
+nav .subheading > details > ul { margin-top: .3rem }
+/* A subject or subheading collapses with the triangle before its name, a summary of its own, over the
    space before the name; its name is a link to it. */
-nav :is(.subject, .facet) { position: relative }
+nav :is(.subject, .subheading) { position: relative }
 nav summary { position: absolute; top: 0; left: 0; width: 1.3em; height: 1.5em; display: flex; align-items: center; list-style: none; cursor: pointer; border-radius: 3px }
-nav .facet > details > summary { left: calc(.4rem + 2px) }
+nav .subheading > details > summary { left: calc(.4rem + 2px) }
 nav summary:hover { color: var(--accent) }
 nav summary:focus-visible { outline: 2px solid var(--accent) }
 nav summary::-webkit-details-marker { display: none }
 nav summary::before { content: ""; display: inline-block; width: 0; height: 0; margin: 0; border: .3em solid transparent; border-left: .45em solid currentColor; border-right: 0; vertical-align: middle; transition: transform .15s }
 nav details[open] > summary::before { transform: rotate(90deg) }
-nav .subject > a::before, nav .facet > a::before { content: ""; display: inline-block; width: .9em }
+nav .subject > a::before, nav .subheading > a::before { content: ""; display: inline-block; width: .9em }
 fieldset { border: 0; margin: 0 0 .6rem; padding: 0 }
 legend { font-weight: 700; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem }
 .settings fieldset { margin-top: .5rem }
@@ -94,7 +94,7 @@ main { --gutter: 2rem; padding: 0 var(--gutter) 1.5rem; min-width: 0 }
 .description { max-width: 75ch }
 h1 { font-size: 1.3rem; margin: 0 0 .8rem }
 section[aria-label] { margin-bottom: 1.5rem }
-/* The banner: the subject and facet shown (or the README's title and intro). It's set apart, across
+/* The banner: the subject and subheading shown (or the README's title and intro). It's set apart, across
    the page, and it sticks, so where you are in the spec is always shown, as the Settings choose (see
    below). Rules and scenarios slide under it. */
 .banner { position: sticky; top: 0; z-index: 5; display: flex; flex-direction: column; gap: .3rem; margin: 0 calc(-1 * var(--gutter)) 1.2rem; padding: .8rem var(--gutter) .7rem; background: var(--banner-bg); border-bottom: 1px solid var(--banner-line); box-shadow: 0 2px 6px var(--shadow) }
@@ -108,11 +108,11 @@ section[aria-label] { margin-bottom: 1.5rem }
 .banner .description > :last-child { margin-bottom: 0 }
 .banner .description.expanded { max-height: none }
 .banner .more { align-self: flex-start; font: inherit; font-size: .8rem; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer }
-.facet { scroll-margin-top: var(--subject-banner, 0px) }
-/* A facet's banner, in the page like a subject's: it sticks below the subject's while the facet is read. */
-.facet > .banner { top: var(--subject-banner, 0px); z-index: 4; padding-top: .5rem; padding-bottom: .5rem }
+.subheading { scroll-margin-top: var(--subject-banner, 0px) }
+/* A subheading's banner, in the page like a subject's: it sticks below the subject's while the subheading is read. */
+.subheading > .banner { top: var(--subject-banner, 0px); z-index: 4; padding-top: .5rem; padding-bottom: .5rem }
 /* Descriptions, as the Settings choose: hidden, shown, or shown and sticking with their subject's and
-   facet's banners. At first they stick on larger screens, and scroll away on small ones. */
+   subheading's banners. At first they stick on larger screens, and scroll away on small ones. */
 body:has(#descriptions [value="hidden"]:checked) main :is(.description:not(.readme), .more) { display: none }
 body:has(#descriptions [value="shown"]:checked) .banner { position: relative }
 @media (max-width: 64rem) { body:not(:has(#descriptions [value="sticky"]:checked)) .banner { position: relative } }
@@ -249,7 +249,7 @@ th, td { border: 1px solid var(--line); padding: .1rem .5rem; text-align: left }
 .examples tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
 img { max-width: 100% }
 
-/* The whole spec is one page: a link scrolls to its place. The banner names the facet being read;
+/* The whole spec is one page: a link scrolls to its place. The banner names the subheading being read;
    without the script, the one linked to. */
 
 

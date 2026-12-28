@@ -34,7 +34,7 @@ const current:Record<string, (group:string) => string> = {
   'Current Scenario region': group => `${group} > article.scenario`,
   'Current Rule region': group => `.rule:has(${group})`,
   'Current Background region': group => `.rule:has(${group}) > :is(section.background, .no-background)`,
-  'Sticky Header region': group => `.subject:has(${group}) > .banner, .facet:has(${group}) > .banner`,
+  'Sticky Header region': group => `.subject:has(${group}) > .banner, .subheading:has(${group}) > .banner`,
 }
 
 class SpecWorld extends PlaywrightWorld {
@@ -64,9 +64,9 @@ class SpecWorld extends PlaywrightWorld {
   json?:any
 }
 
-  // `the "Example" section` is the triangle before a subject's or facet's name in the Index.
+  // `the "Example" section` is the triangle before a subject's or subheading's name in the Index.
   protected locatorsFor(el:Locator|Page, identifier:string, word:string, includeHidden:boolean) {
-    const part = word === 'section' ? `li:is(.subject, .facet):has(> a:text-is(${JSON.stringify(identifier)})) > details > summary` : parts[`${identifier} ${word}`]
+    const part = word === 'section' ? `li:is(.subject, .subheading):has(> a:text-is(${JSON.stringify(identifier)})) > details > summary` : parts[`${identifier} ${word}`]
     if (!part) return super.locatorsFor(el, identifier, word, includeHidden)
     const locator = el.locator(part)
     return { partial: locator, exact: locator }
@@ -166,7 +166,7 @@ async function index(world:SpecWorld, check:boolean) {
 
 /** The spec's features, and a scenario in any of them. */
 async function features(world:SpecWorld) {
-  return ((await parsed(world)).subjects ?? []).flatMap(s => [s.feature, ...s.facets]).filter((f): f is SpecFeature => !!f)
+  return ((await parsed(world)).subjects ?? []).flatMap(s => [s.feature, ...s.subheadings]).filter((f): f is SpecFeature => !!f)
 }
 const scenario = async (world:SpecWorld, name:string) => (await features(world))
   .flatMap(f => [...f.scenarios, ...f.rules.flatMap(r => r.scenarios)]).find(s => s.name === name)!
@@ -353,7 +353,7 @@ Then('the output {should} contain:', async (world:SpecWorld, should:boolean, tex
 
 Then('the following subjects should exist:', async (world:SpecWorld, table:DataTable) => {
   const spec = await parsed(world)
-  const names = spec.subjects?.flatMap(s => [s.name, ...s.facets.map(f => `${s.name}: ${f.facet}`)])
+  const names = spec.subjects?.flatMap(s => [s.name, ...s.subheadings.map(f => `${s.name}: ${f.subheading}`)])
   expect(names).toEqual(table.raw().map(row => row[0]))
 })
 Then('the spec should parse with a(n) {string} warning', async (world:SpecWorld, type:string) => {

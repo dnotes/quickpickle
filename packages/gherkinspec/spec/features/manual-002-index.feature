@@ -1,6 +1,6 @@
 Feature: Manual: Index
 
-The Index is the Sidebar, which lists every subject, facet, rule and scenario,
+The Index is the Sidebar, which lists every subject, subheading, rule and scenario,
 as in the spec's index. A link scrolls to its place, and with JavaScript, the
 Index follows along, marking the scenario being read.
 
@@ -89,10 +89,10 @@ Index follows along, marking the scenario being read.
       Then the "Another" link should be current
       And the "One" link should not be current
 
-  Rule: Collapsing subjects and facets
+  Rule: Collapsing subjects and subheadings
 
     @html @nojs
-    Scenario: Collapsing subjects and facets
+    Scenario: Collapsing subjects and subheadings
       When I click the "Subheading" section in the "Index" region
       Then the "Two" link should be hidden
       But the "Subheading" link should be visible

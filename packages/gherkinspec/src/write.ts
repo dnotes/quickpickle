@@ -158,7 +158,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   }
 
   /**
-   * The index's blocks, each at its level: 1 a subject, 2 a facet, 3 a rule or a scenario not in a
+   * The index's blocks, each at its level: 1 a subject, 2 a subheading, 3 a rule or a scenario not in a
    * rule, 4 a scenario in a rule. A block's parts, like a heading and its feature's images, are
    * apart like blocks after it.
    */
@@ -203,7 +203,7 @@ export function renderIndex(spec:Spec, readme = resolve(spec.dir, spec.config.re
   for (const subject of spec.subjects) {
     if (subject.feature) feature(1, subject.feature, subject.name)
     else blocks.push({ level: 1, parts: [[`## ${markdownText(subject.name)}`]] })
-    for (const facet of subject.facets) feature(2, facet, facet.facet)
+    for (const subheading of subject.subheadings) feature(2, subheading, subheading.subheading)
   }
 
   // A blank line goes before every block down to the `before` level, and after every one down to

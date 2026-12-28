@@ -35,7 +35,7 @@ characteristics (adjectives) that describe the subject.
 
   Rule: Subjects should be unique
 
-    No two features should describe the same unfaceted subject. Subject matches
+    No two features should describe the same subject without a subheading. Subject matches
     are not case-sensitive.
 
     Background:
@@ -115,13 +115,13 @@ characteristics (adjectives) that describe the subject.
       | Accounts |
       | Foo |
 
-  Rule: Using arbitrary facets on subjects
+  Rule: Using arbitrary subheadings on subjects
 
     Background: 
       Given an "Accounts: Lifecycle" feature
 
     @api
-    Scenario: Using arbitrary facets on subjects
+    Scenario: Using arbitrary subheadings on subjects
       Then the following subjects should exist:
       | Accounts |
       | Accounts: Lifecycle |
@@ -137,11 +137,11 @@ characteristics (adjectives) that describe the subject.
       ```
 
     @api
-    Scenario: Facets don't require declaration
+    Scenario: Subheadings don't require declaration
       Then the spec should parse
 
     @api
-    Scenario: Facets are ordered according to filename
+    Scenario: Subheadings are ordered according to filename
       Given an "Accounts: Viewing" feature in "Accounts-1.feature"
       Then the following subjects should exist:
       | Accounts |
@@ -149,7 +149,7 @@ characteristics (adjectives) that describe the subject.
       | Accounts: Lifecycle |
 
     @api
-    Scenario: Facets may be duplicate
+    Scenario: Subheadings may be duplicate
       Given an "Accounts: Lifecycle" feature in "Accounts-2.feature"
       Then the following subjects should exist:
       | Accounts |

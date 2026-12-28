@@ -1,5 +1,5 @@
 // Reads a GherkinSpec, from its _gherkinspec.yml: its subjects, each with its own feature and its
-// facets, and each feature's rules and scenarios, with what's wrong with it.
+// subheadings, and each feature's rules and scenarios, with what's wrong with it.
 import { spawnSync } from 'node:child_process'
 import { readFileSync, existsSync, realpathSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -99,7 +99,7 @@ export type SpecRule = {
 
 export type SpecFeature = {
   /** "Lifecycle", for "Accounts: Lifecycle"; '' for a subject's own feature, "Accounts". */
-  facet:string
+  subheading:string
   /** Its file's absolute path. */
   path:string
   feature:Feature
@@ -118,8 +118,8 @@ export type SpecSubject = {
   declared:boolean
   /** Its own feature, named just for it. */
   feature?:SpecFeature
-  /** Its features named "Subject: Facet", in the order of their files. */
-  facets:SpecFeature[]
+  /** Its features named "Subject: Subheading", in the order of their files. */
+  subheadings:SpecFeature[]
 }
 
 export type Spec = {
@@ -318,10 +318,10 @@ export async function parseSpec(file:string, text = readFileSync(file, 'utf8')):
     }
     if (!feature) continue
 
-    const [name, ...facet] = feature.name.split(':')
+    const [name, ...subheading] = feature.name.split(':')
     const description = describe(feature.description, path, feature.location.line)
     const specFeature:SpecFeature = {
-      facet: facet.join(':').trim(),
+      subheading: subheading.join(':').trim(),
       path,
       feature,
       description,
@@ -343,7 +343,7 @@ export async function parseSpec(file:string, text = readFileSync(file, 'utf8')):
     }
     const same = (s:SpecSubject) => s.name.toLowerCase() === name.trim().toLowerCase()
     let subject = subjects.find(same)
-    if (!specFeature.facet && subject?.feature) {
+    if (!specFeature.subheading && subject?.feature) {
       warnings.push({ type: 'Duplicate subject', message: `${where(path)}: Duplicate subject: "${name.trim()}" also has ${where(subject.feature.path)}` })
       subject = undefined
     }
@@ -352,9 +352,9 @@ export async function parseSpec(file:string, text = readFileSync(file, 'utf8')):
       if (!declared && !subjects.some(same)) {
         warnings.push({ type: 'Undeclared subject', message: `${where(path)}: Undeclared subject: add "${name.trim()}" to subjects: in ${basename(file)}` })
       }
-      subjects.push(subject = { name: name.trim(), declared, facets: [] })
+      subjects.push(subject = { name: name.trim(), declared, subheadings: [] })
     }
-    if (specFeature.facet) subject.facets.push(specFeature)
+    if (specFeature.subheading) subject.subheadings.push(specFeature)
     else subject.feature = specFeature
   }
 

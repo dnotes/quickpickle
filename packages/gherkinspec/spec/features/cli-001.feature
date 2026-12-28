@@ -1,7 +1,7 @@
 Feature: CLI
 
 The gherkinspec command has tools for working with a spec. Each command is
-a facet of this subject, and `gherkinspec --help` lists them.
+a subheading of this subject, and `gherkinspec --help` lists them.
 
   Background:
     Given the following config:

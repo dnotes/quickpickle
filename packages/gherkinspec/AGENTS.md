@@ -10,7 +10,7 @@ the principles in [SPEC_GUIDE.md].
 ### Check with the human:
 - After stubbing the Rules and Scenarios for the first Feature of a new spec
 - After stubbing the Rules and Scenarios for very complex new behavior
-- Before naming a new Subject or Facet
+- Before naming a new Subject or Subheading
 - Before changing the Layers
   
 ### Tell the human:
@@ -21,12 +21,14 @@ the principles in [SPEC_GUIDE.md].
 <!-- GherkinSpec guide -->
 ## The spec
 
-This project's specification is a GherkinSpec in `spec`: its features say what the app does,
-and how people do it, and they run as tests. Its index is in `README.md`.
+This project's specification is a GherkinSpec in `spec`. 
 
-Before writing or changing the spec, read its guide: `spec/SPEC_GUIDE.md`.
+Its features say what the app does and how people do it, and they run as tests. 
+Its index is in `README.md`.
 
-Check with the developers before naming a new subject or facet, and before changing the layers.
+Before writing or changing the spec, read the Gherkin Spec guide: `spec/SPEC_GUIDE.md`.
+
+Check with the developers before naming a new subject or subheading, and before changing the layers.
 Tell the developers whenever step definitions are changed or added. Run `gherkinspec index`
 after changing the spec, and make sure the result is coherent.
 <!-- /GherkinSpec guide -->

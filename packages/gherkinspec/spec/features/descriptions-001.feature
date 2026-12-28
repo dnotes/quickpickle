@@ -48,10 +48,10 @@ these arbitrary descriptions in the following ways:
         Feature: Example
           Description for Subjects
         ```
-      And the following feature in "Example-Facet.feature":
+      And the following feature in "Example-Subheading.feature":
         ```gherkin
-        Feature: Example: Facet
-          Description for Facets / Subheadings
+        Feature: Example: Subheading
+          Description for Subheadings
 
           Scenario: Example top-level scenario
             Description for top-level Scenarios and Examples
@@ -82,7 +82,7 @@ these arbitrary descriptions in the following ways:
     Scenario Outline: Descriptions <level>: <shown>
       Given the "markdown.descriptions" config is "<level>"
       Then the README should <level1> "Description for Subjects"
-      And the README should <level2> "Description for Facets / Subheadings"
+      And the README should <level2> "Description for Subheadings"
       And the README should <level3> "Description for Rules"
       And the README should <level4> "Description for top-level Scenarios and Examples"
       And the README should <level5> "Description for all Scenarios and Examples"
@@ -91,7 +91,7 @@ these arbitrary descriptions in the following ways:
       Examples:
         | level | shown                             | level1 | level2 | level3 | level4 | level5 |
         | 1     | Subjects                          | show   | hide   | hide   | hide   | hide   |
-        | 2     | Facets / Subheadings              | show   | show   | hide   | hide   | hide   |
+        | 2     | Subheadings                       | show   | show   | hide   | hide   | hide   |
         | 3     | Rules                             | show   | show   | show   | hide   | hide   |
         | 4     | top-level Scenarios and Examples  | show   | show   | show   | show   | hide   |
         | 5     | all Scenarios and Examples        | show   | show   | show   | show   | show   |
@@ -101,7 +101,7 @@ these arbitrary descriptions in the following ways:
     @html
     Scenario: ...but the manual shows all of them
       Then I should see "Description for Subjects"
-      And I should see "Description for Facets / Subheadings"
+      And I should see "Description for Subheadings"
       And I should see "Description for Rules"
       And I should see "Description for top-level Scenarios and Examples"
       And I should see "Description for all Scenarios and Examples"

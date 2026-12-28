@@ -51,8 +51,8 @@ document.querySelectorAll('.subject .banner .description').forEach(text => {
   })
   text.after(button)
 })
-// The banners' heights: a subject's, and each facet's, which sticks below it. What sticks in a subject or
-// facet sticks below all of its banners, and links scroll there.
+// The banners' heights: a subject's, and each subheading's, which sticks below it. What sticks in a subject or
+// subheading sticks below all of its banners, and links scroll there.
 // Where they don't stick, what sticks goes below the App bar, where it's at the top of the screen.
 const measure = () => {
   const height = banner => banner?.offsetParent && getComputedStyle(banner).position === 'sticky' ? banner.offsetHeight : 0
@@ -62,7 +62,7 @@ const measure = () => {
     const above = Math.max(height(subject.querySelector(':scope > .banner')), floor)
     subject.style.setProperty('--subject-banner', above + 'px')
     subject.style.setProperty('--banner', above + 'px')
-    for (const facet of subject.querySelectorAll(':scope > .facet')) facet.style.setProperty('--banner', above + height(facet.querySelector(':scope > .banner')) + 'px')
+    for (const subheading of subject.querySelectorAll(':scope > .subheading')) subheading.style.setProperty('--banner', above + height(subheading.querySelector(':scope > .banner')) + 'px')
   }
 }
 const observer = new ResizeObserver(measure)
@@ -179,11 +179,11 @@ const track = () => {
   current?.classList.remove('current')
   current = pick
   pick.classList.add('current')
-  const subject = pick.closest('.subject'), facet = pick.closest('.facet')
+  const subject = pick.closest('.subject'), subheading = pick.closest('.subheading')
   document.querySelectorAll('.subject.current-subject').forEach(s => { if (s !== subject) s.classList.remove('current-subject') })
   subject?.classList.add('current-subject')
-  document.querySelectorAll('.facet.current-facet').forEach(f => { if (f !== facet) f.classList.remove('current-facet') })
-  facet?.classList.add('current-facet')
+  document.querySelectorAll('.subheading.current-subheading').forEach(f => { if (f !== subheading) f.classList.remove('current-subheading') })
+  subheading?.classList.add('current-subheading')
   follow(front ? null : entryOf(pick))
   stick()
 }
@@ -468,13 +468,13 @@ ${description(s.description, s.name)}${steps(s.steps, s.outline)}${s.examplesTab
   }
 
   // The sidebar, and the views it links to, built together so they share their ids. Each subject is
-  // one view: its banner (its name and description, and the shown facet's), its own rules, and its
-  // facets, each a view of its own inside it.
+  // one view: its banner (its name and description, and the shown subheading's), its own rules, and its
+  // subheadings, each a view of its own inside it.
   const sidebar:string[] = [], views:string[] = []
   type Block = { id:string, name?:string, keyword?:string, description:SpecDescription, background?:SpecBackground, groups:Group[] }
-  const feature = (f:SpecFeature, subject:string, facet?:string) => {
+  const feature = (f:SpecFeature, subject:string, subheading?:string) => {
     from = dirname(f.path)
-    const viewId = facet ? id(facet, subjectIds.get(subject)) : id(subject)
+    const viewId = subheading ? id(subheading, subjectIds.get(subject)) : id(subject)
     const blocks:Block[] = []
     if (f.scenarios.length) {
       const blockId = id('scenarios', viewId)
@@ -499,7 +499,7 @@ ${description(s.description, s.name)}${steps(s.steps, s.outline)}${s.examplesTab
       // A rule's entry is highlighted only for the scenario with its name, in it.
       return [`<li class="entry"${layerAttrs(all, intoRule ? union(intoRule.scenarios.map(s => s.layers)) : [])}><a href="#${block.id}">${named(block.name)}</a>${children.length ? `<ul>${children.map(g => entry(g, g.id)).join('')}</ul>` : ''}</li>`]
     })
-    const name = facet ?? subject
+    const name = subheading ?? subject
     // A rule is the Rule region; a feature's scenarios outside of rules are only a block.
     const rules = blocks.map(block => `<${block.name !== undefined ? 'section aria-label="Rule" class="rule named"' : 'div class="rule"'} id="${block.id}">
 ${block.name !== undefined ? `<h3 class="rule-line">${named(block.name)}</h3>${description(block.description, block.name)}` : ''}
@@ -510,7 +510,7 @@ ${steps(block.background.steps)}</details></section>` : '<p class="no-background
     return { viewId, entries, rules, description: description(f.description, name) }
   }
 
-  /** A subject's or facet's link, and what's in it, which can be collapsed: open at first. The
+  /** A subject's or subheading's link, and what's in it, which can be collapsed: open at first. The
    *  triangle before the name is a summary of its own, so it never holds the link. */
   const collapsible = (name:string, id:string, items:string[]) => `<a href="#${id}">${escapeHtml(name)}</a>${items.length
     ? `<details open><summary aria-label="Contents of ${escapeHtml(name)}"></summary><ul>${items.join('')}</ul></details>` : ''}`
@@ -519,15 +519,15 @@ ${steps(block.background.steps)}</details></section>` : '<p class="no-background
     const own = subject.feature ? feature(subject.feature, subject.name) : undefined
     const subjectId = own?.viewId ?? id(subject.name)
     subjectIds.set(subject.name, subjectId)
-    const facets = subject.facets.map(f => ({ name: f.facet, ...feature(f, subject.name, f.facet) }))
-    const items = [...own?.entries ?? [], ...facets.map(f => `<li class="facet">${collapsible(f.name, f.viewId, f.entries)}</li>`)]
+    const subheadings = subject.subheadings.map(f => ({ name: f.subheading, ...feature(f, subject.name, f.subheading) }))
+    const items = [...own?.entries ?? [], ...subheadings.map(f => `<li class="subheading">${collapsible(f.name, f.viewId, f.entries)}</li>`)]
     sidebar.push(`<li class="subject">${collapsible(subject.name, subjectId, items)}</li>`)
     views.push(`<article class="subject" id="${subjectId}">
 <section class="banner" aria-label="Feature">
 <div class="banner-subject"><h2><a href="#${subjectId}">${escapeHtml(subject.name)}</a></h2>${own?.description ?? ''}</div>
 </section>
 <div class="own">${own?.rules ?? ''}</div>
-${facets.map(f => `<div class="facet" id="${f.viewId}"><section class="banner" aria-label="Subheading"><h3>${escapeHtml(f.name)}</h3>${f.description}</section>${f.rules}</div>`).join('\n')}
+${subheadings.map(f => `<div class="subheading" id="${f.viewId}"><section class="banner" aria-label="Subheading"><h3>${escapeHtml(f.name)}</h3>${f.description}</section>${f.rules}</div>`).join('\n')}
 </article>`)
   }
 
@@ -686,7 +686,7 @@ export async function writeHtml({ file, folder: given, copyAssets = false }:{ fi
  */
 export function specJson(spec:Spec) {
   return JSON.stringify(spec, function (key, value) {
-    if (key === 'feature' && 'facet' in this) return undefined
+    if (key === 'feature' && 'subheading' in this) return undefined
     if (key === 'dir') return '.'
     if (key === 'path' && typeof value === 'string') return relative(spec.dir, value).split(sep).join('/')
     return value

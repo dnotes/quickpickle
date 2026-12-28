@@ -1,7 +1,7 @@
 Feature: Manual: Headers
 
 Headers above the scenarios say where you are: the subject's banner sticks at
-the top while the subject is read, and below it, each facet's, while the facet
+the top while the subject is read, and below it, each subheading's, while the subheading
 is; below them, the rule's name, then the scenario's.
 
   Background:

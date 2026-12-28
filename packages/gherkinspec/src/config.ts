@@ -55,13 +55,13 @@ export type MarkdownConfig = {
    */
   highlight: Partial<Record<LayerGroup, string>>
   /**
-   * Which lines have blank lines around them: 0 none; 1 subjects; 2 (the default) facets too;
+   * Which lines have blank lines around them: 0 none; 1 subjects; 2 (the default) subheadings too;
    * 3 a blank line before rules too; 4 after them too; 5 everything.
    */
   spacing: 0 | 1 | 2 | 3 | 4 | 5
   /**
    * Which descriptions are written, under their headings or in their list items: 0 none;
-   * 1 (the default) subjects' features; 2 facets' too; 3 rules' too; 4 scenarios' not in a rule
+   * 1 (the default) subjects' features; 2 subheadings' too; 3 rules' too; 4 scenarios' not in a rule
    * too; 5 all scenarios' and Examples tables'.
    */
   descriptions: 0 | 1 | 2 | 3 | 4 | 5

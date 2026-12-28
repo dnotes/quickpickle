@@ -51,11 +51,11 @@ characteristics (adjectives) that describe the subject.
 - Subjects are indexed in the configured order
   - ...and output in that order `@markdown` `@html`
 - Undeclared subjects are indexed at the end
-- Using arbitrary facets on subjects
+- Using arbitrary subheadings on subjects
   - ...results in a level 3 heading `@markdown` `@html`
-  - Facets don't require declaration
-  - Facets are ordered according to filename
-  - Facets may be duplicate
+  - Subheadings don't require declaration
+  - Subheadings are ordered according to filename
+  - Subheadings may be duplicate
 
 ## [Layers](spec/features/layers-001.feature)
 
@@ -117,7 +117,7 @@ these arbitrary descriptions in the following ways:
 - Choosing which descriptions are written in the Readme
   - Descriptions 0: none `@markdown`
   - Descriptions 1: Subjects `@markdown`
-  - Descriptions 2: Facets / Subheadings `@markdown`
+  - Descriptions 2: Subheadings `@markdown`
   - Descriptions 3: Rules `@markdown`
   - Descriptions 4: top-level Scenarios and Examples `@markdown`
   - Descriptions 5: all Scenarios and Examples `@markdown`
@@ -173,7 +173,7 @@ these arbitrary descriptions in the following ways:
 ## [CLI](spec/features/cli-001.feature)
 
 The gherkinspec command has tools for working with a spec. Each command is
-a facet of this subject, and `gherkinspec --help` lists them.
+a subheading of this subject, and `gherkinspec --help` lists them.
 
 - The command finds the spec `@cli`
   - ...or is given its file or directory `@cli`
@@ -333,7 +333,7 @@ the application.
 - Following along `@html`
   - ...marking the top scenario, even when the next is short `@html`
   - ...or the rule, for the scenario merged into it `@html`
-- Collapsing subjects and facets `@html`
+- Collapsing subjects and subheadings `@html`
 - Resizing the Index `@html`
   - ...or with the arrow keys `@html`
 
