@@ -100,6 +100,34 @@ the application.
       When I click "Settings" in the "App bar" menu
       Then I should not see the "Settings" menu
 
+  Rule: Linking to the repository
+
+    The manual automatically links to the project's git repository.
+
+    @html @mobile @desktop
+    Scenario: Linking to the repository
+      Given the "package.json" file:
+        ```json
+        { "repository": "github:example/app" }
+        ```
+      Then the "href" attribute of the "GitHub" link should be "https://github.com/example/app"
+
+    @html @desktop
+    Scenario: ...or to its package's folder
+      Given the "package.json" file:
+        ```json
+        { "repository": { "url": "git+https://github.com/example/app.git", "directory": "packages/web" } }
+        ```
+      Then the "href" attribute of the "GitHub" link should be "https://github.com/example/app/tree/HEAD/packages/web"
+
+    @html @desktop
+    Scenario: There is no link if the package.json does not have a repository field
+      Given the "package.json" file:
+      ```json
+      {}
+      ```
+      Then I should not see the "GitHub" link
+
   Rule: Descriptions
 
     @html @mobile @tablet @desktop @widescreen

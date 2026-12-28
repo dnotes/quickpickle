@@ -20,7 +20,7 @@ const readmeMd = new MarkdownIt({ html: true, linkify: true })
  * Fills an Outline's chosen example into its steps; without it, they show their parameters. Adds the
  * divider that resizes the Sidebar, which remembers its width.
  */
-// The App bar's icons, above their buttons' names, and the Full screen button's.
+// The App bar's icons, above their buttons' names on small screens, and the Full screen button's.
 const svg = (d:string) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
 const icon = {
   index: svg('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'),
@@ -28,6 +28,31 @@ const icon = {
   settings: svg('M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'),
   fullScreen: svg('M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3'),
   close: svg('M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3'),
+  repository: svg('M6 3v12M21 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M18 9a9 9 0 0 1-9 9'),
+  github: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
+}
+
+/**
+ * The project's repository, from the nearest package.json in the project that names one: its web address
+ * (for a package in a folder of a GitHub repository, that folder's), its name, and whether it's on GitHub.
+ */
+function repository(dir:string) {
+  const top = projectOf(dir).dir
+  for (let at = dir; ; at = dirname(at)) {
+    let repo:any
+    try { repo = JSON.parse(readFileSync(join(at, 'package.json'), 'utf8')).repository } catch {}
+    const given = typeof repo === 'string' ? repo : repo?.url
+    if (typeof given === 'string') {
+      const short = given.match(/^(?:(github|gitlab|bitbucket):)?([\w.-]+\/[\w.-]+)$/)
+      let url = short ? `https://${short[1] ?? 'github'}.${short[1] === 'bitbucket' ? 'org' : 'com'}/${short[2]}`
+        : given.replace(/^git\+/, '').replace(/^git@([^:]+):/, 'https://$1/').replace(/^(?:git|ssh):\/\/(?:git@)?/, 'https://').replace(/\.git$|\/$/g, '')
+      if (!/^https?:\/\//.test(url)) return
+      const host = new URL(url).hostname, github = host === 'github.com'
+      if (github && typeof repo?.directory === 'string') url += `/tree/HEAD/${repo.directory}`
+      return { url, github, name: github ? 'GitHub' : host === 'gitlab.com' ? 'GitLab' : 'Repository' }
+    }
+    if (at === top || dirname(at) === at) return
+  }
 }
 
 const SCRIPT = `
@@ -341,6 +366,7 @@ type Line = { name:string, scenario:SpecScenario, row?:number }
  */
 export function renderHtml(spec:Spec, out = resolve(spec.dir, spec.config.html ?? '.', 'index.html'), asset?:(file:string) => string|undefined) {
   const { layers } = spec.config
+  const repo = repository(spec.dir)
   const groups = Object.keys(LAYER_GROUPS) as (keyof typeof LAYER_GROUPS)[]
 
   // Ids from names, each once: "accounts--lifecycle--creating-an-account".
@@ -602,6 +628,7 @@ ${views.join('\n')}
 <label class="small"><input type="radio" name="screen" id="screen-settings" value="settings">${icon.settings}<span>Settings</span></label>
 <label class="large"><input type="checkbox" id="hide-index">${icon.index}<span class="when-off">Hide Index</span><span class="when-on">Show Index</span></label>
 <label class="large"><input type="checkbox" id="show-settings">${icon.settings}<span>Settings</span></label>
+${repo ? `<a href="${escapeHtml(repo.url)}">${repo.github ? icon.github : icon.repository}<span>${repo.name}</span></a>` : ''}
 </nav>
 <script>${SCRIPT}</script>
 </body>

@@ -315,6 +315,9 @@ the application.
   - ...but shows as a sidebar for larger screens `@html`
 - Opening the settings menu `@html`
   - ...which closes with "Settings" again on larger screens `@html`
+- Linking to the repository `@html`
+  - ...or to its package's folder `@html`
+  - There is no link if the package.json does not have a repository field `@html`
 - Descriptions
   - ...are shown by default `@html`
   - ...sticky on large screens `@html`

@@ -9,17 +9,18 @@ export const STYLE = `
   --group-behavior: hsl(210 45% 26%); --group-interaction: hsl(140 35% 22%); --group-other: hsl(0 0% 25%); --shadow: rgba(0, 0, 0, .4); --shadow-strong: rgba(0, 0, 0, .7) } }
 * { box-sizing: border-box }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-/* The App bar: the same buttons on every screen, each an icon above its name, across the bottom on small
-   screens and in the top right corner on larger ones. On small screens they're radios, one screen at a
-   time: the Manual, the Index or the Settings; on larger ones, checkboxes that hide the Index (the
-   Sidebar) and show the Settings, below the App bar. */
+/* The App bar: the same buttons on every screen, and a link to the project's repository, if it has one:
+   across the bottom on small screens, each an icon above its name, and at the top of the right corner on
+   larger ones, only icons, their names read only by screen readers. On small screens they're radios, one
+   screen at a time: the Manual, the Index or the Settings; on larger ones, checkboxes that hide the Index
+   (the Sidebar) and show the Settings, below the App bar. */
 :root { --app-bar: 10.5rem; --app-bar-height: 3.6rem }
 nav[aria-label="App bar"] { position: fixed; z-index: 20; display: flex; gap: .2rem; padding: .2rem; background: var(--bg) }
-nav[aria-label="App bar"] label { position: relative; display: flex; flex-direction: column; align-items: center; gap: .1rem; min-width: 4.8rem; padding: .3rem .4rem; border-radius: 6px; font-size: .72rem; line-height: 1.2; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap }
+nav[aria-label="App bar"] :is(label, a) { position: relative; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: .1rem; min-width: 4.8rem; padding: .3rem .4rem; border-radius: 6px; font-size: .72rem; line-height: 1.2; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap }
 nav[aria-label="App bar"] svg { width: 1.3rem; height: 1.3rem }
 nav[aria-label="App bar"] input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none }
-nav[aria-label="App bar"] label:hover { color: var(--accent) }
-nav[aria-label="App bar"] label:has(input:focus-visible) { outline: 2px solid var(--accent) }
+nav[aria-label="App bar"] :is(label, a):hover { color: var(--accent) }
+nav[aria-label="App bar"] :is(label:has(input:focus-visible), a:focus-visible) { outline: 2px solid var(--accent) }
 nav[aria-label="App bar"] label:has(:is([name="screen"], #show-settings):checked) { color: var(--fg); background: var(--soft); font-weight: 600 }
 nav[aria-label="App bar"] label:has(:is([name="screen"], #show-settings):checked) svg { color: var(--accent) }
 nav[aria-label="App bar"] .when-on, nav[aria-label="App bar"] label:has(#hide-index:checked) .when-off { display: none }
@@ -28,9 +29,13 @@ nav[aria-label="App bar"] label:has(#hide-index:checked) .when-on { display: inl
 .settings .setting { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; font-weight: 700; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 .settings select { font: inherit; font-size: .85rem; letter-spacing: normal; text-transform: none; font-weight: 400; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .15rem .3rem }
 @media not all and (max-width: 64rem) {
-  nav[aria-label="App bar"] { top: .5rem; right: .75rem; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 1px 4px var(--shadow) }
+  :root { --app-bar: 9.5rem; --app-bar-height: 2.7rem }
+  nav[aria-label="App bar"] { top: 0; right: .75rem; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 1px 4px var(--shadow) }
   nav[aria-label="App bar"] .small { display: none }
-  body:has(#show-settings:checked) .settings { display: block; top: calc(var(--app-bar-height) + 1rem); right: .75rem; width: min(26rem, 100vw - 1.5rem); max-height: 70vh; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 12px var(--shadow-strong) }
+  nav[aria-label="App bar"] :is(label, a) { min-width: 0; padding: .45rem }
+  /* Each name covers its button, unseen, so the button is clicked wherever it's named. */
+  nav[aria-label="App bar"] :is(label, a) > span { position: absolute; inset: 0; overflow: hidden; color: transparent; white-space: nowrap }
+  body:has(#show-settings:checked) .settings { display: block; top: calc(var(--app-bar-height) + .5rem); right: .75rem; width: min(26rem, 100vw - 1.5rem); max-height: 70vh; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 12px var(--shadow-strong) }
   body:has(#hide-index:checked) { grid-template-columns: 1fr }
   body:has(#hide-index:checked) :is(nav[aria-label="Index"], .divider) { display: none }
   /* The banners leave room for the App bar, and what's beside it. */
@@ -256,7 +261,7 @@ img { max-width: 100% }
 /* On small screens, the App bar is across the bottom, and the Index or the Settings cover the page, which
    stays where it is beneath, so a link scrolls it to its place even without the script. */
 @media (max-width: 64rem) {
-  nav[aria-label="App bar"] { left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); padding: .3rem; gap: .3rem; border-top: 1px solid var(--line) }
+  nav[aria-label="App bar"] { left: 0; right: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: .3rem; gap: .3rem; border-top: 1px solid var(--line) }
   nav[aria-label="App bar"] .large, nav[aria-label="App bar"] .hide-index, body:has(#screen-index:checked) nav[aria-label="App bar"] .show-index { display: none }
   body:has(#screen-index:checked) nav[aria-label="App bar"] .hide-index { display: flex }
   body:has(#screen-settings:checked) .settings { display: block; inset: 0 0 var(--app-bar-height) }
