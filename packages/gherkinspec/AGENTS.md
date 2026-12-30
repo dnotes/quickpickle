@@ -21,14 +21,15 @@ the principles in [SPEC_GUIDE.md].
 <!-- GherkinSpec guide -->
 ## The spec
 
-This project's specification is a GherkinSpec in `spec`. 
+This project's specification is a GherkinSpec in `spec`.
 
-Its features say what the app does and how people do it, and they run as tests. 
+Its features say what the app does and how people do it, and they run as tests.
 Its index is in `README.md`.
 
 Before writing or changing the spec, read the Gherkin Spec guide: `spec/SPEC_GUIDE.md`.
 
-Check with the developers before naming a new subject or subheading, and before changing the layers.
-Tell the developers whenever step definitions are changed or added. Run `gherkinspec index`
-after changing the spec, and make sure the result is coherent.
+Check with the developers before naming a new subject or subheading, and before
+changing the layers. Tell the developers whenever step definitions are changed
+or added. Run `gherkinspec index` after changing the spec, and make sure the
+result is coherent.
 <!-- /GherkinSpec guide -->

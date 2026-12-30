@@ -5,7 +5,8 @@ import { basename, dirname, relative, resolve, sep } from 'node:path'
 import { LAYER_GROUPS, type SpecIssue, type SpecLayer } from './config.js'
 import { hasText, isLocalUri, parseSpec, replaceMarkdownUris, type Spec, type SpecDescription, type SpecFeature, type SpecMedia, type SpecScenario } from './parse.js'
 
-export const GHERKINSPEC_VERSION = '1.0-next.0'
+/** gherkinspec's version, from its package.json. */
+export const GHERKINSPEC_VERSION:string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
 /** The index's start marker, with the date it was generated: `2026-12-22`. */
 export const startMarker = (date:string) => `<!-- GherkinSpec v${GHERKINSPEC_VERSION} index generated on ${date} -->`
 export const END_MARKER = '<!-- /GherkinSpec -->'

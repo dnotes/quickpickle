@@ -113,7 +113,7 @@ spec's file say how the index is written.
   Rule: The index is dated
 
     Its start marker says when it was generated:
-    `<!-- GherkinSpec v1.0-next.0 index generated on 2026-12-23 -->`
+    `<!-- GherkinSpec v0.1.0 index generated on 2026-12-23 -->`
 
     @api
     Scenario: The index is dated

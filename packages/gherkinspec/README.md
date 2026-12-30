@@ -2,28 +2,29 @@
 
 `npx gherkinspec init`
 
-This program is a library of tools and an associated CLI for parsing Gherkin feature files as a 
+This program is a library of tools and an associated CLI for parsing Gherkin feature files as a
 Gherkin Spec.
 
-A Gherkin Spec is a convention built on top of Gherkin syntax for the purpose of creating 
-executable specifications that describe, define, and verify the behavior of an application.
+A Gherkin Spec is an adaptation and extension of Gherkin syntax for the purpose of creating 
+executable specifications that describe, define, and verify all the behavior of an application.
 It is primarily intended for web applications and similar programs with an API that mediates
 behavior and one or more user interfaces for interacting with that functionality.
 
-The words "describe", "define" and "verify" have specific meaning. Gherkin syntax...
+The words "describe", "define" and "verify" have specific meaning. Gherkin syntax:
 
-* `describes` functionality in plain English, or potentially another human language
-* `defines` functionality in that anything not in the spec is unspecified behavior
-* `verifies` functionality in that the human language descriptions run as a test against the code
+* `describes` functionality in simple human language, for humans
+* `defines` functionality in that any behavior not in the spec is unsupported or a bug
+* `verifies` functionality in that human language descriptions run as a test against the code
 
-What separates a Gherkin Spec from other Gherkin implementations with Cucumber and BDD is a set of
-conventions and extensions to facilitate:
+What separates a Gherkin Spec from other Gherkin implementations with Cucumber--aside from a lack
+of focus on specific collaborative authoring methods--is a set of conventions, extensions, and
+tools to facilitate the following:
 
-* Testing behavior on API layers and UI layers together, each in the language of its domain
+* Testing behavior of API and UI layers together, in language appropriate to each layer
 * Creating an index for the entire spec that reads like an instruction manual
-* Maintaining shared step libraries for common domains, like web applications running in a browser
+* Using shared step libraries for common layers, each used appropriately for its own domain
 
-<!-- GherkinSpec v1.0-next.0 index generated on 2026-12-28 -->
+<!-- GherkinSpec v0.1.0 index generated on 2026-12-28 -->
 
 ## Layers
 
